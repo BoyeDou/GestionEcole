@@ -1,0 +1,62 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (classe(); as classeRef) {
+      <div>
+        <h2 data-cy="classeDetailsHeading"><span jhiTranslate="gestionEcoleApp.classe.detail.title">Classe</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ classeRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.classe.nomclasse">Nomclasse</span></dt>
+          <dd>
+            <span>{{ classeRef.nomclasse }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.classe.niveau">Niveau</span></dt>
+          <dd>
+            <span>{{ classeRef.niveau }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.classe.matiere">Matiere</span></dt>
+          <dd>
+            @if (classe()!.matiere) {
+              <div>
+                <a [routerLink]="['/matiere', classe()!.matiere?.id, 'view']">{{ classeRef.matiere?.id }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.classe.note">Note</span></dt>
+          <dd>
+            @if (classe()!.note) {
+              <div>
+                <a [routerLink]="['/note', classe()!.note?.id, 'view']">{{ classeRef.note?.id }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.classe.inscription">Inscription</span></dt>
+          <dd>
+            @if (classe()!.inscription) {
+              <div>
+                <a [routerLink]="['/inscription', classe()!.inscription?.id, 'view']">{{ classeRef.inscription?.id }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Retour</span>
+        </button>
+
+        <button type="button" [routerLink]="['/classe', classeRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editer</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

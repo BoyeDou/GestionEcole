@@ -1,0 +1,47 @@
+{
+  "annotations": {
+    "changelogDate": "20260503184120"
+  },
+  "applications": ["GestionEcole"],
+  "fields": [
+    {
+      "fieldName": "datedebut",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "datefin",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "libelle",
+      "fieldType": "String"
+    }
+  ],
+  "name": "AnneeScolaire",
+  "relationships": [
+    {
+      "otherEntityName": "bulletin",
+      "otherEntityRelationshipName": "anneeScolaire",
+      "relationshipName": "bulletin",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityName": "paiement",
+      "otherEntityRelationshipName": "anneeScolaire",
+      "relationshipName": "paiement",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityName": "absence",
+      "otherEntityRelationshipName": "anneeScolaire",
+      "relationshipName": "absence",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no"
+}

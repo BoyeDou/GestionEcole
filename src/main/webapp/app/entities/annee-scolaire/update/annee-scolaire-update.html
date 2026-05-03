@@ -1,0 +1,146 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2
+        id="jhi-annee-scolaire-heading"
+        data-cy="AnneeScolaireCreateUpdateHeading"
+        jhiTranslate="gestionEcoleApp.anneeScolaire.home.createOrEditLabel"
+      >
+        Créer ou éditer un Annee Scolaire
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let datedebutRef = editForm.get('datedebut')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_datedebut" jhiTranslate="gestionEcoleApp.anneeScolaire.datedebut">Datedebut</label>
+          <div class="input-group">
+            <input
+              id="field_datedebut"
+              data-cy="datedebut"
+              type="text"
+              class="form-control"
+              name="datedebut"
+              ngbDatepicker
+              #datedebutDp="ngbDatepicker"
+              formControlName="datedebut"
+            />
+            <button type="button" class="btn btn-secondary" (click)="datedebutDp.toggle()"><fa-icon icon="calendar-alt" /></button>
+          </div>
+          @if (datedebutRef.invalid && (datedebutRef.dirty || datedebutRef.touched)) {
+            <div>
+              @if (editForm.get('datedebut')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let datefinRef = editForm.get('datefin')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_datefin" jhiTranslate="gestionEcoleApp.anneeScolaire.datefin">Datefin</label>
+          <div class="input-group">
+            <input
+              id="field_datefin"
+              data-cy="datefin"
+              type="text"
+              class="form-control"
+              name="datefin"
+              ngbDatepicker
+              #datefinDp="ngbDatepicker"
+              formControlName="datefin"
+            />
+            <button type="button" class="btn btn-secondary" (click)="datefinDp.toggle()"><fa-icon icon="calendar-alt" /></button>
+          </div>
+          @if (datefinRef.invalid && (datefinRef.dirty || datefinRef.touched)) {
+            <div>
+              @if (editForm.get('datefin')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_libelle" jhiTranslate="gestionEcoleApp.anneeScolaire.libelle">Libelle</label>
+          <input type="text" class="form-control" name="libelle" id="field_libelle" data-cy="libelle" formControlName="libelle" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_bulletin" jhiTranslate="gestionEcoleApp.anneeScolaire.bulletin">Bulletin</label>
+          <select
+            class="form-control"
+            id="field_bulletin"
+            data-cy="bulletin"
+            name="bulletin"
+            formControlName="bulletin"
+            [compareWith]="compareBulletin"
+          >
+            <option [ngValue]="null"></option>
+            @for (bulletinOption of bulletinsSharedCollection(); track $index) {
+              <option [ngValue]="bulletinOption">{{ bulletinOption.id }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_paiement" jhiTranslate="gestionEcoleApp.anneeScolaire.paiement">Paiement</label>
+          <select
+            class="form-control"
+            id="field_paiement"
+            data-cy="paiement"
+            name="paiement"
+            formControlName="paiement"
+            [compareWith]="comparePaiement"
+          >
+            <option [ngValue]="null"></option>
+            @for (paiementOption of paiementsSharedCollection(); track $index) {
+              <option [ngValue]="paiementOption">{{ paiementOption.id }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_absence" jhiTranslate="gestionEcoleApp.anneeScolaire.absence">Absence</label>
+          <select
+            class="form-control"
+            id="field_absence"
+            data-cy="absence"
+            name="absence"
+            formControlName="absence"
+            [compareWith]="compareAbsence"
+          >
+            <option [ngValue]="null"></option>
+            @for (absenceOption of absencesSharedCollection(); track $index) {
+              <option [ngValue]="absenceOption">{{ absenceOption.id }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Annuler</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Sauvegarder</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,50 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (absence(); as absenceRef) {
+      <div>
+        <h2 data-cy="absenceDetailsHeading"><span jhiTranslate="gestionEcoleApp.absence.detail.title">Absence</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ absenceRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.absence.dateabsence">Dateabsence</span></dt>
+          <dd>
+            <span>{{ absenceRef.dateabsence | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.absence.motif">Motif</span></dt>
+          <dd>
+            <span>{{ absenceRef.motif }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.absence.nbrheures">Nbrheures</span></dt>
+          <dd>
+            <span>{{ absenceRef.nbrheures }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.absence.eleve">Eleve</span></dt>
+          <dd>
+            @if (absence()!.eleve) {
+              <div>
+                <a [routerLink]="['/eleve', absence()!.eleve?.id, 'view']">{{ absenceRef.eleve?.id }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Retour</span>
+        </button>
+
+        <button type="button" [routerLink]="['/absence', absenceRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editer</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

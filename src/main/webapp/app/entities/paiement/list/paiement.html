@@ -1,0 +1,121 @@
+<div>
+  <h2 id="page-heading" data-cy="PaiementHeading">
+    <span jhiTranslate="gestionEcoleApp.paiement.home.title">Paiements</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="gestionEcoleApp.paiement.home.refreshListLabel">Actualiser la liste</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-paiement"
+        [routerLink]="['/paiement/new']"
+      >
+        <fa-icon icon="plus" />
+        <span jhiTranslate="gestionEcoleApp.paiement.home.createLabel">Créer un nouveau Paiement</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  @if (paiements().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="gestionEcoleApp.paiement.home.notFound">Aucun Paiement trouvé</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="montant">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.paiement.montant">Montant</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="datepaiement">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.paiement.datepaiement">Datepaiement</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="modepaiement">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.paiement.modepaiement">Modepaiement</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="libelle">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.paiement.libelle">Libelle</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="eleve.id">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.paiement.eleve">Eleve</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (paiement of paiements(); track trackId(paiement)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/paiement', paiement.id, 'view']">{{ paiement.id }}</a>
+              </td>
+              <td>{{ paiement.montant }}</td>
+              <td>{{ paiement.datepaiement | formatMediumDate }}</td>
+              <td>{{ paiement.modepaiement }}</td>
+              <td>{{ paiement.libelle }}</td>
+              <td>
+                @if (paiement.eleve) {
+                  <div>
+                    <a [routerLink]="['/eleve', paiement.eleve.id, 'view']">{{ paiement.eleve.id }}</a>
+                  </div>
+                }
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a [routerLink]="['/paiement', paiement.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Voir</span>
+                  </a>
+
+                  <a [routerLink]="['/paiement', paiement.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editer</span>
+                  </a>
+
+                  <button type="submit" (click)="delete(paiement)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Supprimer</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

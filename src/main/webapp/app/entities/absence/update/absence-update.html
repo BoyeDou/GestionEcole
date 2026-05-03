@@ -1,0 +1,81 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-absence-heading" data-cy="AbsenceCreateUpdateHeading" jhiTranslate="gestionEcoleApp.absence.home.createOrEditLabel">
+        Créer ou éditer un Absence
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let dateabsenceRef = editForm.get('dateabsence')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_dateabsence" jhiTranslate="gestionEcoleApp.absence.dateabsence">Dateabsence</label>
+          <div class="input-group">
+            <input
+              id="field_dateabsence"
+              data-cy="dateabsence"
+              type="text"
+              class="form-control"
+              name="dateabsence"
+              ngbDatepicker
+              #dateabsenceDp="ngbDatepicker"
+              formControlName="dateabsence"
+            />
+            <button type="button" class="btn btn-secondary" (click)="dateabsenceDp.toggle()"><fa-icon icon="calendar-alt" /></button>
+          </div>
+          @if (dateabsenceRef.invalid && (dateabsenceRef.dirty || dateabsenceRef.touched)) {
+            <div>
+              @if (editForm.get('dateabsence')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_motif" jhiTranslate="gestionEcoleApp.absence.motif">Motif</label>
+          <input type="text" class="form-control" name="motif" id="field_motif" data-cy="motif" formControlName="motif" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_nbrheures" jhiTranslate="gestionEcoleApp.absence.nbrheures">Nbrheures</label>
+          <input type="number" class="form-control" name="nbrheures" id="field_nbrheures" data-cy="nbrheures" formControlName="nbrheures" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_eleve" jhiTranslate="gestionEcoleApp.absence.eleve">Eleve</label>
+          <select class="form-control" id="field_eleve" data-cy="eleve" name="eleve" formControlName="eleve" [compareWith]="compareEleve">
+            <option [ngValue]="null"></option>
+            @for (eleveOption of elevesSharedCollection(); track $index) {
+              <option [ngValue]="eleveOption">{{ eleveOption.id }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Annuler</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Sauvegarder</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

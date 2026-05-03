@@ -1,0 +1,35 @@
+{
+  "annotations": {
+    "changelogDate": "20260503184113"
+  },
+  "applications": ["GestionEcole"],
+  "fields": [
+    {
+      "fieldName": "nommatiere",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "coefficient",
+      "fieldType": "Integer"
+    }
+  ],
+  "name": "Matiere",
+  "relationships": [
+    {
+      "otherEntityName": "classe",
+      "otherEntityRelationshipName": "matiere",
+      "relationshipName": "classe",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "enseignant",
+      "otherEntityRelationshipName": "matiere",
+      "relationshipName": "enseignant",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no"
+}

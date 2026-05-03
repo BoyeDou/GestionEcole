@@ -1,0 +1,43 @@
+{
+  "annotations": {
+    "changelogDate": "20260503184117"
+  },
+  "applications": ["GestionEcole"],
+  "fields": [
+    {
+      "fieldName": "valeur",
+      "fieldType": "Double",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "typenote",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "datenote",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldName": "semestre",
+      "fieldType": "Integer"
+    }
+  ],
+  "name": "Note",
+  "relationships": [
+    {
+      "otherEntityName": "classe",
+      "otherEntityRelationshipName": "note",
+      "relationshipName": "classe",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "eleve",
+      "otherEntityRelationshipName": "note",
+      "relationshipName": "eleve",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no"
+}

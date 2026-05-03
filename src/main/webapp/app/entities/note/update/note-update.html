@@ -1,0 +1,92 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-note-heading" data-cy="NoteCreateUpdateHeading" jhiTranslate="gestionEcoleApp.note.home.createOrEditLabel">
+        Créer ou éditer un Note
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let valeurRef = editForm.get('valeur')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_valeur" jhiTranslate="gestionEcoleApp.note.valeur">Valeur</label>
+          <input type="number" class="form-control" name="valeur" id="field_valeur" data-cy="valeur" formControlName="valeur" />
+          @if (valeurRef.invalid && (valeurRef.dirty || valeurRef.touched)) {
+            <div>
+              @if (editForm.get('valeur')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+              }
+              <small
+                class="form-text text-danger"
+                [hidden]="!editForm.get('valeur')?.errors?.number"
+                jhiTranslate="entity.validation.number"
+                >Ce champ doit être un nombre.</small
+              >
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_typenote" jhiTranslate="gestionEcoleApp.note.typenote">Typenote</label>
+          <input type="text" class="form-control" name="typenote" id="field_typenote" data-cy="typenote" formControlName="typenote" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_datenote" jhiTranslate="gestionEcoleApp.note.datenote">Datenote</label>
+          <div class="input-group">
+            <input
+              id="field_datenote"
+              data-cy="datenote"
+              type="text"
+              class="form-control"
+              name="datenote"
+              ngbDatepicker
+              #datenoteDp="ngbDatepicker"
+              formControlName="datenote"
+            />
+            <button type="button" class="btn btn-secondary" (click)="datenoteDp.toggle()"><fa-icon icon="calendar-alt" /></button>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_semestre" jhiTranslate="gestionEcoleApp.note.semestre">Semestre</label>
+          <input type="number" class="form-control" name="semestre" id="field_semestre" data-cy="semestre" formControlName="semestre" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_eleve" jhiTranslate="gestionEcoleApp.note.eleve">Eleve</label>
+          <select class="form-control" id="field_eleve" data-cy="eleve" name="eleve" formControlName="eleve" [compareWith]="compareEleve">
+            <option [ngValue]="null"></option>
+            @for (eleveOption of elevesSharedCollection(); track $index) {
+              <option [ngValue]="eleveOption">{{ eleveOption.id }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Annuler</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Sauvegarder</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,429 @@
+package com.mamadou.scolaire.web.rest;
+
+import static com.mamadou.scolaire.domain.EleveAsserts.*;
+import static com.mamadou.scolaire.web.rest.TestUtil.createUpdateProxyForBean;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mamadou.scolaire.IntegrationTest;
+import com.mamadou.scolaire.domain.Eleve;
+import com.mamadou.scolaire.repository.EleveRepository;
+import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Random;
+import java.util.concurrent.atomic.AtomicLong;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Integration tests for the {@link EleveResource} REST controller.
+ */
+@IntegrationTest
+@AutoConfigureMockMvc
+@WithMockUser
+class EleveResourceIT {
+
+    private static final String DEFAULT_MATRICULE = "AAAAAAAAAA";
+    private static final String UPDATED_MATRICULE = "BBBBBBBBBB";
+
+    private static final String DEFAULT_SEXE = "AAAAAAAAAA";
+    private static final String UPDATED_SEXE = "BBBBBBBBBB";
+
+    private static final LocalDate DEFAULT_DATNAISS = LocalDate.ofEpochDay(0L);
+    private static final LocalDate UPDATED_DATNAISS = LocalDate.now(ZoneId.systemDefault());
+
+    private static final String DEFAULT_ADRESSE = "AAAAAAAAAA";
+    private static final String UPDATED_ADRESSE = "BBBBBBBBBB";
+
+    private static final String ENTITY_API_URL = "/api/eleves";
+    private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
+
+    private static Random random = new Random();
+    private static AtomicLong longCount = new AtomicLong(random.nextInt() + (2L * Integer.MAX_VALUE));
+
+    @Autowired
+    private ObjectMapper om;
+
+    @Autowired
+    private EleveRepository eleveRepository;
+
+    @Autowired
+    private EntityManager em;
+
+    @Autowired
+    private MockMvc restEleveMockMvc;
+
+    private Eleve eleve;
+
+    private Eleve insertedEleve;
+
+    /**
+     * Create an entity for this test.
+     *
+     * This is a static method, as tests for other entities might also need it,
+     * if they test an entity which requires the current entity.
+     */
+    public static Eleve createEntity() {
+        return new Eleve().matricule(DEFAULT_MATRICULE).sexe(DEFAULT_SEXE).datnaiss(DEFAULT_DATNAISS).adresse(DEFAULT_ADRESSE);
+    }
+
+    /**
+     * Create an updated entity for this test.
+     *
+     * This is a static method, as tests for other entities might also need it,
+     * if they test an entity which requires the current entity.
+     */
+    public static Eleve createUpdatedEntity() {
+        return new Eleve().matricule(UPDATED_MATRICULE).sexe(UPDATED_SEXE).datnaiss(UPDATED_DATNAISS).adresse(UPDATED_ADRESSE);
+    }
+
+    @BeforeEach
+    void initTest() {
+        eleve = createEntity();
+    }
+
+    @AfterEach
+    void cleanup() {
+        if (insertedEleve != null) {
+            eleveRepository.delete(insertedEleve);
+            insertedEleve = null;
+        }
+    }
+
+    @Test
+    @Transactional
+    void createEleve() throws Exception {
+        long databaseSizeBeforeCreate = getRepositoryCount();
+        // Create the Eleve
+        var returnedEleve = om.readValue(
+            restEleveMockMvc
+                .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(eleve)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(),
+            Eleve.class
+        );
+
+        // Validate the Eleve in the database
+        assertIncrementedRepositoryCount(databaseSizeBeforeCreate);
+        assertEleveUpdatableFieldsEquals(returnedEleve, getPersistedEleve(returnedEleve));
+
+        insertedEleve = returnedEleve;
+    }
+
+    @Test
+    @Transactional
+    void createEleveWithExistingId() throws Exception {
+        // Create the Eleve with an existing ID
+        eleve.setId(1L);
+
+        long databaseSizeBeforeCreate = getRepositoryCount();
+
+        // An entity with an existing ID cannot be created, so this API call must fail
+        restEleveMockMvc
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(eleve)))
+            .andExpect(status().isBadRequest());
+
+        // Validate the Eleve in the database
+        assertSameRepositoryCount(databaseSizeBeforeCreate);
+    }
+
+    @Test
+    @Transactional
+    void checkMatriculeIsRequired() throws Exception {
+        long databaseSizeBeforeTest = getRepositoryCount();
+        // set the field null
+        eleve.setMatricule(null);
+
+        // Create the Eleve, which fails.
+
+        restEleveMockMvc
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(eleve)))
+            .andExpect(status().isBadRequest());
+
+        assertSameRepositoryCount(databaseSizeBeforeTest);
+    }
+
+    @Test
+    @Transactional
+    void getAllEleves() throws Exception {
+        // Initialize the database
+        insertedEleve = eleveRepository.saveAndFlush(eleve);
+
+        // Get all the eleveList
+        restEleveMockMvc
+            .perform(get(ENTITY_API_URL + "?sort=id,desc"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(jsonPath("$.[*].id").value(hasItem(eleve.getId().intValue())))
+            .andExpect(jsonPath("$.[*].matricule").value(hasItem(DEFAULT_MATRICULE)))
+            .andExpect(jsonPath("$.[*].sexe").value(hasItem(DEFAULT_SEXE)))
+            .andExpect(jsonPath("$.[*].datnaiss").value(hasItem(DEFAULT_DATNAISS.toString())))
+            .andExpect(jsonPath("$.[*].adresse").value(hasItem(DEFAULT_ADRESSE)));
+    }
+
+    @Test
+    @Transactional
+    void getEleve() throws Exception {
+        // Initialize the database
+        insertedEleve = eleveRepository.saveAndFlush(eleve);
+
+        // Get the eleve
+        restEleveMockMvc
+            .perform(get(ENTITY_API_URL_ID, eleve.getId()))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(jsonPath("$.id").value(eleve.getId().intValue()))
+            .andExpect(jsonPath("$.matricule").value(DEFAULT_MATRICULE))
+            .andExpect(jsonPath("$.sexe").value(DEFAULT_SEXE))
+            .andExpect(jsonPath("$.datnaiss").value(DEFAULT_DATNAISS.toString()))
+            .andExpect(jsonPath("$.adresse").value(DEFAULT_ADRESSE));
+    }
+
+    @Test
+    @Transactional
+    void getNonExistingEleve() throws Exception {
+        // Get the eleve
+        restEleveMockMvc.perform(get(ENTITY_API_URL_ID, Long.MAX_VALUE)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @Transactional
+    void putExistingEleve() throws Exception {
+        // Initialize the database
+        insertedEleve = eleveRepository.saveAndFlush(eleve);
+
+        long databaseSizeBeforeUpdate = getRepositoryCount();
+
+        // Update the eleve
+        Eleve updatedEleve = eleveRepository.findById(eleve.getId()).orElseThrow();
+        // Disconnect from session so that the updates on updatedEleve are not directly saved in db
+        em.detach(updatedEleve);
+        updatedEleve.matricule(UPDATED_MATRICULE).sexe(UPDATED_SEXE).datnaiss(UPDATED_DATNAISS).adresse(UPDATED_ADRESSE);
+
+        restEleveMockMvc
+            .perform(
+                put(ENTITY_API_URL_ID, updatedEleve.getId())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(om.writeValueAsBytes(updatedEleve))
+            )
+            .andExpect(status().isOk());
+
+        // Validate the Eleve in the database
+        assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        assertPersistedEleveToMatchAllProperties(updatedEleve);
+    }
+
+    @Test
+    @Transactional
+    void putNonExistingEleve() throws Exception {
+        long databaseSizeBeforeUpdate = getRepositoryCount();
+        eleve.setId(longCount.incrementAndGet());
+
+        // If the entity doesn't have an ID, it will throw BadRequestAlertException
+        restEleveMockMvc
+            .perform(put(ENTITY_API_URL_ID, eleve.getId()).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(eleve)))
+            .andExpect(status().isBadRequest());
+
+        // Validate the Eleve in the database
+        assertSameRepositoryCount(databaseSizeBeforeUpdate);
+    }
+
+    @Test
+    @Transactional
+    void putWithIdMismatchEleve() throws Exception {
+        long databaseSizeBeforeUpdate = getRepositoryCount();
+        eleve.setId(longCount.incrementAndGet());
+
+        // If url ID doesn't match entity ID, it will throw BadRequestAlertException
+        restEleveMockMvc
+            .perform(
+                put(ENTITY_API_URL_ID, longCount.incrementAndGet())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(om.writeValueAsBytes(eleve))
+            )
+            .andExpect(status().isBadRequest());
+
+        // Validate the Eleve in the database
+        assertSameRepositoryCount(databaseSizeBeforeUpdate);
+    }
+
+    @Test
+    @Transactional
+    void putWithMissingIdPathParamEleve() throws Exception {
+        long databaseSizeBeforeUpdate = getRepositoryCount();
+        eleve.setId(longCount.incrementAndGet());
+
+        // If url ID doesn't match entity ID, it will throw BadRequestAlertException
+        restEleveMockMvc
+            .perform(put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(eleve)))
+            .andExpect(status().isMethodNotAllowed());
+
+        // Validate the Eleve in the database
+        assertSameRepositoryCount(databaseSizeBeforeUpdate);
+    }
+
+    @Test
+    @Transactional
+    void partialUpdateEleveWithPatch() throws Exception {
+        // Initialize the database
+        insertedEleve = eleveRepository.saveAndFlush(eleve);
+
+        long databaseSizeBeforeUpdate = getRepositoryCount();
+
+        // Update the eleve using partial update
+        Eleve partialUpdatedEleve = new Eleve();
+        partialUpdatedEleve.setId(eleve.getId());
+
+        partialUpdatedEleve.matricule(UPDATED_MATRICULE).sexe(UPDATED_SEXE).adresse(UPDATED_ADRESSE);
+
+        restEleveMockMvc
+            .perform(
+                patch(ENTITY_API_URL_ID, partialUpdatedEleve.getId())
+                    .contentType("application/merge-patch+json")
+                    .content(om.writeValueAsBytes(partialUpdatedEleve))
+            )
+            .andExpect(status().isOk());
+
+        // Validate the Eleve in the database
+
+        assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        assertEleveUpdatableFieldsEquals(createUpdateProxyForBean(partialUpdatedEleve, eleve), getPersistedEleve(eleve));
+    }
+
+    @Test
+    @Transactional
+    void fullUpdateEleveWithPatch() throws Exception {
+        // Initialize the database
+        insertedEleve = eleveRepository.saveAndFlush(eleve);
+
+        long databaseSizeBeforeUpdate = getRepositoryCount();
+
+        // Update the eleve using partial update
+        Eleve partialUpdatedEleve = new Eleve();
+        partialUpdatedEleve.setId(eleve.getId());
+
+        partialUpdatedEleve.matricule(UPDATED_MATRICULE).sexe(UPDATED_SEXE).datnaiss(UPDATED_DATNAISS).adresse(UPDATED_ADRESSE);
+
+        restEleveMockMvc
+            .perform(
+                patch(ENTITY_API_URL_ID, partialUpdatedEleve.getId())
+                    .contentType("application/merge-patch+json")
+                    .content(om.writeValueAsBytes(partialUpdatedEleve))
+            )
+            .andExpect(status().isOk());
+
+        // Validate the Eleve in the database
+
+        assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        assertEleveUpdatableFieldsEquals(partialUpdatedEleve, getPersistedEleve(partialUpdatedEleve));
+    }
+
+    @Test
+    @Transactional
+    void patchNonExistingEleve() throws Exception {
+        long databaseSizeBeforeUpdate = getRepositoryCount();
+        eleve.setId(longCount.incrementAndGet());
+
+        // If the entity doesn't have an ID, it will throw BadRequestAlertException
+        restEleveMockMvc
+            .perform(
+                patch(ENTITY_API_URL_ID, eleve.getId()).contentType("application/merge-patch+json").content(om.writeValueAsBytes(eleve))
+            )
+            .andExpect(status().isBadRequest());
+
+        // Validate the Eleve in the database
+        assertSameRepositoryCount(databaseSizeBeforeUpdate);
+    }
+
+    @Test
+    @Transactional
+    void patchWithIdMismatchEleve() throws Exception {
+        long databaseSizeBeforeUpdate = getRepositoryCount();
+        eleve.setId(longCount.incrementAndGet());
+
+        // If url ID doesn't match entity ID, it will throw BadRequestAlertException
+        restEleveMockMvc
+            .perform(
+                patch(ENTITY_API_URL_ID, longCount.incrementAndGet())
+                    .contentType("application/merge-patch+json")
+                    .content(om.writeValueAsBytes(eleve))
+            )
+            .andExpect(status().isBadRequest());
+
+        // Validate the Eleve in the database
+        assertSameRepositoryCount(databaseSizeBeforeUpdate);
+    }
+
+    @Test
+    @Transactional
+    void patchWithMissingIdPathParamEleve() throws Exception {
+        long databaseSizeBeforeUpdate = getRepositoryCount();
+        eleve.setId(longCount.incrementAndGet());
+
+        // If url ID doesn't match entity ID, it will throw BadRequestAlertException
+        restEleveMockMvc
+            .perform(patch(ENTITY_API_URL).contentType("application/merge-patch+json").content(om.writeValueAsBytes(eleve)))
+            .andExpect(status().isMethodNotAllowed());
+
+        // Validate the Eleve in the database
+        assertSameRepositoryCount(databaseSizeBeforeUpdate);
+    }
+
+    @Test
+    @Transactional
+    void deleteEleve() throws Exception {
+        // Initialize the database
+        insertedEleve = eleveRepository.saveAndFlush(eleve);
+
+        long databaseSizeBeforeDelete = getRepositoryCount();
+
+        // Delete the eleve
+        restEleveMockMvc
+            .perform(delete(ENTITY_API_URL_ID, eleve.getId()).accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isNoContent());
+
+        // Validate the database contains one less item
+        assertDecrementedRepositoryCount(databaseSizeBeforeDelete);
+    }
+
+    protected long getRepositoryCount() {
+        return eleveRepository.count();
+    }
+
+    protected void assertIncrementedRepositoryCount(long countBefore) {
+        assertThat(countBefore + 1).isEqualTo(getRepositoryCount());
+    }
+
+    protected void assertDecrementedRepositoryCount(long countBefore) {
+        assertThat(countBefore - 1).isEqualTo(getRepositoryCount());
+    }
+
+    protected void assertSameRepositoryCount(long countBefore) {
+        assertThat(countBefore).isEqualTo(getRepositoryCount());
+    }
+
+    protected Eleve getPersistedEleve(Eleve eleve) {
+        return eleveRepository.findById(eleve.getId()).orElseThrow();
+    }
+
+    protected void assertPersistedEleveToMatchAllProperties(Eleve expectedEleve) {
+        assertEleveAllPropertiesEquals(expectedEleve, getPersistedEleve(expectedEleve));
+    }
+
+    protected void assertPersistedEleveToMatchUpdatableProperties(Eleve expectedEleve) {
+        assertEleveAllUpdatablePropertiesEquals(expectedEleve, getPersistedEleve(expectedEleve));
+    }
+}

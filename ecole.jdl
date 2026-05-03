@@ -1,0 +1,100 @@
+entity Role {
+  nomrole String required
+}
+
+entity Utilisateur {
+  prenom String required
+  nom String required
+  email String required
+  telephone String
+  motdepasse String required
+}
+
+entity Enseignant {
+  specialite String
+  grade String
+}
+
+entity Matiere {
+  nommatiere String required
+  coefficient Integer
+}
+
+entity Classe {
+  nomclasse String required
+  niveau String
+}
+
+entity Eleve {
+  matricule String required
+  sexe String
+  datnaiss LocalDate
+  adresse String
+}
+
+entity Inscription {
+  dateinscription LocalDate required
+}
+
+entity Note {
+  valeur Double required
+  typenote String
+  datenote LocalDate
+  semestre Integer
+}
+
+entity Bulletin {
+  semestre Integer
+  moyenne Double
+  rang Integer
+  appreciation String
+}
+
+entity Paiement {
+  montant Double required
+  datepaiement LocalDate required
+  modepaiement String
+  libelle String
+}
+
+entity AnneeScolaire {
+  datedebut LocalDate required
+  datefin LocalDate required
+  libelle String
+}
+
+entity Absence {
+  dateabsence LocalDate required
+  motif String
+  nbrheures Integer
+}
+
+relationship OneToMany {
+  Role{utilisateur} to Utilisateur{role}
+  Utilisateur{enseignant} to Enseignant{utilisateur}
+  Enseignant{matiere} to Matiere{enseignant}
+  Matiere{classe} to Classe{matiere}
+  Eleve{inscription} to Inscription{eleve}
+  Eleve{bulletin} to Bulletin{eleve}
+  Eleve{paiement} to Paiement{eleve}
+  Eleve{absence} to Absence{eleve}
+  Eleve{note} to Note{eleve}
+  Note{classe} to Classe{note}
+  Bulletin{anneeScolaire} to AnneeScolaire{bulletin}
+  Paiement{anneeScolaire} to AnneeScolaire{paiement}
+  Absence{anneeScolaire} to AnneeScolaire{absence}
+  Inscription{classe} to Classe{inscription}
+}
+
+application {
+  config {
+    baseName GestionEcole
+    applicationType monolith
+    packageName com.mamadou.scolaire
+    authenticationType jwt
+    prodDatabaseType postgresql
+    buildTool maven
+  }
+  entities *
+}
+

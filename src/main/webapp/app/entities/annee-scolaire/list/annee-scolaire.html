@@ -1,0 +1,139 @@
+<div>
+  <h2 id="page-heading" data-cy="AnneeScolaireHeading">
+    <span jhiTranslate="gestionEcoleApp.anneeScolaire.home.title">AnneeScolaires</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="gestionEcoleApp.anneeScolaire.home.refreshListLabel">Actualiser la liste</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-annee-scolaire"
+        [routerLink]="['/annee-scolaire/new']"
+      >
+        <fa-icon icon="plus" />
+        <span jhiTranslate="gestionEcoleApp.anneeScolaire.home.createLabel">Créer un nouveau Annee Scolaire</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  @if (anneeScolaires().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="gestionEcoleApp.anneeScolaire.home.notFound">Aucun Annee Scolaire trouvé</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="datedebut">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.anneeScolaire.datedebut">Datedebut</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="datefin">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.anneeScolaire.datefin">Datefin</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="libelle">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.anneeScolaire.libelle">Libelle</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="bulletin.id">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.anneeScolaire.bulletin">Bulletin</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="paiement.id">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.anneeScolaire.paiement">Paiement</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="absence.id">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.anneeScolaire.absence">Absence</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (anneeScolaire of anneeScolaires(); track trackId(anneeScolaire)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/annee-scolaire', anneeScolaire.id, 'view']">{{ anneeScolaire.id }}</a>
+              </td>
+              <td>{{ anneeScolaire.datedebut | formatMediumDate }}</td>
+              <td>{{ anneeScolaire.datefin | formatMediumDate }}</td>
+              <td>{{ anneeScolaire.libelle }}</td>
+              <td>
+                @if (anneeScolaire.bulletin) {
+                  <div>
+                    <a [routerLink]="['/bulletin', anneeScolaire.bulletin.id, 'view']">{{ anneeScolaire.bulletin.id }}</a>
+                  </div>
+                }
+              </td>
+              <td>
+                @if (anneeScolaire.paiement) {
+                  <div>
+                    <a [routerLink]="['/paiement', anneeScolaire.paiement.id, 'view']">{{ anneeScolaire.paiement.id }}</a>
+                  </div>
+                }
+              </td>
+              <td>
+                @if (anneeScolaire.absence) {
+                  <div>
+                    <a [routerLink]="['/absence', anneeScolaire.absence.id, 'view']">{{ anneeScolaire.absence.id }}</a>
+                  </div>
+                }
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a [routerLink]="['/annee-scolaire', anneeScolaire.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Voir</span>
+                  </a>
+
+                  <a [routerLink]="['/annee-scolaire', anneeScolaire.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editer</span>
+                  </a>
+
+                  <button type="submit" (click)="delete(anneeScolaire)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Supprimer</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

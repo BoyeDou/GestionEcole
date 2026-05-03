@@ -1,0 +1,178 @@
+package com.mamadou.scolaire.domain;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import java.io.Serial;
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
+
+/**
+ * A Absence.
+ */
+@Entity
+@Table(name = "absence")
+@Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+@SuppressWarnings("common-java:DuplicatedBlocks")
+public class Absence implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
+    @SequenceGenerator(name = "sequenceGenerator")
+    @Column(name = "id")
+    private Long id;
+
+    @NotNull
+    @Column(name = "dateabsence", nullable = false)
+    private LocalDate dateabsence;
+
+    @Column(name = "motif")
+    private String motif;
+
+    @Column(name = "nbrheures")
+    private Integer nbrheures;
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "absence")
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+    @JsonIgnoreProperties(value = { "bulletin", "paiement", "absence" }, allowSetters = true)
+    private Set<AnneeScolaire> anneeScolaires = new HashSet<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIgnoreProperties(value = { "inscriptions", "bulletins", "paiements", "absences", "notes" }, allowSetters = true)
+    private Eleve eleve;
+
+    // jhipster-needle-entity-add-field - JHipster will add fields here
+
+    public Long getId() {
+        return this.id;
+    }
+
+    public Absence id(Long id) {
+        this.setId(id);
+        return this;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public LocalDate getDateabsence() {
+        return this.dateabsence;
+    }
+
+    public Absence dateabsence(LocalDate dateabsence) {
+        this.setDateabsence(dateabsence);
+        return this;
+    }
+
+    public void setDateabsence(LocalDate dateabsence) {
+        this.dateabsence = dateabsence;
+    }
+
+    public String getMotif() {
+        return this.motif;
+    }
+
+    public Absence motif(String motif) {
+        this.setMotif(motif);
+        return this;
+    }
+
+    public void setMotif(String motif) {
+        this.motif = motif;
+    }
+
+    public Integer getNbrheures() {
+        return this.nbrheures;
+    }
+
+    public Absence nbrheures(Integer nbrheures) {
+        this.setNbrheures(nbrheures);
+        return this;
+    }
+
+    public void setNbrheures(Integer nbrheures) {
+        this.nbrheures = nbrheures;
+    }
+
+    public Set<AnneeScolaire> getAnneeScolaires() {
+        return this.anneeScolaires;
+    }
+
+    public void setAnneeScolaires(Set<AnneeScolaire> anneeScolaires) {
+        if (this.anneeScolaires != null) {
+            this.anneeScolaires.forEach(i -> i.setAbsence(null));
+        }
+        if (anneeScolaires != null) {
+            anneeScolaires.forEach(i -> i.setAbsence(this));
+        }
+        this.anneeScolaires = anneeScolaires;
+    }
+
+    public Absence anneeScolaires(Set<AnneeScolaire> anneeScolaires) {
+        this.setAnneeScolaires(anneeScolaires);
+        return this;
+    }
+
+    public Absence addAnneeScolaire(AnneeScolaire anneeScolaire) {
+        this.anneeScolaires.add(anneeScolaire);
+        anneeScolaire.setAbsence(this);
+        return this;
+    }
+
+    public Absence removeAnneeScolaire(AnneeScolaire anneeScolaire) {
+        this.anneeScolaires.remove(anneeScolaire);
+        anneeScolaire.setAbsence(null);
+        return this;
+    }
+
+    public Eleve getEleve() {
+        return this.eleve;
+    }
+
+    public void setEleve(Eleve eleve) {
+        this.eleve = eleve;
+    }
+
+    public Absence eleve(Eleve eleve) {
+        this.setEleve(eleve);
+        return this;
+    }
+
+    // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Absence)) {
+            return false;
+        }
+        return getId() != null && getId().equals(((Absence) o).getId());
+    }
+
+    @Override
+    public int hashCode() {
+        // see https://vladmihalcea.com/how-to-implement-equals-and-hashcode-using-the-jpa-entity-identifier/
+        return getClass().hashCode();
+    }
+
+    // prettier-ignore
+    @Override
+    public String toString() {
+        return "Absence{" +
+            "id=" + getId() +
+            ", dateabsence='" + getDateabsence() + "'" +
+            ", motif='" + getMotif() + "'" +
+            ", nbrheures=" + getNbrheures() +
+            "}";
+    }
+}

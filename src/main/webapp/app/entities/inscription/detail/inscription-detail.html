@@ -1,0 +1,42 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (inscription(); as inscriptionRef) {
+      <div>
+        <h2 data-cy="inscriptionDetailsHeading"><span jhiTranslate="gestionEcoleApp.inscription.detail.title">Inscription</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ inscriptionRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.inscription.dateinscription">Dateinscription</span></dt>
+          <dd>
+            <span>{{ inscriptionRef.dateinscription | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.inscription.eleve">Eleve</span></dt>
+          <dd>
+            @if (inscription()!.eleve) {
+              <div>
+                <a [routerLink]="['/eleve', inscription()!.eleve?.id, 'view']">{{ inscriptionRef.eleve?.id }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Retour</span>
+        </button>
+
+        <button type="button" [routerLink]="['/inscription', inscriptionRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editer</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

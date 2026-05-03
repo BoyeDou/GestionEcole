@@ -1,0 +1,54 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (note(); as noteRef) {
+      <div>
+        <h2 data-cy="noteDetailsHeading"><span jhiTranslate="gestionEcoleApp.note.detail.title">Note</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ noteRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.note.valeur">Valeur</span></dt>
+          <dd>
+            <span>{{ noteRef.valeur }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.note.typenote">Typenote</span></dt>
+          <dd>
+            <span>{{ noteRef.typenote }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.note.datenote">Datenote</span></dt>
+          <dd>
+            <span>{{ noteRef.datenote | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.note.semestre">Semestre</span></dt>
+          <dd>
+            <span>{{ noteRef.semestre }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.note.eleve">Eleve</span></dt>
+          <dd>
+            @if (note()!.eleve) {
+              <div>
+                <a [routerLink]="['/eleve', note()!.eleve?.id, 'view']">{{ noteRef.eleve?.id }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Retour</span>
+        </button>
+
+        <button type="button" [routerLink]="['/note', noteRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editer</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

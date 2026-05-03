@@ -1,0 +1,46 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (enseignant(); as enseignantRef) {
+      <div>
+        <h2 data-cy="enseignantDetailsHeading"><span jhiTranslate="gestionEcoleApp.enseignant.detail.title">Enseignant</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ enseignantRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.enseignant.specialite">Specialite</span></dt>
+          <dd>
+            <span>{{ enseignantRef.specialite }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.enseignant.grade">Grade</span></dt>
+          <dd>
+            <span>{{ enseignantRef.grade }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.enseignant.utilisateur">Utilisateur</span></dt>
+          <dd>
+            @if (enseignant()!.utilisateur) {
+              <div>
+                <a [routerLink]="['/utilisateur', enseignant()!.utilisateur?.id, 'view']">{{ enseignantRef.utilisateur?.id }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Retour</span>
+        </button>
+
+        <button type="button" [routerLink]="['/enseignant', enseignantRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editer</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

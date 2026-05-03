@@ -1,0 +1,42 @@
+{
+  "annotations": {
+    "changelogDate": "20260503184118"
+  },
+  "applications": ["GestionEcole"],
+  "fields": [
+    {
+      "fieldName": "semestre",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "moyenne",
+      "fieldType": "Double"
+    },
+    {
+      "fieldName": "rang",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "appreciation",
+      "fieldType": "String"
+    }
+  ],
+  "name": "Bulletin",
+  "relationships": [
+    {
+      "otherEntityName": "anneeScolaire",
+      "otherEntityRelationshipName": "bulletin",
+      "relationshipName": "anneeScolaire",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "eleve",
+      "otherEntityRelationshipName": "bulletin",
+      "relationshipName": "eleve",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no"
+}

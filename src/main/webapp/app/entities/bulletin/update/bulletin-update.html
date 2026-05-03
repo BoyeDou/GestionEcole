@@ -1,0 +1,73 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-bulletin-heading" data-cy="BulletinCreateUpdateHeading" jhiTranslate="gestionEcoleApp.bulletin.home.createOrEditLabel">
+        Créer ou éditer un Bulletin
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" for="field_semestre" jhiTranslate="gestionEcoleApp.bulletin.semestre">Semestre</label>
+          <input type="number" class="form-control" name="semestre" id="field_semestre" data-cy="semestre" formControlName="semestre" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_moyenne" jhiTranslate="gestionEcoleApp.bulletin.moyenne">Moyenne</label>
+          <input type="number" class="form-control" name="moyenne" id="field_moyenne" data-cy="moyenne" formControlName="moyenne" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_rang" jhiTranslate="gestionEcoleApp.bulletin.rang">Rang</label>
+          <input type="number" class="form-control" name="rang" id="field_rang" data-cy="rang" formControlName="rang" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_appreciation" jhiTranslate="gestionEcoleApp.bulletin.appreciation">Appreciation</label>
+          <input
+            type="text"
+            class="form-control"
+            name="appreciation"
+            id="field_appreciation"
+            data-cy="appreciation"
+            formControlName="appreciation"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_eleve" jhiTranslate="gestionEcoleApp.bulletin.eleve">Eleve</label>
+          <select class="form-control" id="field_eleve" data-cy="eleve" name="eleve" formControlName="eleve" [compareWith]="compareEleve">
+            <option [ngValue]="null"></option>
+            @for (eleveOption of elevesSharedCollection(); track $index) {
+              <option [ngValue]="eleveOption">{{ eleveOption.id }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Annuler</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Sauvegarder</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

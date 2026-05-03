@@ -1,0 +1,121 @@
+<div>
+  <h2 id="page-heading" data-cy="NoteHeading">
+    <span jhiTranslate="gestionEcoleApp.note.home.title">Notes</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="gestionEcoleApp.note.home.refreshListLabel">Actualiser la liste</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-note"
+        [routerLink]="['/note/new']"
+      >
+        <fa-icon icon="plus" />
+        <span jhiTranslate="gestionEcoleApp.note.home.createLabel">Créer un nouveau Note</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  @if (notes().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="gestionEcoleApp.note.home.notFound">Aucun Note trouvé</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="valeur">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.note.valeur">Valeur</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="typenote">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.note.typenote">Typenote</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="datenote">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.note.datenote">Datenote</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="semestre">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.note.semestre">Semestre</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="eleve.id">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.note.eleve">Eleve</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (note of notes(); track trackId(note)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/note', note.id, 'view']">{{ note.id }}</a>
+              </td>
+              <td>{{ note.valeur }}</td>
+              <td>{{ note.typenote }}</td>
+              <td>{{ note.datenote | formatMediumDate }}</td>
+              <td>{{ note.semestre }}</td>
+              <td>
+                @if (note.eleve) {
+                  <div>
+                    <a [routerLink]="['/eleve', note.eleve.id, 'view']">{{ note.eleve.id }}</a>
+                  </div>
+                }
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a [routerLink]="['/note', note.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Voir</span>
+                  </a>
+
+                  <a [routerLink]="['/note', note.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editer</span>
+                  </a>
+
+                  <button type="submit" (click)="delete(note)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Supprimer</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

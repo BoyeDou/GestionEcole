@@ -1,0 +1,28 @@
+{
+  "gestionEcoleApp": {
+    "absence": {
+      "home": {
+        "title": "Absences",
+        "refreshListLabel": "Actualiser la liste",
+        "createLabel": "Créer un nouveau Absence",
+        "createOrEditLabel": "Créer ou éditer un Absence",
+        "notFound": "Aucun Absence trouvé"
+      },
+      "created": "Un nouveau Absence a été créé avec l'identifiant {{ param }}",
+      "updated": "Le Absence avec l'identifiant {{ param }} a été mis à jour",
+      "deleted": "Le Absence avec l'identifiant {{ param }} a été supprimé",
+      "delete": {
+        "question": "Êtes-vous certain de vouloir supprimer le Absence {{ id }} ?"
+      },
+      "detail": {
+        "title": "Absence"
+      },
+      "id": "ID",
+      "dateabsence": "Dateabsence",
+      "motif": "Motif",
+      "nbrheures": "Nbrheures",
+      "anneeScolaire": "Annee Scolaire",
+      "eleve": "Eleve"
+    }
+  }
+}

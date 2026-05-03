@@ -1,0 +1,66 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (anneeScolaire(); as anneeScolaireRef) {
+      <div>
+        <h2 data-cy="anneeScolaireDetailsHeading"><span jhiTranslate="gestionEcoleApp.anneeScolaire.detail.title">Annee Scolaire</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ anneeScolaireRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.anneeScolaire.datedebut">Datedebut</span></dt>
+          <dd>
+            <span>{{ anneeScolaireRef.datedebut | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.anneeScolaire.datefin">Datefin</span></dt>
+          <dd>
+            <span>{{ anneeScolaireRef.datefin | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.anneeScolaire.libelle">Libelle</span></dt>
+          <dd>
+            <span>{{ anneeScolaireRef.libelle }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.anneeScolaire.bulletin">Bulletin</span></dt>
+          <dd>
+            @if (anneeScolaire()!.bulletin) {
+              <div>
+                <a [routerLink]="['/bulletin', anneeScolaire()!.bulletin?.id, 'view']">{{ anneeScolaireRef.bulletin?.id }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.anneeScolaire.paiement">Paiement</span></dt>
+          <dd>
+            @if (anneeScolaire()!.paiement) {
+              <div>
+                <a [routerLink]="['/paiement', anneeScolaire()!.paiement?.id, 'view']">{{ anneeScolaireRef.paiement?.id }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.anneeScolaire.absence">Absence</span></dt>
+          <dd>
+            @if (anneeScolaire()!.absence) {
+              <div>
+                <a [routerLink]="['/absence', anneeScolaire()!.absence?.id, 'view']">{{ anneeScolaireRef.absence?.id }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Retour</span>
+        </button>
+
+        <button type="button" [routerLink]="['/annee-scolaire', anneeScolaireRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editer</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,32 @@
+{
+  "gestionEcoleApp": {
+    "eleve": {
+      "home": {
+        "title": "Eleves",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Eleve",
+        "createOrEditLabel": "Create or edit a Eleve",
+        "notFound": "No Eleves found"
+      },
+      "created": "A new Eleve is created with identifier {{ param }}",
+      "updated": "A Eleve is updated with identifier {{ param }}",
+      "deleted": "A Eleve is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Eleve {{ id }}?"
+      },
+      "detail": {
+        "title": "Eleve"
+      },
+      "id": "ID",
+      "matricule": "Matricule",
+      "sexe": "Sexe",
+      "datnaiss": "Datnaiss",
+      "adresse": "Adresse",
+      "inscription": "Inscription",
+      "bulletin": "Bulletin",
+      "paiement": "Paiement",
+      "absence": "Absence",
+      "note": "Note"
+    }
+  }
+}

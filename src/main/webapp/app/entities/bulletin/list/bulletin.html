@@ -1,0 +1,121 @@
+<div>
+  <h2 id="page-heading" data-cy="BulletinHeading">
+    <span jhiTranslate="gestionEcoleApp.bulletin.home.title">Bulletins</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="gestionEcoleApp.bulletin.home.refreshListLabel">Actualiser la liste</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-bulletin"
+        [routerLink]="['/bulletin/new']"
+      >
+        <fa-icon icon="plus" />
+        <span jhiTranslate="gestionEcoleApp.bulletin.home.createLabel">Créer un nouveau Bulletin</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  @if (bulletins().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="gestionEcoleApp.bulletin.home.notFound">Aucun Bulletin trouvé</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="semestre">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.bulletin.semestre">Semestre</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="moyenne">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.bulletin.moyenne">Moyenne</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="rang">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.bulletin.rang">Rang</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="appreciation">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.bulletin.appreciation">Appreciation</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="eleve.id">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.bulletin.eleve">Eleve</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (bulletin of bulletins(); track trackId(bulletin)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/bulletin', bulletin.id, 'view']">{{ bulletin.id }}</a>
+              </td>
+              <td>{{ bulletin.semestre }}</td>
+              <td>{{ bulletin.moyenne }}</td>
+              <td>{{ bulletin.rang }}</td>
+              <td>{{ bulletin.appreciation }}</td>
+              <td>
+                @if (bulletin.eleve) {
+                  <div>
+                    <a [routerLink]="['/eleve', bulletin.eleve.id, 'view']">{{ bulletin.eleve.id }}</a>
+                  </div>
+                }
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a [routerLink]="['/bulletin', bulletin.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Voir</span>
+                  </a>
+
+                  <a [routerLink]="['/bulletin', bulletin.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editer</span>
+                  </a>
+
+                  <button type="submit" (click)="delete(bulletin)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Supprimer</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

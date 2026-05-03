@@ -1,0 +1,64 @@
+{
+  "annotations": {
+    "changelogDate": "20260503184115"
+  },
+  "applications": ["GestionEcole"],
+  "fields": [
+    {
+      "fieldName": "matricule",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "sexe",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "datnaiss",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldName": "adresse",
+      "fieldType": "String"
+    }
+  ],
+  "name": "Eleve",
+  "relationships": [
+    {
+      "otherEntityName": "inscription",
+      "otherEntityRelationshipName": "eleve",
+      "relationshipName": "inscription",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "bulletin",
+      "otherEntityRelationshipName": "eleve",
+      "relationshipName": "bulletin",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "paiement",
+      "otherEntityRelationshipName": "eleve",
+      "relationshipName": "paiement",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "absence",
+      "otherEntityRelationshipName": "eleve",
+      "relationshipName": "absence",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "note",
+      "otherEntityRelationshipName": "eleve",
+      "relationshipName": "note",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    }
+  ],
+  "searchEngine": "no"
+}

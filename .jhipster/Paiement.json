@@ -1,0 +1,44 @@
+{
+  "annotations": {
+    "changelogDate": "20260503184119"
+  },
+  "applications": ["GestionEcole"],
+  "fields": [
+    {
+      "fieldName": "montant",
+      "fieldType": "Double",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "datepaiement",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "modepaiement",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "libelle",
+      "fieldType": "String"
+    }
+  ],
+  "name": "Paiement",
+  "relationships": [
+    {
+      "otherEntityName": "anneeScolaire",
+      "otherEntityRelationshipName": "paiement",
+      "relationshipName": "anneeScolaire",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "eleve",
+      "otherEntityRelationshipName": "paiement",
+      "relationshipName": "eleve",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no"
+}

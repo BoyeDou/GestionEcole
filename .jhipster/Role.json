@@ -1,0 +1,24 @@
+{
+  "annotations": {
+    "changelogDate": "20260503184110"
+  },
+  "applications": ["GestionEcole"],
+  "fields": [
+    {
+      "fieldName": "nomrole",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "Role",
+  "relationships": [
+    {
+      "otherEntityName": "utilisateur",
+      "otherEntityRelationshipName": "role",
+      "relationshipName": "utilisateur",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    }
+  ],
+  "searchEngine": "no"
+}

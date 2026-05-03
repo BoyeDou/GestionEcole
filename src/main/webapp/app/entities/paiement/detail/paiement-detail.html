@@ -1,0 +1,54 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (paiement(); as paiementRef) {
+      <div>
+        <h2 data-cy="paiementDetailsHeading"><span jhiTranslate="gestionEcoleApp.paiement.detail.title">Paiement</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ paiementRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.paiement.montant">Montant</span></dt>
+          <dd>
+            <span>{{ paiementRef.montant }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.paiement.datepaiement">Datepaiement</span></dt>
+          <dd>
+            <span>{{ paiementRef.datepaiement | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.paiement.modepaiement">Modepaiement</span></dt>
+          <dd>
+            <span>{{ paiementRef.modepaiement }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.paiement.libelle">Libelle</span></dt>
+          <dd>
+            <span>{{ paiementRef.libelle }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.paiement.eleve">Eleve</span></dt>
+          <dd>
+            @if (paiement()!.eleve) {
+              <div>
+                <a [routerLink]="['/eleve', paiement()!.eleve?.id, 'view']">{{ paiementRef.eleve?.id }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Retour</span>
+        </button>
+
+        <button type="button" [routerLink]="['/paiement', paiementRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editer</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

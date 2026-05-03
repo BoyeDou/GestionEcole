@@ -1,0 +1,31 @@
+{
+  "annotations": {
+    "changelogDate": "20260503184116"
+  },
+  "applications": ["GestionEcole"],
+  "fields": [
+    {
+      "fieldName": "dateinscription",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "Inscription",
+  "relationships": [
+    {
+      "otherEntityName": "classe",
+      "otherEntityRelationshipName": "inscription",
+      "relationshipName": "classe",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "eleve",
+      "otherEntityRelationshipName": "inscription",
+      "relationshipName": "eleve",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no"
+}

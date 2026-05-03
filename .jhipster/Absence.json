@@ -1,0 +1,39 @@
+{
+  "annotations": {
+    "changelogDate": "20260503184121"
+  },
+  "applications": ["GestionEcole"],
+  "fields": [
+    {
+      "fieldName": "dateabsence",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "motif",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "nbrheures",
+      "fieldType": "Integer"
+    }
+  ],
+  "name": "Absence",
+  "relationships": [
+    {
+      "otherEntityName": "anneeScolaire",
+      "otherEntityRelationshipName": "absence",
+      "relationshipName": "anneeScolaire",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "eleve",
+      "otherEntityRelationshipName": "absence",
+      "relationshipName": "eleve",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no"
+}

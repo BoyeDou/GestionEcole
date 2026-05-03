@@ -1,0 +1,54 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (bulletin(); as bulletinRef) {
+      <div>
+        <h2 data-cy="bulletinDetailsHeading"><span jhiTranslate="gestionEcoleApp.bulletin.detail.title">Bulletin</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ bulletinRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.bulletin.semestre">Semestre</span></dt>
+          <dd>
+            <span>{{ bulletinRef.semestre }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.bulletin.moyenne">Moyenne</span></dt>
+          <dd>
+            <span>{{ bulletinRef.moyenne }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.bulletin.rang">Rang</span></dt>
+          <dd>
+            <span>{{ bulletinRef.rang }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.bulletin.appreciation">Appreciation</span></dt>
+          <dd>
+            <span>{{ bulletinRef.appreciation }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.bulletin.eleve">Eleve</span></dt>
+          <dd>
+            @if (bulletin()!.eleve) {
+              <div>
+                <a [routerLink]="['/eleve', bulletin()!.eleve?.id, 'view']">{{ bulletinRef.eleve?.id }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Retour</span>
+        </button>
+
+        <button type="button" [routerLink]="['/bulletin', bulletinRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editer</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

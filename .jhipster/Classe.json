@@ -1,0 +1,42 @@
+{
+  "annotations": {
+    "changelogDate": "20260503184114"
+  },
+  "applications": ["GestionEcole"],
+  "fields": [
+    {
+      "fieldName": "nomclasse",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "niveau",
+      "fieldType": "String"
+    }
+  ],
+  "name": "Classe",
+  "relationships": [
+    {
+      "otherEntityName": "matiere",
+      "otherEntityRelationshipName": "classe",
+      "relationshipName": "matiere",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityName": "note",
+      "otherEntityRelationshipName": "classe",
+      "relationshipName": "note",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityName": "inscription",
+      "otherEntityRelationshipName": "classe",
+      "relationshipName": "inscription",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no"
+}
