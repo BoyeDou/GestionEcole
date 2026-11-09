@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vitest } from 'vitest';
-import { HttpResponse } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
@@ -7,8 +6,6 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, from, of } from 'rxjs';
 
-import { UtilisateurService } from 'app/entities/utilisateur/service/utilisateur.service';
-import { IUtilisateur } from 'app/entities/utilisateur/utilisateur.model';
 import { IEnseignant } from '../enseignant.model';
 import { EnseignantService } from '../service/enseignant.service';
 
@@ -21,7 +18,6 @@ describe('Enseignant Management Update Component', () => {
   let activatedRoute: ActivatedRoute;
   let enseignantFormService: EnseignantFormService;
   let enseignantService: EnseignantService;
-  let utilisateurService: UtilisateurService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -41,43 +37,17 @@ describe('Enseignant Management Update Component', () => {
     activatedRoute = TestBed.inject(ActivatedRoute);
     enseignantFormService = TestBed.inject(EnseignantFormService);
     enseignantService = TestBed.inject(EnseignantService);
-    utilisateurService = TestBed.inject(UtilisateurService);
 
     comp = fixture.componentInstance;
   });
 
   describe('ngOnInit', () => {
-    it('should call Utilisateur query and add missing value', () => {
-      const enseignant: IEnseignant = { id: 11242 };
-      const utilisateur: IUtilisateur = { id: 2179 };
-      enseignant.utilisateur = utilisateur;
-
-      const utilisateurCollection: IUtilisateur[] = [{ id: 2179 }];
-      vitest.spyOn(utilisateurService, 'query').mockReturnValue(of(new HttpResponse({ body: utilisateurCollection })));
-      const additionalUtilisateurs = [utilisateur];
-      const expectedCollection: IUtilisateur[] = [...additionalUtilisateurs, ...utilisateurCollection];
-      vitest.spyOn(utilisateurService, 'addUtilisateurToCollectionIfMissing').mockReturnValue(expectedCollection);
-
-      activatedRoute.data = of({ enseignant });
-      comp.ngOnInit();
-
-      expect(utilisateurService.query).toHaveBeenCalled();
-      expect(utilisateurService.addUtilisateurToCollectionIfMissing).toHaveBeenCalledWith(
-        utilisateurCollection,
-        ...additionalUtilisateurs.map(i => expect.objectContaining(i) as typeof i),
-      );
-      expect(comp.utilisateursSharedCollection()).toEqual(expectedCollection);
-    });
-
     it('should update editForm', () => {
       const enseignant: IEnseignant = { id: 11242 };
-      const utilisateur: IUtilisateur = { id: 2179 };
-      enseignant.utilisateur = utilisateur;
 
       activatedRoute.data = of({ enseignant });
       comp.ngOnInit();
 
-      expect(comp.utilisateursSharedCollection()).toContainEqual(utilisateur);
       expect(comp.enseignant).toEqual(enseignant);
     });
   });
@@ -147,18 +117,6 @@ describe('Enseignant Management Update Component', () => {
       expect(enseignantService.update).toHaveBeenCalled();
       expect(comp.isSaving()).toEqual(false);
       expect(comp.previousState).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('Compare relationships', () => {
-    describe('compareUtilisateur', () => {
-      it('should forward to utilisateurService', () => {
-        const entity = { id: 2179 };
-        const entity2 = { id: 31928 };
-        vitest.spyOn(utilisateurService, 'compareUtilisateur');
-        comp.compareUtilisateur(entity, entity2);
-        expect(utilisateurService.compareUtilisateur).toHaveBeenCalledWith(entity, entity2);
-      });
     });
   });
 });

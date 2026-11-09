@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
@@ -12,11 +13,13 @@ import { TranslateDirective } from 'app/shared/language';
   selector: 'jhi-login',
   imports: [TranslateDirective, TranslateModule, ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
+  styleUrl: './login.scss',
 })
 export default class Login implements OnInit, AfterViewInit {
-  username = viewChild.required<ElementRef>('username');
+  username = viewChild<ElementRef>('username');
 
   readonly authenticationError = signal(false);
+  readonly serverError = signal(false);
 
   loginForm = new FormGroup({
     username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -38,19 +41,24 @@ export default class Login implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    this.username().nativeElement.focus();
+    this.username()?.nativeElement.focus();
   }
 
   login(): void {
     this.loginService.login(this.loginForm.getRawValue()).subscribe({
       next: () => {
         this.authenticationError.set(false);
+        this.serverError.set(false);
         if (!this.router.currentNavigation()) {
           // There were no routing during login (eg from navigationToStoredUrl)
           this.router.navigate(['']);
         }
       },
-      error: () => this.authenticationError.set(true),
+      error: (error: HttpErrorResponse) => {
+        // 0 = serveur injoignable, 5xx = erreur du serveur (proxy/backend arrete)
+        this.serverError.set(error.status === 0 || error.status >= 500);
+        this.authenticationError.set(!this.serverError());
+      },
     });
   }
 }

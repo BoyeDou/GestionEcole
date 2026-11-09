@@ -47,8 +47,12 @@ public class EnseignantAsserts {
     public static void assertEnseignantUpdatableFieldsEquals(Enseignant expected, Enseignant actual) {
         assertThat(actual)
             .as("Verify Enseignant relevant properties")
-            .satisfies(a -> assertThat(a.getSpecialite()).as("check specialite").isEqualTo(expected.getSpecialite()))
-            .satisfies(a -> assertThat(a.getGrade()).as("check grade").isEqualTo(expected.getGrade()));
+            .satisfies(a -> assertThat(a.getMatricule()).as("check matricule").isEqualTo(expected.getMatricule()))
+            .satisfies(a -> assertThat(a.getPrenom()).as("check prenom").isEqualTo(expected.getPrenom()))
+            .satisfies(a -> assertThat(a.getNom()).as("check nom").isEqualTo(expected.getNom()))
+            .satisfies(a -> assertThat(a.getDatnaiss()).as("check datnaiss").isEqualTo(expected.getDatnaiss()))
+            .satisfies(a -> assertThat(a.getCin()).as("check cin").isEqualTo(expected.getCin()))
+            .satisfies(a -> assertThat(a.getSpecialite()).as("check specialite").isEqualTo(expected.getSpecialite()));
     }
 
     /**
@@ -60,6 +64,6 @@ public class EnseignantAsserts {
     public static void assertEnseignantUpdatableRelationshipsEquals(Enseignant expected, Enseignant actual) {
         assertThat(actual)
             .as("Verify Enseignant relationships")
-            .satisfies(a -> assertThat(a.getUtilisateur()).as("check utilisateur").isEqualTo(expected.getUtilisateur()));
+            .satisfies(a -> assertThat(a.getMatieres()).as("check matieres").isEqualTo(expected.getMatieres()));
     }
 }

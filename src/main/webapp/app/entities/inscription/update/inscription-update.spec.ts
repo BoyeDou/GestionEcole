@@ -7,6 +7,8 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, from, of } from 'rxjs';
 
+import { IClasse } from 'app/entities/classe/classe.model';
+import { ClasseService } from 'app/entities/classe/service/classe.service';
 import { IEleve } from 'app/entities/eleve/eleve.model';
 import { EleveService } from 'app/entities/eleve/service/eleve.service';
 import { IInscription } from '../inscription.model';
@@ -21,6 +23,7 @@ describe('Inscription Management Update Component', () => {
   let activatedRoute: ActivatedRoute;
   let inscriptionFormService: InscriptionFormService;
   let inscriptionService: InscriptionService;
+  let classeService: ClasseService;
   let eleveService: EleveService;
 
   beforeEach(() => {
@@ -41,12 +44,35 @@ describe('Inscription Management Update Component', () => {
     activatedRoute = TestBed.inject(ActivatedRoute);
     inscriptionFormService = TestBed.inject(InscriptionFormService);
     inscriptionService = TestBed.inject(InscriptionService);
+    classeService = TestBed.inject(ClasseService);
     eleveService = TestBed.inject(EleveService);
 
     comp = fixture.componentInstance;
   });
 
   describe('ngOnInit', () => {
+    it('should call Classe query and add missing value', () => {
+      const inscription: IInscription = { id: 30681 };
+      const classe: IClasse = { id: 23082 };
+      inscription.classe = classe;
+
+      const classeCollection: IClasse[] = [{ id: 23082 }];
+      vitest.spyOn(classeService, 'query').mockReturnValue(of(new HttpResponse({ body: classeCollection })));
+      const additionalClasses = [classe];
+      const expectedCollection: IClasse[] = [...additionalClasses, ...classeCollection];
+      vitest.spyOn(classeService, 'addClasseToCollectionIfMissing').mockReturnValue(expectedCollection);
+
+      activatedRoute.data = of({ inscription });
+      comp.ngOnInit();
+
+      expect(classeService.query).toHaveBeenCalled();
+      expect(classeService.addClasseToCollectionIfMissing).toHaveBeenCalledWith(
+        classeCollection,
+        ...additionalClasses.map(i => expect.objectContaining(i) as typeof i),
+      );
+      expect(comp.classesSharedCollection()).toEqual(expectedCollection);
+    });
+
     it('should call Eleve query and add missing value', () => {
       const inscription: IInscription = { id: 30681 };
       const eleve: IEleve = { id: 32765 };
@@ -71,12 +97,15 @@ describe('Inscription Management Update Component', () => {
 
     it('should update editForm', () => {
       const inscription: IInscription = { id: 30681 };
+      const classe: IClasse = { id: 23082 };
+      inscription.classe = classe;
       const eleve: IEleve = { id: 32765 };
       inscription.eleve = eleve;
 
       activatedRoute.data = of({ inscription });
       comp.ngOnInit();
 
+      expect(comp.classesSharedCollection()).toContainEqual(classe);
       expect(comp.elevesSharedCollection()).toContainEqual(eleve);
       expect(comp.inscription).toEqual(inscription);
     });
@@ -151,6 +180,16 @@ describe('Inscription Management Update Component', () => {
   });
 
   describe('Compare relationships', () => {
+    describe('compareClasse', () => {
+      it('should forward to classeService', () => {
+        const entity = { id: 23082 };
+        const entity2 = { id: 4563 };
+        vitest.spyOn(classeService, 'compareClasse');
+        comp.compareClasse(entity, entity2);
+        expect(classeService.compareClasse).toHaveBeenCalledWith(entity, entity2);
+      });
+    });
+
     describe('compareEleve', () => {
       it('should forward to eleveService', () => {
         const entity = { id: 32765 };

@@ -6,8 +6,6 @@ import jakarta.validation.constraints.*;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDate;
-import java.util.HashSet;
-import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -33,10 +31,9 @@ public class Inscription implements Serializable {
     @Column(name = "dateinscription", nullable = false)
     private LocalDate dateinscription;
 
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "inscription")
-    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-    @JsonIgnoreProperties(value = { "matiere", "note", "inscription" }, allowSetters = true)
-    private Set<Classe> classes = new HashSet<>();
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIgnoreProperties(value = { "matieres", "inscriptions" }, allowSetters = true)
+    private Classe classe;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnoreProperties(value = { "inscriptions", "bulletins", "paiements", "absences", "notes" }, allowSetters = true)
@@ -70,34 +67,16 @@ public class Inscription implements Serializable {
         this.dateinscription = dateinscription;
     }
 
-    public Set<Classe> getClasses() {
-        return this.classes;
+    public Classe getClasse() {
+        return this.classe;
     }
 
-    public void setClasses(Set<Classe> classes) {
-        if (this.classes != null) {
-            this.classes.forEach(i -> i.setInscription(null));
-        }
-        if (classes != null) {
-            classes.forEach(i -> i.setInscription(this));
-        }
-        this.classes = classes;
+    public void setClasse(Classe classe) {
+        this.classe = classe;
     }
 
-    public Inscription classes(Set<Classe> classes) {
-        this.setClasses(classes);
-        return this;
-    }
-
-    public Inscription addClasse(Classe classe) {
-        this.classes.add(classe);
-        classe.setInscription(this);
-        return this;
-    }
-
-    public Inscription removeClasse(Classe classe) {
-        this.classes.remove(classe);
-        classe.setInscription(null);
+    public Inscription classe(Classe classe) {
+        this.setClasse(classe);
         return this;
     }
 

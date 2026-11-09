@@ -35,13 +35,13 @@ public class Matiere implements Serializable {
     @Column(name = "coefficient")
     private Integer coefficient;
 
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "matiere")
+    @ManyToMany(fetch = FetchType.LAZY, mappedBy = "matieres")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-    @JsonIgnoreProperties(value = { "matiere", "note", "inscription" }, allowSetters = true)
+    @JsonIgnoreProperties(value = { "matieres", "inscriptions" }, allowSetters = true)
     private Set<Classe> classes = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "matieres", "utilisateur" }, allowSetters = true)
+    @JsonIgnoreProperties(value = { "matieres" }, allowSetters = true)
     private Enseignant enseignant;
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
@@ -91,12 +91,10 @@ public class Matiere implements Serializable {
 
     public void setClasses(Set<Classe> classes) {
         if (this.classes != null) {
-            this.classes.forEach(i -> i.setMatiere(null));
+            this.classes.forEach(classe -> classe.getMatieres().remove(this));
         }
-        if (classes != null) {
-            classes.forEach(i -> i.setMatiere(this));
-        }
-        this.classes = classes;
+        this.classes = classes == null ? new HashSet<>() : classes;
+        this.classes.forEach(classe -> classe.getMatieres().add(this));
     }
 
     public Matiere classes(Set<Classe> classes) {
@@ -106,13 +104,13 @@ public class Matiere implements Serializable {
 
     public Matiere addClasse(Classe classe) {
         this.classes.add(classe);
-        classe.setMatiere(this);
+        classe.getMatieres().add(this);
         return this;
     }
 
     public Matiere removeClasse(Classe classe) {
         this.classes.remove(classe);
-        classe.setMatiere(null);
+        classe.getMatieres().remove(this);
         return this;
     }
 

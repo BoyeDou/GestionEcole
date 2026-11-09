@@ -2,7 +2,7 @@
   <div class="col-8">
     <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
       <h2 id="jhi-classe-heading" data-cy="ClasseCreateUpdateHeading" jhiTranslate="gestionEcoleApp.classe.home.createOrEditLabel">
-        Créer ou éditer un Classe
+        Créer ou éditer une classe
       </h2>
 
       <div>
@@ -17,7 +17,7 @@
 
         @let nomclasseRef = editForm.get('nomclasse')!;
         <div class="mb-3">
-          <label class="form-label" for="field_nomclasse" jhiTranslate="gestionEcoleApp.classe.nomclasse">Nomclasse</label>
+          <label class="form-label" for="field_nomclasse" jhiTranslate="gestionEcoleApp.classe.nomclasse">Nom de la classe</label>
           <input type="text" class="form-control" name="nomclasse" id="field_nomclasse" data-cy="nomclasse" formControlName="nomclasse" />
           @if (nomclasseRef.invalid && (nomclasseRef.dirty || nomclasseRef.touched)) {
             <div>
@@ -29,52 +29,28 @@
         </div>
 
         <div class="mb-3">
-          <label class="form-label" for="field_niveau" jhiTranslate="gestionEcoleApp.classe.niveau">Niveau</label>
-          <input type="text" class="form-control" name="niveau" id="field_niveau" data-cy="niveau" formControlName="niveau" />
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_matiere" jhiTranslate="gestionEcoleApp.classe.matiere">Matiere</label>
+          <label class="form-label" for="field_matiereIds" jhiTranslate="gestionEcoleApp.classe.matieres">Matières et coefficients</label>
           <select
+            multiple
             class="form-control"
-            id="field_matiere"
-            data-cy="matiere"
-            name="matiere"
-            formControlName="matiere"
-            [compareWith]="compareMatiere"
+            id="field_matiereIds"
+            data-cy="matiereIds"
+            name="matiereIds"
+            formControlName="matiereIds"
+            size="8"
           >
-            <option [ngValue]="null"></option>
-            @for (matiereOption of matieresSharedCollection(); track $index) {
-              <option [ngValue]="matiereOption">{{ matiereOption.id }}</option>
+            @for (matiereOption of matieresSharedCollection(); track matiereOption.id) {
+              <option [ngValue]="matiereOption.id">
+                {{ matiereOption.nommatiere }}
+                @if (matiereOption.coefficient !== null && matiereOption.coefficient !== undefined) {
+                  — coef. {{ matiereOption.coefficient }}
+                }
+              </option>
             }
           </select>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_note" jhiTranslate="gestionEcoleApp.classe.note">Note</label>
-          <select class="form-control" id="field_note" data-cy="note" name="note" formControlName="note" [compareWith]="compareNote">
-            <option [ngValue]="null"></option>
-            @for (noteOption of notesSharedCollection(); track $index) {
-              <option [ngValue]="noteOption">{{ noteOption.id }}</option>
-            }
-          </select>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_inscription" jhiTranslate="gestionEcoleApp.classe.inscription">Inscription</label>
-          <select
-            class="form-control"
-            id="field_inscription"
-            data-cy="inscription"
-            name="inscription"
-            formControlName="inscription"
-            [compareWith]="compareInscription"
-          >
-            <option [ngValue]="null"></option>
-            @for (inscriptionOption of inscriptionsSharedCollection(); track $index) {
-              <option [ngValue]="inscriptionOption">{{ inscriptionOption.id }}</option>
-            }
-          </select>
+          <small class="form-text text-muted" jhiTranslate="gestionEcoleApp.classe.matieresHelp">
+            Sélectionnez une ou plusieurs matières (Ctrl/Cmd + clic).
+          </small>
         </div>
       </div>
 

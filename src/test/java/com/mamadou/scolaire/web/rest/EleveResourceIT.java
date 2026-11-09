@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mamadou.scolaire.IntegrationTest;
 import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.repository.EleveRepository;
+import com.mamadou.scolaire.service.MatriculeGenerator;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -31,11 +32,14 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = { "ROLE_ADMIN" })
 class EleveResourceIT {
 
-    private static final String DEFAULT_MATRICULE = "AAAAAAAAAA";
-    private static final String UPDATED_MATRICULE = "BBBBBBBBBB";
+    private static final String DEFAULT_PRENOM = "AAAAAAAAAA";
+    private static final String UPDATED_PRENOM = "BBBBBBBBBB";
+
+    private static final String DEFAULT_NOM = "AAAAAAAAAA";
+    private static final String UPDATED_NOM = "BBBBBBBBBB";
 
     private static final String DEFAULT_SEXE = "AAAAAAAAAA";
     private static final String UPDATED_SEXE = "BBBBBBBBBB";
@@ -45,6 +49,9 @@ class EleveResourceIT {
 
     private static final String DEFAULT_ADRESSE = "AAAAAAAAAA";
     private static final String UPDATED_ADRESSE = "BBBBBBBBBB";
+
+    private static final String DEFAULT_MATRICULE = MatriculeGenerator.forEleve(DEFAULT_PRENOM, DEFAULT_NOM, DEFAULT_DATNAISS);
+    private static final String UPDATED_MATRICULE = MatriculeGenerator.forEleve(UPDATED_PRENOM, UPDATED_NOM, UPDATED_DATNAISS);
 
     private static final String ENTITY_API_URL = "/api/eleves";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
@@ -75,7 +82,13 @@ class EleveResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Eleve createEntity() {
-        return new Eleve().matricule(DEFAULT_MATRICULE).sexe(DEFAULT_SEXE).datnaiss(DEFAULT_DATNAISS).adresse(DEFAULT_ADRESSE);
+        return new Eleve()
+            .matricule(DEFAULT_MATRICULE)
+            .prenom(DEFAULT_PRENOM)
+            .nom(DEFAULT_NOM)
+            .sexe(DEFAULT_SEXE)
+            .datnaiss(DEFAULT_DATNAISS)
+            .adresse(DEFAULT_ADRESSE);
     }
 
     /**
@@ -85,7 +98,13 @@ class EleveResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Eleve createUpdatedEntity() {
-        return new Eleve().matricule(UPDATED_MATRICULE).sexe(UPDATED_SEXE).datnaiss(UPDATED_DATNAISS).adresse(UPDATED_ADRESSE);
+        return new Eleve()
+            .matricule(UPDATED_MATRICULE)
+            .prenom(UPDATED_PRENOM)
+            .nom(UPDATED_NOM)
+            .sexe(UPDATED_SEXE)
+            .datnaiss(UPDATED_DATNAISS)
+            .adresse(UPDATED_ADRESSE);
     }
 
     @BeforeEach
@@ -142,10 +161,10 @@ class EleveResourceIT {
 
     @Test
     @Transactional
-    void checkMatriculeIsRequired() throws Exception {
+    void checkPrenomIsRequired() throws Exception {
         long databaseSizeBeforeTest = getRepositoryCount();
         // set the field null
-        eleve.setMatricule(null);
+        eleve.setPrenom(null);
 
         // Create the Eleve, which fails.
 
@@ -169,6 +188,8 @@ class EleveResourceIT {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(eleve.getId().intValue())))
             .andExpect(jsonPath("$.[*].matricule").value(hasItem(DEFAULT_MATRICULE)))
+            .andExpect(jsonPath("$.[*].prenom").value(hasItem(DEFAULT_PRENOM)))
+            .andExpect(jsonPath("$.[*].nom").value(hasItem(DEFAULT_NOM)))
             .andExpect(jsonPath("$.[*].sexe").value(hasItem(DEFAULT_SEXE)))
             .andExpect(jsonPath("$.[*].datnaiss").value(hasItem(DEFAULT_DATNAISS.toString())))
             .andExpect(jsonPath("$.[*].adresse").value(hasItem(DEFAULT_ADRESSE)));
@@ -187,6 +208,8 @@ class EleveResourceIT {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.id").value(eleve.getId().intValue()))
             .andExpect(jsonPath("$.matricule").value(DEFAULT_MATRICULE))
+            .andExpect(jsonPath("$.prenom").value(DEFAULT_PRENOM))
+            .andExpect(jsonPath("$.nom").value(DEFAULT_NOM))
             .andExpect(jsonPath("$.sexe").value(DEFAULT_SEXE))
             .andExpect(jsonPath("$.datnaiss").value(DEFAULT_DATNAISS.toString()))
             .andExpect(jsonPath("$.adresse").value(DEFAULT_ADRESSE));
@@ -211,7 +234,13 @@ class EleveResourceIT {
         Eleve updatedEleve = eleveRepository.findById(eleve.getId()).orElseThrow();
         // Disconnect from session so that the updates on updatedEleve are not directly saved in db
         em.detach(updatedEleve);
-        updatedEleve.matricule(UPDATED_MATRICULE).sexe(UPDATED_SEXE).datnaiss(UPDATED_DATNAISS).adresse(UPDATED_ADRESSE);
+        updatedEleve
+            .matricule(UPDATED_MATRICULE)
+            .prenom(UPDATED_PRENOM)
+            .nom(UPDATED_NOM)
+            .sexe(UPDATED_SEXE)
+            .datnaiss(UPDATED_DATNAISS)
+            .adresse(UPDATED_ADRESSE);
 
         restEleveMockMvc
             .perform(
@@ -287,7 +316,7 @@ class EleveResourceIT {
         Eleve partialUpdatedEleve = new Eleve();
         partialUpdatedEleve.setId(eleve.getId());
 
-        partialUpdatedEleve.matricule(UPDATED_MATRICULE).sexe(UPDATED_SEXE).adresse(UPDATED_ADRESSE);
+        partialUpdatedEleve.adresse(UPDATED_ADRESSE);
 
         restEleveMockMvc
             .perform(
@@ -315,7 +344,13 @@ class EleveResourceIT {
         Eleve partialUpdatedEleve = new Eleve();
         partialUpdatedEleve.setId(eleve.getId());
 
-        partialUpdatedEleve.matricule(UPDATED_MATRICULE).sexe(UPDATED_SEXE).datnaiss(UPDATED_DATNAISS).adresse(UPDATED_ADRESSE);
+        partialUpdatedEleve
+            .matricule(UPDATED_MATRICULE)
+            .prenom(UPDATED_PRENOM)
+            .nom(UPDATED_NOM)
+            .sexe(UPDATED_SEXE)
+            .datnaiss(UPDATED_DATNAISS)
+            .adresse(UPDATED_ADRESSE);
 
         restEleveMockMvc
             .perform(

@@ -2,7 +2,6 @@ package com.mamadou.scolaire.domain;
 
 import static com.mamadou.scolaire.domain.EnseignantTestSamples.*;
 import static com.mamadou.scolaire.domain.MatiereTestSamples.*;
-import static com.mamadou.scolaire.domain.UtilisateurTestSamples.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.mamadou.scolaire.web.rest.TestUtil;
@@ -46,17 +45,5 @@ class EnseignantTest {
         enseignant.setMatieres(new HashSet<>());
         assertThat(enseignant.getMatieres()).doesNotContain(matiereBack);
         assertThat(matiereBack.getEnseignant()).isNull();
-    }
-
-    @Test
-    void utilisateurTest() {
-        Enseignant enseignant = getEnseignantRandomSampleGenerator();
-        Utilisateur utilisateurBack = getUtilisateurRandomSampleGenerator();
-
-        enseignant.setUtilisateur(utilisateurBack);
-        assertThat(enseignant.getUtilisateur()).isEqualTo(utilisateurBack);
-
-        enseignant.utilisateur(null);
-        assertThat(enseignant.getUtilisateur()).isNull();
     }
 }

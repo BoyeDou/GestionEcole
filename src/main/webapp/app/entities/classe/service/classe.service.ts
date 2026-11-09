@@ -6,9 +6,9 @@ import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import { createRequestOption } from 'app/core/request/request-util';
 import { isPresent } from 'app/core/util/operators';
-import { IClasse, NewClasse } from '../classe.model';
+import { ClasseFormValue, IClasse } from '../classe.model';
 
-export type PartialUpdateClasse = Partial<IClasse> & Pick<IClasse, 'id'>;
+export type PartialUpdateClasse = Partial<ClasseFormValue> & Pick<IClasse, 'id'>;
 
 @Injectable()
 export class ClassesService {
@@ -35,16 +35,16 @@ export class ClassesService {
 export class ClasseService extends ClassesService {
   protected readonly http = inject(HttpClient);
 
-  create(classe: NewClasse): Observable<IClasse> {
-    return this.http.post<IClasse>(this.resourceUrl, classe);
+  create(classe: ClasseFormValue): Observable<IClasse> {
+    return this.http.post<IClasse>(this.resourceUrl, this.payload(classe));
   }
 
-  update(classe: IClasse): Observable<IClasse> {
-    return this.http.put<IClasse>(`${this.resourceUrl}/${encodeURIComponent(this.getClasseIdentifier(classe))}`, classe);
+  update(classe: ClasseFormValue & { id: number }): Observable<IClasse> {
+    return this.http.put<IClasse>(`${this.resourceUrl}/${encodeURIComponent(classe.id)}`, this.payload(classe));
   }
 
   partialUpdate(classe: PartialUpdateClasse): Observable<IClasse> {
-    return this.http.patch<IClasse>(`${this.resourceUrl}/${encodeURIComponent(this.getClasseIdentifier(classe))}`, classe);
+    return this.http.patch<IClasse>(`${this.resourceUrl}/${encodeURIComponent(this.getClasseIdentifier(classe))}`, this.payload(classe));
   }
 
   find(id: number): Observable<IClasse> {
@@ -86,5 +86,12 @@ export class ClasseService extends ClassesService {
       return [...classesToAdd, ...classeCollection];
     }
     return classeCollection;
+  }
+
+  private payload(classe: Partial<ClasseFormValue>): { nomclasse?: string | null; matiereIds?: number[] } {
+    return {
+      nomclasse: classe.nomclasse,
+      matiereIds: classe.matiereIds ?? [],
+    };
   }
 }

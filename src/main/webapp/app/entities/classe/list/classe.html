@@ -15,7 +15,7 @@
         [routerLink]="['/classe/new']"
       >
         <fa-icon icon="plus" />
-        <span jhiTranslate="gestionEcoleApp.classe.home.createLabel">Créer un nouveau Classe</span>
+        <span jhiTranslate="gestionEcoleApp.classe.home.createLabel">Créer une nouvelle classe</span>
       </button>
     </div>
   </h2>
@@ -26,7 +26,7 @@
 
   @if (classes().length === 0) {
     <div class="alert alert-warning" id="no-result">
-      <span jhiTranslate="gestionEcoleApp.classe.home.notFound">Aucun Classe trouvé</span>
+      <span jhiTranslate="gestionEcoleApp.classe.home.notFound">Aucune classe trouvée</span>
     </div>
   } @else {
     <div class="table-responsive table-entities" id="entities">
@@ -42,35 +42,16 @@
             </th>
             <th scope="col" jhiSortBy="nomclasse">
               <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.classe.nomclasse">Nomclasse</span>
+                <span jhiTranslate="gestionEcoleApp.classe.nomclasse">Nom de la classe</span>
 
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
-            <th scope="col" jhiSortBy="niveau">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.classe.niveau">Niveau</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
+            <th scope="col">
+              <span jhiTranslate="gestionEcoleApp.classe.matieres">Matières et coefficients</span>
             </th>
-            <th scope="col" jhiSortBy="matiere.id">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.classe.matiere">Matiere</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="note.id">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.classe.note">Note</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="inscription.id">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.classe.inscription">Inscription</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
+            <th scope="col">
+              <span jhiTranslate="gestionEcoleApp.classe.effectif">Effectif</span>
             </th>
             <th scope="col"></th>
           </tr>
@@ -82,28 +63,23 @@
                 <a [routerLink]="['/classe', classe.id, 'view']">{{ classe.id }}</a>
               </td>
               <td>{{ classe.nomclasse }}</td>
-              <td>{{ classe.niveau }}</td>
               <td>
-                @if (classe.matiere) {
-                  <div>
-                    <a [routerLink]="['/matiere', classe.matiere.id, 'view']">{{ classe.matiere.id }}</a>
+                @if (classe.matieres && classe.matieres.length > 0) {
+                  <div class="d-flex flex-wrap gap-1">
+                    @for (matiere of classe.matieres; track matiere.id) {
+                      <span class="badge bg-primary">
+                        {{ matiere.nommatiere }}
+                        @if (matiere.coefficient !== null && matiere.coefficient !== undefined) {
+                          (coef. {{ matiere.coefficient }})
+                        }
+                      </span>
+                    }
                   </div>
+                } @else {
+                  <span class="text-muted">—</span>
                 }
               </td>
-              <td>
-                @if (classe.note) {
-                  <div>
-                    <a [routerLink]="['/note', classe.note.id, 'view']">{{ classe.note.id }}</a>
-                  </div>
-                }
-              </td>
-              <td>
-                @if (classe.inscription) {
-                  <div>
-                    <a [routerLink]="['/inscription', classe.inscription.id, 'view']">{{ classe.inscription.id }}</a>
-                  </div>
-                }
-              </td>
+              <td>{{ classe.effectif ?? 0 }}</td>
               <td class="text-end">
                 <div class="btn-group">
                   <a [routerLink]="['/classe', classe.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">

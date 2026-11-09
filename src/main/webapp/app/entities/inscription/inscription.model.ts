@@ -1,10 +1,12 @@
 import dayjs from 'dayjs/esm';
 
+import { IClasse } from 'app/entities/classe/classe.model';
 import { IEleve } from 'app/entities/eleve/eleve.model';
 
 export interface IInscription {
   id: number;
   dateinscription?: dayjs.Dayjs | null;
+  classe?: IClasse | null;
   eleve?: IEleve | null;
 }
 

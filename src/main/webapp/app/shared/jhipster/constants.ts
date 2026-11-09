@@ -4,5 +4,8 @@ export const MESSAGE_PARAM_HEADER_NAME = 'x-gestionecoleapp-params';
 
 export enum Authority {
   ADMIN = 'ROLE_ADMIN',
+  PROFESSEUR = 'ROLE_PROFESSEUR',
+  ELEVE = 'ROLE_ELEVE',
+  PARENT = 'ROLE_PARENT',
   USER = 'ROLE_USER',
 }

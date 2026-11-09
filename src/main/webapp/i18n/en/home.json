@@ -1,19 +1,72 @@
 {
   "home": {
-    "title": "Welcome, Java Hipster!",
-    "subtitle": "This is your homepage",
+    "title": "Home | Dou School",
+    "hero": {
+      "eyebrow": "School management platform",
+      "title": "Welcome to Dou School",
+      "subtitle": "Manage your school with ease.",
+      "description": "Students, teachers, classes, grades, report cards, attendance and payments: everything is gathered in one clear and secure place.",
+      "login": "Sign in",
+      "register": "Create an account",
+      "accountsByAdmin": "Accounts are created by the administrator.",
+      "dashboard": "Go to my dashboard",
+      "welcome": "Hello {{username}}",
+      "welcomeSubtitle": "What would you like to do today?",
+      "imageAlt": "Dou School"
+    },
+    "modules": {
+      "title": "Quick access",
+      "subtitle": "Find every management module of your school in one click.",
+      "eleve": "Students",
+      "eleveDesc": "Student records and information.",
+      "enseignant": "Teachers",
+      "enseignantDesc": "Manage the teaching staff.",
+      "classe": "Classes",
+      "classeDesc": "Organize classes and levels.",
+      "matiere": "Subjects",
+      "matiereDesc": "Define the subjects taught.",
+      "inscription": "Enrollments",
+      "inscriptionDesc": "Track student enrollments.",
+      "note": "Grades",
+      "noteDesc": "Enter and review grades.",
+      "bulletin": "Report cards",
+      "bulletinDesc": "Generate school report cards.",
+      "absence": "Attendance",
+      "absenceDesc": "Record and track absences.",
+      "paiement": "Payments",
+      "paiementDesc": "Manage fees and payments.",
+      "anneeScolaire": "School years",
+      "anneeScolaireDesc": "Configure school years.",
+      "profClasses": "My classes",
+      "profClassesDesc": "View your students and enter their grades.",
+      "studentNotes": "My grades",
+      "studentNotesDesc": "View your grades and results.",
+      "parentNotes": "My child's grades",
+      "parentNotesDesc": "Follow your child's academic results.",
+      "timetable": "Timetable",
+      "timetableDesc": "View class slots."
+    },
+    "features": {
+      "title": "Everything your school needs",
+      "subtitle": "A complete solution to simplify the daily management of your school.",
+      "studentsTitle": "Student management",
+      "studentsDesc": "Centralize records, enrollments and the journey of every student.",
+      "teachingTitle": "Academic tracking",
+      "teachingDesc": "Grades, report cards and attendance: keep a clear view of results.",
+      "financeTitle": "Financial management",
+      "financeDesc": "Track payments and tuition fees with full transparency.",
+      "securityTitle": "Secure access",
+      "securityDesc": "Every user only accesses the information that concerns them."
+    },
+    "cta": {
+      "title": "Ready to get started?",
+      "subtitle": "Sign in to access your dashboard.",
+      "button": "Sign in",
+      "register": "Create an account",
+      "accountsByAdmin": "Accounts are created by the administrator."
+    },
     "logged": {
       "message": "You are logged in as user \"{{username}}\"."
-    },
-    "question": "If you have any questions on JHipster:",
-    "link": {
-      "homepage": "JHipster homepage",
-      "stackoverflow": "JHipster on Stack Overflow",
-      "bugtracker": "JHipster bug tracker",
-      "chat": "JHipster public chat room",
-      "follow": "follow @jhipster on Twitter"
-    },
-    "like": "If you like JHipster, don't forget to give us a star on",
-    "github": "GitHub"
+    }
   }
 }

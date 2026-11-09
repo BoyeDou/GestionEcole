@@ -9,6 +9,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { finalize, map } from 'rxjs/operators';
 
+import { IClasse } from 'app/entities/classe/classe.model';
+import { ClasseService } from 'app/entities/classe/service/classe.service';
 import { IEleve } from 'app/entities/eleve/eleve.model';
 import { EleveService } from 'app/entities/eleve/service/eleve.service';
 import { AlertError } from 'app/shared/alert/alert-error';
@@ -27,15 +29,19 @@ export class InscriptionUpdate implements OnInit {
   readonly isSaving = signal(false);
   inscription: IInscription | null = null;
 
+  classesSharedCollection = signal<IClasse[]>([]);
   elevesSharedCollection = signal<IEleve[]>([]);
 
   protected inscriptionService = inject(InscriptionService);
   protected inscriptionFormService = inject(InscriptionFormService);
+  protected classeService = inject(ClasseService);
   protected eleveService = inject(EleveService);
   protected activatedRoute = inject(ActivatedRoute);
 
   // eslint-disable-next-line @typescript-eslint/member-ordering
   editForm: InscriptionFormGroup = this.inscriptionFormService.createInscriptionFormGroup();
+
+  compareClasse = (o1: IClasse | null, o2: IClasse | null): boolean => this.classeService.compareClasse(o1, o2);
 
   compareEleve = (o1: IEleve | null, o2: IEleve | null): boolean => this.eleveService.compareEleve(o1, o2);
 
@@ -87,10 +93,17 @@ export class InscriptionUpdate implements OnInit {
     this.inscription = inscription;
     this.inscriptionFormService.resetForm(this.editForm, inscription);
 
+    this.classesSharedCollection.update(classes => this.classeService.addClasseToCollectionIfMissing<IClasse>(classes, inscription.classe));
     this.elevesSharedCollection.update(eleves => this.eleveService.addEleveToCollectionIfMissing<IEleve>(eleves, inscription.eleve));
   }
 
   protected loadRelationshipsOptions(): void {
+    this.classeService
+      .query()
+      .pipe(map((res: HttpResponse<IClasse[]>) => res.body ?? []))
+      .pipe(map((classes: IClasse[]) => this.classeService.addClasseToCollectionIfMissing<IClasse>(classes, this.inscription?.classe)))
+      .subscribe((classes: IClasse[]) => this.classesSharedCollection.set(classes));
+
     this.eleveService
       .query()
       .pipe(map((res: HttpResponse<IEleve[]>) => res.body ?? []))

@@ -18,9 +18,12 @@ type EnseignantFormDefaults = Pick<NewEnseignant, 'id'>;
 
 type EnseignantFormGroupContent = {
   id: FormControl<IEnseignant['id'] | NewEnseignant['id']>;
+  matricule: FormControl<IEnseignant['matricule']>;
+  prenom: FormControl<IEnseignant['prenom']>;
+  nom: FormControl<IEnseignant['nom']>;
+  datnaiss: FormControl<IEnseignant['datnaiss']>;
+  cin: FormControl<IEnseignant['cin']>;
   specialite: FormControl<IEnseignant['specialite']>;
-  grade: FormControl<IEnseignant['grade']>;
-  utilisateur: FormControl<IEnseignant['utilisateur']>;
 };
 
 export type EnseignantFormGroup = FormGroup<EnseignantFormGroupContent>;
@@ -40,9 +43,18 @@ export class EnseignantFormService {
           validators: [Validators.required],
         },
       ),
+      matricule: new FormControl({ value: enseignantRawValue.matricule, disabled: true }),
+      prenom: new FormControl(enseignantRawValue.prenom, {
+        validators: [Validators.required],
+      }),
+      nom: new FormControl(enseignantRawValue.nom, {
+        validators: [Validators.required],
+      }),
+      datnaiss: new FormControl(enseignantRawValue.datnaiss, {
+        validators: [Validators.required],
+      }),
+      cin: new FormControl(enseignantRawValue.cin),
       specialite: new FormControl(enseignantRawValue.specialite),
-      grade: new FormControl(enseignantRawValue.grade),
-      utilisateur: new FormControl(enseignantRawValue.utilisateur),
     });
   }
 
@@ -55,6 +67,7 @@ export class EnseignantFormService {
     form.reset({
       ...enseignantRawValue,
       id: { value: enseignantRawValue.id, disabled: true },
+      matricule: { value: enseignantRawValue.matricule, disabled: true },
     });
   }
 

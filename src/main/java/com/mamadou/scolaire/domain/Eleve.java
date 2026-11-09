@@ -29,22 +29,38 @@ public class Eleve implements Serializable {
     @Column(name = "id")
     private Long id;
 
-    @NotNull
     @Column(name = "matricule", nullable = false)
     private String matricule;
+
+    @NotNull
+    @Column(name = "prenom")
+    private String prenom;
+
+    @NotNull
+    @Column(name = "nom")
+    private String nom;
 
     @Column(name = "sexe")
     private String sexe;
 
+    @NotNull
     @Column(name = "datnaiss")
     private LocalDate datnaiss;
 
     @Column(name = "adresse")
     private String adresse;
 
+    /** Login du compte eleve rattache (relation avec l'utilisateur JHipster). */
+    @Column(name = "user_login", length = 50)
+    private String userLogin;
+
+    /** Login du compte parent rattache a cet eleve. */
+    @Column(name = "parent_login", length = 50)
+    private String parentLogin;
+
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "eleve")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-    @JsonIgnoreProperties(value = { "classes", "eleve" }, allowSetters = true)
+    @JsonIgnoreProperties(value = { "classe", "eleve" }, allowSetters = true)
     private Set<Inscription> inscriptions = new HashSet<>();
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "eleve")
@@ -64,7 +80,7 @@ public class Eleve implements Serializable {
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "eleve")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-    @JsonIgnoreProperties(value = { "classes", "eleve" }, allowSetters = true)
+    @JsonIgnoreProperties(value = { "eleve" }, allowSetters = true)
     private Set<Note> notes = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
@@ -93,6 +109,32 @@ public class Eleve implements Serializable {
 
     public void setMatricule(String matricule) {
         this.matricule = matricule;
+    }
+
+    public String getPrenom() {
+        return this.prenom;
+    }
+
+    public Eleve prenom(String prenom) {
+        this.setPrenom(prenom);
+        return this;
+    }
+
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
+
+    public String getNom() {
+        return this.nom;
+    }
+
+    public Eleve nom(String nom) {
+        this.setNom(nom);
+        return this;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
     }
 
     public String getSexe() {
@@ -132,6 +174,32 @@ public class Eleve implements Serializable {
 
     public void setAdresse(String adresse) {
         this.adresse = adresse;
+    }
+
+    public String getUserLogin() {
+        return this.userLogin;
+    }
+
+    public Eleve userLogin(String userLogin) {
+        this.setUserLogin(userLogin);
+        return this;
+    }
+
+    public void setUserLogin(String userLogin) {
+        this.userLogin = userLogin;
+    }
+
+    public String getParentLogin() {
+        return this.parentLogin;
+    }
+
+    public Eleve parentLogin(String parentLogin) {
+        this.setParentLogin(parentLogin);
+        return this;
+    }
+
+    public void setParentLogin(String parentLogin) {
+        this.parentLogin = parentLogin;
     }
 
     public Set<Inscription> getInscriptions() {
@@ -314,6 +382,8 @@ public class Eleve implements Serializable {
         return "Eleve{" +
             "id=" + getId() +
             ", matricule='" + getMatricule() + "'" +
+            ", prenom='" + getPrenom() + "'" +
+            ", nom='" + getNom() + "'" +
             ", sexe='" + getSexe() + "'" +
             ", datnaiss='" + getDatnaiss() + "'" +
             ", adresse='" + getAdresse() + "'" +

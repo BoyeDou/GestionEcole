@@ -2,7 +2,9 @@ package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.Enseignant;
 import com.mamadou.scolaire.repository.EnseignantRepository;
+import com.mamadou.scolaire.service.MatriculeGenerator;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
+import jakarta.validation.Valid;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -47,11 +49,12 @@ public class EnseignantResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
-    public ResponseEntity<Enseignant> createEnseignant(@RequestBody Enseignant enseignant) throws URISyntaxException {
+    public ResponseEntity<Enseignant> createEnseignant(@Valid @RequestBody Enseignant enseignant) throws URISyntaxException {
         LOG.debug("REST request to save Enseignant : {}", enseignant);
         if (enseignant.getId() != null) {
             throw new BadRequestAlertException("A new enseignant cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        appliquerMatricule(enseignant);
         enseignant = enseignantRepository.save(enseignant);
         return ResponseEntity.created(new URI("/api/enseignants/" + enseignant.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, enseignant.getId().toString()))
@@ -71,7 +74,7 @@ public class EnseignantResource {
     @PutMapping("/{id}")
     public ResponseEntity<Enseignant> updateEnseignant(
         @PathVariable(value = "id", required = false) final Long id,
-        @RequestBody Enseignant enseignant
+        @Valid @RequestBody Enseignant enseignant
     ) throws URISyntaxException {
         LOG.debug("REST request to update Enseignant : {}, {}", id, enseignant);
         if (enseignant.getId() == null) {
@@ -85,6 +88,7 @@ public class EnseignantResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        appliquerMatricule(enseignant);
         enseignant = enseignantRepository.save(enseignant);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, enseignant.getId().toString()))
@@ -122,8 +126,12 @@ public class EnseignantResource {
         Optional<Enseignant> result = enseignantRepository
             .findById(enseignant.getId())
             .map(existingEnseignant -> {
+                updateIfPresent(existingEnseignant::setPrenom, enseignant.getPrenom());
+                updateIfPresent(existingEnseignant::setNom, enseignant.getNom());
+                updateIfPresent(existingEnseignant::setDatnaiss, enseignant.getDatnaiss());
+                updateIfPresent(existingEnseignant::setCin, enseignant.getCin());
                 updateIfPresent(existingEnseignant::setSpecialite, enseignant.getSpecialite());
-                updateIfPresent(existingEnseignant::setGrade, enseignant.getGrade());
+                appliquerMatricule(existingEnseignant);
 
                 return existingEnseignant;
             })
@@ -178,5 +186,17 @@ public class EnseignantResource {
         if (value != null) {
             setter.accept(value);
         }
+    }
+
+    private void appliquerMatricule(Enseignant enseignant) {
+        String matricule = MatriculeGenerator.forEnseignant(enseignant.getPrenom(), enseignant.getNom(), enseignant.getDatnaiss());
+        if (matricule == null) {
+            throw new BadRequestAlertException(
+                "Le prenom, le nom et la date de naissance sont necessaires pour generer le matricule",
+                ENTITY_NAME,
+                "matriculeimpossible"
+            );
+        }
+        enseignant.setMatricule(matricule);
     }
 }

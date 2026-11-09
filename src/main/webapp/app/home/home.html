@@ -1,83 +1,122 @@
-<div class="row">
-  <div class="col-md-3">
-    <span class="hipster img-fluid rounded"></span>
-  </div>
+<div class="home-page">
+  <section class="home-hero" aria-labelledby="home-title">
+    <span class="home-hero__glow home-hero__glow--one" aria-hidden="true"></span>
+    <span class="home-hero__glow home-hero__glow--two" aria-hidden="true"></span>
 
-  <div class="col-md-9">
-    <h1 class="display-4"><span jhiTranslate="home.title">Bienvenue, Java Hipster !</span> (Gestion Ecole)</h1>
+    <div class="row align-items-center g-5 position-relative">
+      <div class="col-lg-7">
+        <span class="home-hero__eyebrow">
+          <fa-icon [icon]="faSchool" aria-hidden="true" />
+          <span jhiTranslate="home.hero.eyebrow">Plateforme de gestion scolaire</span>
+        </span>
 
-    <p class="lead" jhiTranslate="home.subtitle">Ceci est votre page d&apos;accueil</p>
+        <h1 id="home-title" class="home-hero__title" jhiTranslate="home.hero.title">Bienvenue à Dou School</h1>
 
-    <div>
-      @if (account() !== null) {
-        <div class="alert alert-success">
-          @if (account(); as accountRef) {
-            <span id="home-logged-message" jhiTranslate="home.logged.message" [translateValues]="{ username: accountRef.login }"
-              >Vous êtes connecté en tant que &quot;{{ accountRef.login }}&quot;.</span
-            >
-          }
+        <p class="home-hero__subtitle" jhiTranslate="home.hero.subtitle">Gérez votre établissement scolaire en toute simplicité.</p>
+        <p class="home-hero__description" jhiTranslate="home.hero.description">
+          Élèves, enseignants, classes, notes, bulletins, absences et paiements : tout est réuni dans un seul espace, clair et sécurisé.
+        </p>
+
+        @if (account(); as accountRef) {
+          <div class="home-hero__session">
+            <fa-icon [icon]="faCircleCheck" aria-hidden="true" />
+            <div>
+              <strong [jhiTranslate]="'home.hero.welcome'" [translateValues]="{ username: accountRef.login }">Bonjour</strong>
+              <span jhiTranslate="home.hero.welcomeSubtitle">Que souhaitez-vous faire aujourd'hui ?</span>
+            </div>
+          </div>
+
+          <a class="btn btn-light btn-lg home-btn" routerLink="/mon-espace">
+            <span jhiTranslate="home.hero.dashboard">Accéder à mon espace</span>
+            <fa-icon [icon]="faArrowRight" aria-hidden="true" />
+          </a>
+        } @else {
+          <div class="home-hero__actions">
+            <button type="button" class="btn btn-light btn-lg home-btn" (click)="login()">
+              <fa-icon [icon]="faSignInAlt" aria-hidden="true" />
+              <span jhiTranslate="home.hero.login">Se connecter</span>
+            </button>
+            <span class="home-hero__note" jhiTranslate="home.hero.accountsByAdmin"> Les comptes sont créés par l'administrateur. </span>
+          </div>
+        }
+      </div>
+
+      <div class="col-lg-5">
+        <div class="home-hero__visual">
+          <div class="home-hero__image-frame">
+            <img class="home-hero__image" src="content/images/douschool.jpg" [attr.alt]="'home.hero.imageAlt' | translate" />
+          </div>
+          <span class="home-hero__chip home-hero__chip--top" aria-hidden="true">
+            <fa-icon [icon]="faGraduationCap" />
+            <span>Dou School</span>
+          </span>
+          <span class="home-hero__chip home-hero__chip--bottom" aria-hidden="true">
+            <fa-icon [icon]="faUsers" />
+            <span>Gestion Ecole</span>
+          </span>
         </div>
-      } @else {
-        <div class="alert alert-warning">
-          <span jhiTranslate="global.messages.info.authenticated.prefix">Si vous voulez vous </span>
-          <a class="alert-link" (click)="login()" jhiTranslate="global.messages.info.authenticated.link">connecter</a
-          ><span jhiTranslate="global.messages.info.authenticated.suffix"
-            >, vous pouvez utiliser les comptes par défaut : <br />
-            - Administrateur (nom d&apos;utilisateur=&quot;admin&quot; et mot de passe =&quot;admin&quot;) <br />
-            - Utilisateur (nom d&apos;utilisateur=&quot;user&quot; et mot de passe =&quot;user&quot;).</span
-          >
-        </div>
-
-        <div class="alert alert-warning">
-          <span jhiTranslate="global.messages.info.register.noaccount">Vous n&apos;avez pas encore de compte ?</span>&nbsp;
-          <a class="alert-link" routerLink="/account/register" jhiTranslate="global.messages.info.register.link">Créer un compte</a>
-        </div>
-      }
+      </div>
     </div>
+  </section>
 
-    <p jhiTranslate="home.question">Si vous avez des questions à propos de JHipster :</p>
+  @if (account() !== null) {
+    <section id="modules" class="home-section" aria-labelledby="home-modules-title">
+      <header class="home-section__header">
+        <h2 id="home-modules-title" jhiTranslate="home.modules.title">Accès rapide</h2>
+        <p jhiTranslate="home.modules.subtitle">Retrouvez en un clic tous les modules de gestion de votre établissement.</p>
+      </header>
 
-    <ul>
-      <li>
-        <a href="https://www.jhipster.tech/" target="_blank" rel="noopener noreferrer" jhiTranslate="home.link.homepage"
-          >Page d&apos;accueil de JHipster</a
-        >
-      </li>
-      <li>
-        <a
-          href="https://stackoverflow.com/tags/jhipster/info"
-          target="_blank"
-          rel="noopener noreferrer"
-          jhiTranslate="home.link.stackoverflow"
-          >JHipster sur Stack Overflow</a
-        >
-      </li>
-      <li>
-        <a
-          href="https://github.com/jhipster/generator-jhipster/issues?state=open"
-          target="_blank"
-          rel="noopener noreferrer"
-          jhiTranslate="home.link.bugtracker"
-          >JHipster bug tracker</a
-        >
-      </li>
-      <li>
-        <a href="https://gitter.im/jhipster/generator-jhipster" target="_blank" rel="noopener noreferrer" jhiTranslate="home.link.chat"
-          >JHipster public chat room</a
-        >
-      </li>
-      <li>
-        <a href="https://twitter.com/jhipster" target="_blank" rel="noopener noreferrer" jhiTranslate="home.link.follow"
-          >Suivez &#64;jhipster sur Twitter</a
-        >
-      </li>
-    </ul>
+      <div class="row g-3">
+        @for (module of modules(); track module.key) {
+          <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+            <a [class]="'home-module home-module--' + module.tone" [routerLink]="module.route">
+              <span class="home-module__icon">
+                <fa-icon [icon]="module.icon" aria-hidden="true" />
+              </span>
+              <span class="home-module__body">
+                <span class="home-module__title" [jhiTranslate]="'home.modules.' + module.key"></span>
+                <span class="home-module__desc" [jhiTranslate]="'home.modules.' + module.key + 'Desc'"></span>
+              </span>
+              <fa-icon class="home-module__arrow" [icon]="faArrowRight" aria-hidden="true" />
+            </a>
+          </div>
+        }
+      </div>
+    </section>
+  } @else {
+    <section class="home-section" aria-labelledby="home-features-title">
+      <header class="home-section__header">
+        <h2 id="home-features-title" jhiTranslate="home.features.title">Tout ce dont votre école a besoin</h2>
+        <p jhiTranslate="home.features.subtitle">Une solution complète pour simplifier la gestion quotidienne de votre établissement.</p>
+      </header>
 
-    <p>
-      <span jhiTranslate="home.like">Si vous aimez JHipster, donnez-nous une étoile sur</span>
-      <a href="https://github.com/jhipster/generator-jhipster" target="_blank" rel="noopener noreferrer" jhiTranslate="home.github"
-        >GitHub</a
-      >!
-    </p>
-  </div>
+      <div class="row g-3">
+        @for (feature of features; track feature.key) {
+          <div class="col-12 col-sm-6 col-lg-3">
+            <article class="home-feature">
+              <span class="home-feature__icon">
+                <fa-icon [icon]="feature.icon" aria-hidden="true" />
+              </span>
+              <h3 class="home-feature__title" [jhiTranslate]="'home.features.' + feature.key + 'Title'"></h3>
+              <p class="home-feature__desc" [jhiTranslate]="'home.features.' + feature.key + 'Desc'"></p>
+            </article>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="home-cta" aria-labelledby="home-cta-title">
+      <div>
+        <h2 id="home-cta-title" jhiTranslate="home.cta.title">Prêt à commencer ?</h2>
+        <p jhiTranslate="home.cta.subtitle">Connectez-vous pour accéder à votre tableau de bord.</p>
+      </div>
+      <div class="home-cta__actions">
+        <button type="button" class="btn btn-primary btn-lg home-btn" (click)="login()">
+          <fa-icon [icon]="faSignInAlt" aria-hidden="true" />
+          <span jhiTranslate="home.cta.button">Se connecter</span>
+        </button>
+        <span class="home-cta__note" jhiTranslate="home.cta.accountsByAdmin"> Les comptes sont créés par l'administrateur. </span>
+      </div>
+    </section>
+  }
 </div>

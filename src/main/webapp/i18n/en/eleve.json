@@ -2,31 +2,34 @@
   "gestionEcoleApp": {
     "eleve": {
       "home": {
-        "title": "Eleves",
+        "title": "Students",
         "refreshListLabel": "Refresh list",
-        "createLabel": "Create a new Eleve",
-        "createOrEditLabel": "Create or edit a Eleve",
-        "notFound": "No Eleves found"
+        "createLabel": "Create a new student",
+        "createOrEditLabel": "Create or edit a student",
+        "notFound": "No student found"
       },
-      "created": "A new Eleve is created with identifier {{ param }}",
-      "updated": "A Eleve is updated with identifier {{ param }}",
-      "deleted": "A Eleve is deleted with identifier {{ param }}",
+      "created": "A new student has been created with identifier {{ param }}",
+      "updated": "The student with identifier {{ param }} has been updated",
+      "deleted": "The student with identifier {{ param }} has been deleted",
       "delete": {
-        "question": "Are you sure you want to delete Eleve {{ id }}?"
+        "question": "Are you sure you want to delete the student {{ id }}?"
       },
       "detail": {
-        "title": "Eleve"
+        "title": "Student"
       },
       "id": "ID",
-      "matricule": "Matricule",
-      "sexe": "Sexe",
-      "datnaiss": "Datnaiss",
-      "adresse": "Adresse",
-      "inscription": "Inscription",
-      "bulletin": "Bulletin",
-      "paiement": "Paiement",
+      "matricule": "Student ID",
+      "matriculeHelp": "Automatically generated from the first name, last name and date of birth.",
+      "prenom": "First name",
+      "nom": "Last name",
+      "sexe": "Gender",
+      "datnaiss": "Date of birth",
+      "adresse": "Address",
+      "inscription": "Enrolment",
+      "bulletin": "Report card",
+      "paiement": "Payment",
       "absence": "Absence",
-      "note": "Note"
+      "note": "Grade"
     }
   }
 }

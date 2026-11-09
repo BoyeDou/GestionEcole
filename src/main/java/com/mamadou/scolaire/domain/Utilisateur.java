@@ -5,8 +5,6 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.HashSet;
-import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -46,11 +44,6 @@ public class Utilisateur implements Serializable {
     @NotNull
     @Column(name = "motdepasse", nullable = false)
     private String motdepasse;
-
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "utilisateur")
-    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-    @JsonIgnoreProperties(value = { "matieres", "utilisateur" }, allowSetters = true)
-    private Set<Enseignant> enseignants = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnoreProperties(value = { "utilisateurs" }, allowSetters = true)
@@ -134,37 +127,6 @@ public class Utilisateur implements Serializable {
 
     public void setMotdepasse(String motdepasse) {
         this.motdepasse = motdepasse;
-    }
-
-    public Set<Enseignant> getEnseignants() {
-        return this.enseignants;
-    }
-
-    public void setEnseignants(Set<Enseignant> enseignants) {
-        if (this.enseignants != null) {
-            this.enseignants.forEach(i -> i.setUtilisateur(null));
-        }
-        if (enseignants != null) {
-            enseignants.forEach(i -> i.setUtilisateur(this));
-        }
-        this.enseignants = enseignants;
-    }
-
-    public Utilisateur enseignants(Set<Enseignant> enseignants) {
-        this.setEnseignants(enseignants);
-        return this;
-    }
-
-    public Utilisateur addEnseignant(Enseignant enseignant) {
-        this.enseignants.add(enseignant);
-        enseignant.setUtilisateur(this);
-        return this;
-    }
-
-    public Utilisateur removeEnseignant(Enseignant enseignant) {
-        this.enseignants.remove(enseignant);
-        enseignant.setUtilisateur(null);
-        return this;
     }
 
     public Role getRole() {

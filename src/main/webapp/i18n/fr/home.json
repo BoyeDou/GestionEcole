@@ -1,19 +1,72 @@
 {
   "home": {
-    "title": "Bienvenue, Java Hipster !",
-    "subtitle": "Ceci est votre page d'accueil",
+    "title": "Accueil | Dou School",
+    "hero": {
+      "eyebrow": "Plateforme de gestion scolaire",
+      "title": "Bienvenue à Dou School",
+      "subtitle": "Gérez votre établissement scolaire en toute simplicité.",
+      "description": "Élèves, enseignants, classes, notes, bulletins, absences et paiements : tout est réuni dans un seul espace, clair et sécurisé.",
+      "login": "Se connecter",
+      "register": "Créer un compte",
+      "accountsByAdmin": "Les comptes sont créés par l'administrateur.",
+      "dashboard": "Accéder à mon espace",
+      "welcome": "Bonjour {{username}}",
+      "welcomeSubtitle": "Que souhaitez-vous faire aujourd'hui ?",
+      "imageAlt": "École Dou School"
+    },
+    "modules": {
+      "title": "Accès rapide",
+      "subtitle": "Retrouvez en un clic tous les modules de gestion de votre établissement.",
+      "eleve": "Élèves",
+      "eleveDesc": "Dossiers et informations des élèves.",
+      "enseignant": "Enseignants",
+      "enseignantDesc": "Gérer le corps enseignant.",
+      "classe": "Classes",
+      "classeDesc": "Organiser les classes et les niveaux.",
+      "matiere": "Matières",
+      "matiereDesc": "Définir les matières enseignées.",
+      "inscription": "Inscriptions",
+      "inscriptionDesc": "Suivre les inscriptions des élèves.",
+      "note": "Notes",
+      "noteDesc": "Saisir et consulter les notes.",
+      "bulletin": "Bulletins",
+      "bulletinDesc": "Générer les bulletins scolaires.",
+      "absence": "Absences",
+      "absenceDesc": "Enregistrer et suivre les absences.",
+      "paiement": "Paiements",
+      "paiementDesc": "Gérer les frais et les paiements.",
+      "anneeScolaire": "Années scolaires",
+      "anneeScolaireDesc": "Configurer les années scolaires.",
+      "profClasses": "Mes classes",
+      "profClassesDesc": "Consulter la liste de vos élèves et saisir leurs notes.",
+      "studentNotes": "Mes notes",
+      "studentNotesDesc": "Consulter vos notes et vos résultats.",
+      "parentNotes": "Notes de mon enfant",
+      "parentNotesDesc": "Suivre les résultats scolaires de votre enfant.",
+      "timetable": "Emploi du temps",
+      "timetableDesc": "Consulter les créneaux de cours."
+    },
+    "features": {
+      "title": "Tout ce dont votre école a besoin",
+      "subtitle": "Une solution complète pour simplifier la gestion quotidienne de votre établissement.",
+      "studentsTitle": "Gestion des élèves",
+      "studentsDesc": "Centralisez les dossiers, les inscriptions et le parcours de chaque élève.",
+      "teachingTitle": "Suivi pédagogique",
+      "teachingDesc": "Notes, bulletins et absences : gardez une vision claire des résultats.",
+      "financeTitle": "Gestion financière",
+      "financeDesc": "Suivez les paiements et les frais de scolarité en toute transparence.",
+      "securityTitle": "Accès sécurisé",
+      "securityDesc": "Chaque utilisateur accède uniquement aux informations qui le concernent."
+    },
+    "cta": {
+      "title": "Prêt à commencer ?",
+      "subtitle": "Connectez-vous pour accéder à votre tableau de bord.",
+      "button": "Se connecter",
+      "register": "Créer un compte",
+      "accountsByAdmin": "Les comptes sont créés par l'administrateur."
+    },
     "logged": {
       "message": "Vous êtes connecté en tant que \"{{username}}\"."
-    },
-    "question": "Si vous avez des questions à propos de JHipster :",
-    "link": {
-      "homepage": "Page d'accueil de JHipster",
-      "stackoverflow": "JHipster sur Stack Overflow",
-      "bugtracker": "JHipster bug tracker",
-      "chat": "JHipster public chat room",
-      "follow": "Suivez @jhipster sur Twitter"
-    },
-    "like": "Si vous aimez JHipster, donnez-nous une étoile sur",
-    "github": "GitHub"
+    }
   }
 }

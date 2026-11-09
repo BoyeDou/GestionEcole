@@ -21,6 +21,7 @@ describe('Inscription Form Service', () => {
           expect.objectContaining({
             id: expect.any(Object),
             dateinscription: expect.any(Object),
+            classe: expect.any(Object),
             eleve: expect.any(Object),
           }),
         );
@@ -33,6 +34,7 @@ describe('Inscription Form Service', () => {
           expect.objectContaining({
             id: expect.any(Object),
             dateinscription: expect.any(Object),
+            classe: expect.any(Object),
             eleve: expect.any(Object),
           }),
         );

@@ -31,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = { "ROLE_ADMIN" })
 class AnneeScolaireResourceIT {
 
     private static final LocalDate DEFAULT_DATEDEBUT = LocalDate.ofEpochDay(0L);

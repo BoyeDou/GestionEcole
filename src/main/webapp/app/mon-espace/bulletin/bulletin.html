@@ -1,0 +1,67 @@
+@if (bulletin(); as data) {
+  @if (data.nombreNotes === 0) {
+    <p class="bulletin-empty" jhiTranslate="monEspace.bulletin.empty">Aucune note disponible pour cet élève.</p>
+  } @else {
+    <div class="bulletin">
+      <div class="bulletin__summary">
+        <div class="bulletin__student">
+          <span class="bulletin__label" jhiTranslate="monEspace.bulletin.student">Élève</span>
+          <strong>{{ data.eleve.matricule || '—' }}</strong>
+        </div>
+        <div class="bulletin__average">
+          <span class="bulletin__label" jhiTranslate="monEspace.bulletin.overallAverage">Moyenne générale</span>
+          <strong class="bulletin__value">{{ formatAverage(data.moyenne) }}<span class="bulletin__max">/20</span></strong>
+          @if (appreciationFor(data.moyenne); as level) {
+            <span class="bulletin__badge">{{ appreciationKey(level) | translate }}</span>
+          }
+        </div>
+        <div class="bulletin__count">
+          <span class="bulletin__label" jhiTranslate="monEspace.bulletin.notesCount">Notes</span>
+          <strong>{{ data.nombreNotes }}</strong>
+        </div>
+      </div>
+
+      @for (semestre of data.semestres; track semestre.semestre) {
+        <section class="bulletin__semester">
+          <header class="bulletin__semester-head">
+            <h4>{{ 'monEspace.bulletin.semester' | translate: { number: semestre.semestre } }}</h4>
+            <div class="bulletin__semester-average">
+              <span jhiTranslate="monEspace.bulletin.average">Moyenne</span>
+              <strong>{{ formatAverage(semestre.moyenne) }}</strong>
+              @if (semestre.appreciation) {
+                <span class="bulletin__badge">{{ appreciationKey(semestre.appreciation) | translate }}</span>
+              }
+            </div>
+          </header>
+          <div class="table-responsive">
+            <table class="bulletin-table">
+              <thead>
+                <tr>
+                  <th jhiTranslate="monEspace.bulletin.type">Type</th>
+                  <th jhiTranslate="monEspace.bulletin.date">Date</th>
+                  <th class="text-end" jhiTranslate="monEspace.bulletin.grade">Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (note of semestre.notes; track note.id) {
+                  <tr>
+                    <td>{{ note.typenote || '—' }}</td>
+                    <td>{{ formatDate(note.datenote) }}</td>
+                    <td class="text-end">
+                      <strong [class.bulletin-grade--good]="(note.valeur ?? 0) >= 10" [class.bulletin-grade--low]="(note.valeur ?? 0) < 10">
+                        {{ note.valeur ?? '—' }}
+                      </strong>
+                      <span class="bulletin__max">/20</span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+    </div>
+  }
+} @else {
+  <p class="bulletin-empty" jhiTranslate="monEspace.bulletin.empty">Aucune note disponible pour cet élève.</p>
+}

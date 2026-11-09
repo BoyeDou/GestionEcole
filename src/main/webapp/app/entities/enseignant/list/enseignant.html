@@ -15,7 +15,7 @@
         [routerLink]="['/enseignant/new']"
       >
         <fa-icon icon="plus" />
-        <span jhiTranslate="gestionEcoleApp.enseignant.home.createLabel">Créer un nouveau Enseignant</span>
+        <span jhiTranslate="gestionEcoleApp.enseignant.home.createLabel">Créer un nouvel enseignant</span>
       </button>
     </div>
   </h2>
@@ -26,7 +26,7 @@
 
   @if (enseignants().length === 0) {
     <div class="alert alert-warning" id="no-result">
-      <span jhiTranslate="gestionEcoleApp.enseignant.home.notFound">Aucun Enseignant trouvé</span>
+      <span jhiTranslate="gestionEcoleApp.enseignant.home.notFound">Aucun enseignant trouvé</span>
     </div>
   } @else {
     <div class="table-responsive table-entities" id="entities">
@@ -40,23 +40,23 @@
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
+            <th scope="col" jhiSortBy="matricule">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.enseignant.matricule">Matricule</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col">
+              <span jhiTranslate="gestionEcoleApp.enseignant.prenom">Prénom</span>
+            </th>
+            <th scope="col">
+              <span jhiTranslate="gestionEcoleApp.enseignant.nom">Nom</span>
+            </th>
             <th scope="col" jhiSortBy="specialite">
               <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.enseignant.specialite">Specialite</span>
+                <span jhiTranslate="gestionEcoleApp.enseignant.specialite">Spécialité</span>
 
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="grade">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.enseignant.grade">Grade</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="utilisateur.id">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.enseignant.utilisateur">Utilisateur</span>
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
@@ -69,15 +69,10 @@
               <td>
                 <a [routerLink]="['/enseignant', enseignant.id, 'view']">{{ enseignant.id }}</a>
               </td>
+              <td>{{ enseignant.matricule }}</td>
+              <td>{{ enseignant.prenom }}</td>
+              <td>{{ enseignant.nom }}</td>
               <td>{{ enseignant.specialite }}</td>
-              <td>{{ enseignant.grade }}</td>
-              <td>
-                @if (enseignant.utilisateur) {
-                  <div>
-                    <a [routerLink]="['/utilisateur', enseignant.utilisateur.id, 'view']">{{ enseignant.utilisateur.id }}</a>
-                  </div>
-                }
-              </td>
               <td class="text-end">
                 <div class="btn-group">
                   <a [routerLink]="['/enseignant', enseignant.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">

@@ -2,6 +2,7 @@ package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.repository.EleveRepository;
+import com.mamadou.scolaire.service.MatriculeGenerator;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -54,6 +55,7 @@ public class EleveResource {
         if (eleve.getId() != null) {
             throw new BadRequestAlertException("A new eleve cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        appliquerMatricule(eleve);
         eleve = eleveRepository.save(eleve);
         return ResponseEntity.created(new URI("/api/eleves/" + eleve.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, eleve.getId().toString()))
@@ -85,6 +87,7 @@ public class EleveResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        appliquerMatricule(eleve);
         eleve = eleveRepository.save(eleve);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, eleve.getId().toString()))
@@ -123,9 +126,12 @@ public class EleveResource {
             .findById(eleve.getId())
             .map(existingEleve -> {
                 updateIfPresent(existingEleve::setMatricule, eleve.getMatricule());
+                updateIfPresent(existingEleve::setPrenom, eleve.getPrenom());
+                updateIfPresent(existingEleve::setNom, eleve.getNom());
                 updateIfPresent(existingEleve::setSexe, eleve.getSexe());
                 updateIfPresent(existingEleve::setDatnaiss, eleve.getDatnaiss());
                 updateIfPresent(existingEleve::setAdresse, eleve.getAdresse());
+                appliquerMatricule(existingEleve);
 
                 return existingEleve;
             })
@@ -180,5 +186,17 @@ public class EleveResource {
         if (value != null) {
             setter.accept(value);
         }
+    }
+
+    private void appliquerMatricule(Eleve eleve) {
+        String matricule = MatriculeGenerator.forEleve(eleve.getPrenom(), eleve.getNom(), eleve.getDatnaiss());
+        if (matricule == null) {
+            throw new BadRequestAlertException(
+                "Le prenom, le nom et la date de naissance sont necessaires pour generer le matricule",
+                ENTITY_NAME,
+                "matriculeimpossible"
+            );
+        }
+        eleve.setMatricule(matricule);
     }
 }

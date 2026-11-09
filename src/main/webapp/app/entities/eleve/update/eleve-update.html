@@ -2,7 +2,7 @@
   <div class="col-8">
     <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
       <h2 id="jhi-eleve-heading" data-cy="EleveCreateUpdateHeading" jhiTranslate="gestionEcoleApp.eleve.home.createOrEditLabel">
-        Créer ou éditer un Eleve
+        Créer ou éditer un élève
       </h2>
 
       <div>
@@ -15,13 +15,42 @@
           </div>
         }
 
-        @let matriculeRef = editForm.get('matricule')!;
         <div class="mb-3">
           <label class="form-label" for="field_matricule" jhiTranslate="gestionEcoleApp.eleve.matricule">Matricule</label>
-          <input type="text" class="form-control" name="matricule" id="field_matricule" data-cy="matricule" formControlName="matricule" />
-          @if (matriculeRef.invalid && (matriculeRef.dirty || matriculeRef.touched)) {
+          <input
+            type="text"
+            class="form-control"
+            name="matricule"
+            id="field_matricule"
+            data-cy="matricule"
+            formControlName="matricule"
+            readonly
+          />
+          <small class="form-text text-muted" jhiTranslate="gestionEcoleApp.eleve.matriculeHelp">
+            Généré automatiquement à partir du prénom, du nom et de la date de naissance.
+          </small>
+        </div>
+
+        @let prenomRef = editForm.get('prenom')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_prenom" jhiTranslate="gestionEcoleApp.eleve.prenom">Prénom</label>
+          <input type="text" class="form-control" name="prenom" id="field_prenom" data-cy="prenom" formControlName="prenom" />
+          @if (prenomRef.invalid && (prenomRef.dirty || prenomRef.touched)) {
             <div>
-              @if (editForm.get('matricule')?.errors?.required) {
+              @if (prenomRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let nomRef = editForm.get('nom')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_nom" jhiTranslate="gestionEcoleApp.eleve.nom">Nom</label>
+          <input type="text" class="form-control" name="nom" id="field_nom" data-cy="nom" formControlName="nom" />
+          @if (nomRef.invalid && (nomRef.dirty || nomRef.touched)) {
+            <div>
+              @if (nomRef.errors?.required) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
               }
             </div>
@@ -33,8 +62,9 @@
           <input type="text" class="form-control" name="sexe" id="field_sexe" data-cy="sexe" formControlName="sexe" />
         </div>
 
+        @let datnaissRef = editForm.get('datnaiss')!;
         <div class="mb-3">
-          <label class="form-label" for="field_datnaiss" jhiTranslate="gestionEcoleApp.eleve.datnaiss">Datnaiss</label>
+          <label class="form-label" for="field_datnaiss" jhiTranslate="gestionEcoleApp.eleve.datnaiss">Date de naissance</label>
           <div class="input-group">
             <input
               id="field_datnaiss"
@@ -48,6 +78,13 @@
             />
             <button type="button" class="btn btn-secondary" (click)="datnaissDp.toggle()"><fa-icon icon="calendar-alt" /></button>
           </div>
+          @if (datnaissRef.invalid && (datnaissRef.dirty || datnaissRef.touched)) {
+            <div>
+              @if (datnaissRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+              }
+            </div>
+          }
         </div>
 
         <div class="mb-3">

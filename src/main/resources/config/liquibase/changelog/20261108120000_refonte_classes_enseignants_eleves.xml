@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <!-- ============================================================
+         Refonte du modele Classe / Enseignant / Eleve
+         - Classe : nom + matieres (ManyToMany) + inscriptions
+         - Enseignant : identite complete + matricule, sans grade ni utilisateur
+         - Eleve : prenom + nom
+         - Inscription : rattachee a une classe
+         ============================================================ -->
+    <!-- ==============================
+         Eleve : prenom et nom
+         ============================== -->
+    <changeSet id="20261108120000-1" author="douschool">
+        <addColumn tableName="eleve">
+            <column name="prenom" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="nom" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20261108120000-2" author="douschool">
+        <sql>
+            UPDATE eleve SET prenom = 'Eleve', nom = CONCAT('N', id) WHERE prenom IS NULL;
+            UPDATE eleve SET datnaiss = '2000-01-01' WHERE datnaiss IS NULL;
+
+            UPDATE eleve SET prenom = 'Doudou', nom = 'Sene', sexe = 'M', datnaiss = '1992-12-12', matricule = 'EDS121292' WHERE id = 1;
+            UPDATE eleve SET prenom = 'Awa', nom = 'Diop', sexe = 'F', datnaiss = '1995-03-05', matricule = 'EAD050395' WHERE id = 2;
+            UPDATE eleve SET prenom = 'Moussa', nom = 'Sarr', sexe = 'M', datnaiss = '1994-07-21', matricule = 'EMS210794' WHERE id = 3;
+        </sql>
+    </changeSet>
+
+    <changeSet id="20261108120000-3" author="douschool">
+        <addNotNullConstraint tableName="eleve" columnName="prenom" columnDataType="varchar(255)"/>
+        <addNotNullConstraint tableName="eleve" columnName="nom" columnDataType="varchar(255)"/>
+        <addNotNullConstraint tableName="eleve" columnName="datnaiss" columnDataType="date"/>
+    </changeSet>
+    <!-- ==============================
+         Enseignant : identite complete, suppression grade/utilisateur
+         ============================== -->
+    <changeSet id="20261108120000-4" author="douschool">
+        <addColumn tableName="enseignant">
+            <column name="matricule" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="prenom" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="nom" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="datnaiss" type="date">
+                <constraints nullable="true"/>
+            </column>
+            <column name="cin" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20261108120000-5" author="douschool">
+        <sql>
+            UPDATE enseignant SET prenom = 'Enseignant', nom = CONCAT('N', id), datnaiss = '1980-01-01' WHERE prenom IS NULL;
+            UPDATE enseignant SET datnaiss = '1980-01-01' WHERE datnaiss IS NULL;
+
+            UPDATE enseignant SET prenom = 'Awa', nom = 'Diop', datnaiss = '1985-04-10', cin = 'CIN-001', matricule = 'PAD100485', specialite = 'Mathematiques' WHERE id = 1;
+            UPDATE enseignant SET prenom = 'Jean', nom = 'Dupont', datnaiss = '1983-09-02', cin = 'CIN-002', matricule = 'PJD020983', specialite = 'Francais' WHERE id = 2;
+        </sql>
+    </changeSet>
+
+    <changeSet id="20261108120000-6" author="douschool">
+        <addNotNullConstraint tableName="enseignant" columnName="prenom" columnDataType="varchar(255)"/>
+        <addNotNullConstraint tableName="enseignant" columnName="nom" columnDataType="varchar(255)"/>
+        <addNotNullConstraint tableName="enseignant" columnName="datnaiss" columnDataType="date"/>
+    </changeSet>
+
+    <changeSet id="20261108120000-7" author="douschool">
+        <dropForeignKeyConstraint baseTableName="enseignant" constraintName="fk_enseignant__utilisateur_id"/>
+        <dropColumn tableName="enseignant" columnName="utilisateur_id"/>
+        <dropColumn tableName="enseignant" columnName="grade"/>
+    </changeSet>
+    <!-- ==============================
+         Classe <-> Matiere : table de jointure
+         ============================== -->
+    <changeSet id="20261108120000-8" author="douschool">
+        <createTable tableName="classe_matiere">
+            <column name="classe_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="matiere_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addPrimaryKey tableName="classe_matiere" columnNames="classe_id, matiere_id" constraintName="pk_classe_matiere"/>
+        <addForeignKeyConstraint baseColumnNames="classe_id"
+                                 baseTableName="classe_matiere"
+                                 constraintName="fk_classe_matiere__classe_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="classe"/>
+        <addForeignKeyConstraint baseColumnNames="matiere_id"
+                                 baseTableName="classe_matiere"
+                                 constraintName="fk_classe_matiere__matiere_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="matiere"/>
+    </changeSet>
+
+    <changeSet id="20261108120000-9" author="douschool">
+        <sql>
+            INSERT INTO classe_matiere (classe_id, matiere_id)
+            SELECT id, matiere_id FROM classe WHERE matiere_id IS NOT NULL;
+
+            INSERT INTO classe_matiere (classe_id, matiere_id)
+            SELECT c.id, m.id FROM classe c, matiere m
+            WHERE c.id IN (1, 2, 3) AND m.id IN (1, 2, 3, 4)
+              AND NOT EXISTS (SELECT 1 FROM classe_matiere cm WHERE cm.classe_id = c.id AND cm.matiere_id = m.id);
+        </sql>
+    </changeSet>
+    <!-- ==============================
+         Inscription : rattachement a une classe
+         ============================== -->
+    <changeSet id="20261108120000-10" author="douschool">
+        <addColumn tableName="inscription">
+            <column name="classe_id" type="bigint">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+        <sql>
+            UPDATE inscription SET classe_id = (
+                SELECT c.id FROM classe c WHERE c.inscription_id = inscription.id
+            );
+        </sql>
+        <addForeignKeyConstraint baseColumnNames="classe_id"
+                                 baseTableName="inscription"
+                                 constraintName="fk_inscription__classe_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="classe"/>
+    </changeSet>
+    <!-- ==============================
+         Classe : suppression des anciennes colonnes
+         ============================== -->
+    <changeSet id="20261108120000-11" author="douschool">
+        <dropForeignKeyConstraint baseTableName="classe" constraintName="fk_classe__matiere_id"/>
+        <dropForeignKeyConstraint baseTableName="classe" constraintName="fk_classe__note_id"/>
+        <dropForeignKeyConstraint baseTableName="classe" constraintName="fk_classe__inscription_id"/>
+        <dropColumn tableName="classe" columnName="matiere_id"/>
+        <dropColumn tableName="classe" columnName="note_id"/>
+        <dropColumn tableName="classe" columnName="inscription_id"/>
+        <dropColumn tableName="classe" columnName="niveau"/>
+    </changeSet>
+    <!-- ==============================
+         Donnees de demonstration : eleves des classes 1 a 3
+         ============================== -->
+    <changeSet id="20261108120000-12" author="douschool">
+        <sql>
+            UPDATE inscription SET classe_id = 1 WHERE id = 1 AND eleve_id = 1;
+            UPDATE inscription SET classe_id = 2 WHERE id = 2 AND eleve_id = 2;
+            UPDATE inscription SET classe_id = 3 WHERE id = 3 AND eleve_id = 3;
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

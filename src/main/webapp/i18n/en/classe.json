@@ -4,25 +4,30 @@
       "home": {
         "title": "Classes",
         "refreshListLabel": "Refresh list",
-        "createLabel": "Create a new Classe",
-        "createOrEditLabel": "Create or edit a Classe",
-        "notFound": "No Classes found"
+        "createLabel": "Create a new class",
+        "createOrEditLabel": "Create or edit a class",
+        "notFound": "No class found"
       },
-      "created": "A new Classe is created with identifier {{ param }}",
-      "updated": "A Classe is updated with identifier {{ param }}",
-      "deleted": "A Classe is deleted with identifier {{ param }}",
+      "created": "A new class has been created with identifier {{ param }}",
+      "updated": "The class with identifier {{ param }} has been updated",
+      "deleted": "The class with identifier {{ param }} has been deleted",
       "delete": {
-        "question": "Are you sure you want to delete Classe {{ id }}?"
+        "question": "Are you sure you want to delete the class {{ id }}?"
       },
       "detail": {
-        "title": "Classe"
+        "title": "Class"
       },
       "id": "ID",
-      "nomclasse": "Nomclasse",
-      "niveau": "Niveau",
-      "matiere": "Matiere",
-      "note": "Note",
-      "inscription": "Inscription"
+      "nomclasse": "Class name",
+      "matieres": "Subjects and coefficients",
+      "matieresHelp": "Select one or more subjects (Ctrl/Cmd + click).",
+      "effectif": "Enrolment",
+      "eleves": "Students in the class",
+      "aucunEleve": "No student enrolled in this class.",
+      "matricule": "Student ID",
+      "prenom": "First name",
+      "nom": "Last name",
+      "datnaiss": "Date of birth"
     }
   }
 }

@@ -59,6 +59,7 @@ public class InscriptionAsserts {
     public static void assertInscriptionUpdatableRelationshipsEquals(Inscription expected, Inscription actual) {
         assertThat(actual)
             .as("Verify Inscription relationships")
+            .satisfies(a -> assertThat(a.getClasse()).as("check classe").isEqualTo(expected.getClasse()))
             .satisfies(a -> assertThat(a.getEleve()).as("check eleve").isEqualTo(expected.getEleve()));
     }
 }

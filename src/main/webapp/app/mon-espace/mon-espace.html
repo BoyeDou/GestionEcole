@@ -1,0 +1,704 @@
+<div class="espace-page">
+  <section class="espace-hero" aria-labelledby="espace-title">
+    <span class="espace-hero__glow" aria-hidden="true"></span>
+    <div class="espace-hero__content">
+      <span class="espace-hero__eyebrow">
+        <fa-icon icon="user" aria-hidden="true" />
+        <span jhiTranslate="monEspace.eyebrow">Mon espace</span>
+      </span>
+      <h1 id="espace-title" class="espace-hero__title">
+        {{ 'monEspace.hello' | translate: { name: data()?.login ?? '' } }}
+      </h1>
+      <p class="espace-hero__subtitle" jhiTranslate="monEspace.subtitle">
+        Retrouvez ici uniquement les informations qui concernent votre profil.
+      </p>
+      <div class="espace-hero__roles">
+        @for (role of roleLabels(); track role) {
+          <span class="espace-role">{{ role | translate }}</span>
+        }
+      </div>
+    </div>
+    <div class="espace-hero__seal">
+      <fa-icon icon="lock" aria-hidden="true" />
+      <span jhiTranslate="monEspace.secure">Accès filtré selon votre rôle</span>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <div class="espace-state" role="status">
+      <span class="espace-state__spinner" aria-hidden="true"></span>
+      <p jhiTranslate="monEspace.loading">Chargement de votre espace…</p>
+    </div>
+  } @else if (loadError()) {
+    <div class="espace-state espace-state--error" role="alert">
+      <p jhiTranslate="monEspace.loadError">Impossible de charger votre espace pour le moment.</p>
+      <button type="button" class="btn btn-primary" (click)="load()" jhiTranslate="monEspace.retry">Réessayer</button>
+    </div>
+  } @else if (data(); as espace) {
+    @if (isAdmin()) {
+      <section class="espace-section" aria-labelledby="admin-title">
+        <header class="espace-section__header">
+          <div>
+            <h2 id="admin-title" jhiTranslate="monEspace.admin.title">Vue d'ensemble de l'établissement</h2>
+            <p jhiTranslate="monEspace.admin.subtitle">Toutes les données de la plateforme, sous votre contrôle.</p>
+          </div>
+        </header>
+
+        <div class="espace-stats">
+          <article class="espace-stat">
+            <span class="espace-stat__label" jhiTranslate="monEspace.admin.students">Élèves</span>
+            <strong class="espace-stat__value">{{ espace.totalEleves ?? 0 }}</strong>
+          </article>
+          <article class="espace-stat">
+            <span class="espace-stat__label" jhiTranslate="monEspace.admin.teachers">Enseignants</span>
+            <strong class="espace-stat__value">{{ espace.totalEnseignants ?? 0 }}</strong>
+          </article>
+          <article class="espace-stat">
+            <span class="espace-stat__label" jhiTranslate="monEspace.admin.classes">Classes</span>
+            <strong class="espace-stat__value">{{ espace.totalClasses ?? 0 }}</strong>
+          </article>
+          <article class="espace-stat">
+            <span class="espace-stat__label" jhiTranslate="monEspace.admin.notes">Notes</span>
+            <strong class="espace-stat__value">{{ espace.totalNotes ?? 0 }}</strong>
+          </article>
+          <article class="espace-stat">
+            <span class="espace-stat__label" jhiTranslate="monEspace.admin.payments">Paiements</span>
+            <strong class="espace-stat__value">{{ espace.totalPaiements ?? 0 }}</strong>
+          </article>
+        </div>
+
+        <div class="espace-callout">
+          <fa-icon icon="user-plus" aria-hidden="true" />
+          <div>
+            <strong jhiTranslate="monEspace.admin.accountsTitle">Gestion des comptes</strong>
+            <p jhiTranslate="monEspace.admin.accountsText">
+              Vous êtes le seul à pouvoir créer les comptes des professeurs, élèves et parents.
+            </p>
+          </div>
+          <a class="btn btn-light" routerLink="/user-management" jhiTranslate="monEspace.admin.accountsAction"> Gérer les comptes </a>
+        </div>
+
+        <div class="espace-actions">
+          <a class="espace-action" routerLink="/eleve">
+            <fa-icon icon="users" aria-hidden="true" />
+            <span jhiTranslate="monEspace.admin.students">Élèves</span>
+          </a>
+          <a class="espace-action" routerLink="/enseignant">
+            <fa-icon icon="user" aria-hidden="true" />
+            <span jhiTranslate="monEspace.admin.teachers">Enseignants</span>
+          </a>
+          <a class="espace-action" routerLink="/classe">
+            <fa-icon icon="th-list" aria-hidden="true" />
+            <span jhiTranslate="monEspace.admin.classes">Classes</span>
+          </a>
+          <a class="espace-action" routerLink="/note">
+            <fa-icon icon="book" aria-hidden="true" />
+            <span jhiTranslate="monEspace.admin.notes">Notes</span>
+          </a>
+          <a class="espace-action" routerLink="/paiement">
+            <fa-icon icon="tachometer-alt" aria-hidden="true" />
+            <span jhiTranslate="monEspace.admin.payments">Paiements</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="espace-section" aria-labelledby="admin-tracking-title">
+        <header class="espace-section__header">
+          <div>
+            <h2 id="admin-tracking-title" jhiTranslate="monEspace.admin.trackingTitle">Suivi par élève</h2>
+            <p jhiTranslate="monEspace.admin.trackingSubtitle">Sélectionnez un élève pour consulter ses paiements et son bulletin.</p>
+          </div>
+          <div class="espace-select">
+            <label for="admin-eleve" jhiTranslate="monEspace.admin.chooseStudent">Choisir un élève</label>
+            <select
+              id="admin-eleve"
+              class="form-select"
+              [value]="adminEleve()?.id ?? ''"
+              (change)="selectAdminEleve($any($event.target).value)"
+            >
+              @for (eleve of espace.eleves; track eleve.id) {
+                <option [value]="eleve.id">{{ eleve.matricule }} — {{ eleve.prenom }} {{ eleve.nom }}</option>
+              }
+            </select>
+          </div>
+        </header>
+
+        <div class="espace-grid espace-grid--2">
+          <article class="espace-card">
+            <header class="espace-card__header">
+              <h3 jhiTranslate="monEspace.parent.paymentsTitle">Paiements</h3>
+              <span class="espace-badge espace-badge--gold">{{ formatMoney(adminPaiements()?.total ?? 0) }}</span>
+            </header>
+
+            @if (!adminPaiements()?.paiements?.length) {
+              <p class="espace-empty" jhiTranslate="monEspace.parent.noPayments">Aucun paiement enregistré.</p>
+            } @else {
+              <div class="table-responsive">
+                <table class="espace-table">
+                  <thead>
+                    <tr>
+                      <th jhiTranslate="monEspace.parent.date">Date</th>
+                      <th jhiTranslate="monEspace.parent.label">Libellé</th>
+                      <th jhiTranslate="monEspace.parent.mode">Mode</th>
+                      <th class="text-end" jhiTranslate="monEspace.parent.amount">Montant</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (paiement of adminPaiements()?.paiements ?? []; track paiement.id) {
+                      <tr>
+                        <td>{{ formatDate(paiement.datepaiement) }}</td>
+                        <td>{{ paiement.libelle || '—' }}</td>
+                        <td>{{ paiement.modepaiement || '—' }}</td>
+                        <td class="text-end">{{ formatMoney(paiement.montant) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="3" jhiTranslate="monEspace.parent.total">Total</td>
+                      <td class="text-end">
+                        <strong>{{ formatMoney(adminPaiements()?.total) }}</strong>
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            }
+          </article>
+
+          <article class="espace-card">
+            <header class="espace-card__header">
+              <h3 jhiTranslate="monEspace.bulletin.title">Bulletin</h3>
+              @if (adminEleve(); as eleve) {
+                <span class="espace-count">{{ eleve.matricule || '—' }}</span>
+              }
+            </header>
+            <jhi-bulletin [bulletin]="adminBulletin()" />
+          </article>
+        </div>
+      </section>
+    }
+
+    @if (isProfesseur()) {
+      <section class="espace-section" aria-labelledby="prof-title">
+        <header class="espace-section__header">
+          <div>
+            <h2 id="prof-title" jhiTranslate="monEspace.teacher.title">Mes classes et mes élèves</h2>
+            <p jhiTranslate="monEspace.teacher.subtitle">Sélectionnez une classe pour afficher ses élèves et saisir leurs notes.</p>
+          </div>
+          <div class="espace-select">
+            <label for="prof-classe" jhiTranslate="monEspace.common.classSelector">Classe</label>
+            <select
+              id="prof-classe"
+              class="form-select"
+              [value]="selectedClasse()?.id ?? ''"
+              (change)="selectClasse($any($event.target).value)"
+            >
+              @for (classe of espace.classesDetail; track classe.id) {
+                <option [value]="classe.id">
+                  {{ classe.nomclasse }}
+                  @if (classe.effectif !== null && classe.effectif !== undefined) {
+                    — {{ classe.effectif }} élève(s)
+                  }
+                </option>
+              }
+            </select>
+          </div>
+        </header>
+
+        <div class="espace-grid espace-grid--2">
+          <article class="espace-card">
+            <header class="espace-card__header">
+              <h3 jhiTranslate="monEspace.teacher.profile">Profil enseignant</h3>
+            </header>
+            <dl class="espace-facts">
+              <div>
+                <dt jhiTranslate="monEspace.teacher.matricule">Matricule</dt>
+                <dd>{{ espace.enseignant?.matricule || '—' }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.firstName">Prénom</dt>
+                <dd>{{ espace.enseignant?.prenom || '—' }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.lastName">Nom</dt>
+                <dd>{{ espace.enseignant?.nom || '—' }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.birthdate">Naissance</dt>
+                <dd>{{ formatDate(espace.enseignant?.datnaiss) }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.cin">CIN</dt>
+                <dd>{{ espace.enseignant?.cin || '—' }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.speciality">Spécialité</dt>
+                <dd>{{ espace.enseignant?.specialite || '—' }}</dd>
+              </div>
+            </dl>
+
+            <h4 class="espace-card__subtitle" jhiTranslate="monEspace.teacher.classes">Mes classes</h4>
+            @if (espace.classesDetail.length === 0) {
+              <p class="espace-empty" jhiTranslate="monEspace.teacher.noClasses">Aucune classe ne vous est encore attribuée.</p>
+            } @else {
+              <ul class="espace-chips">
+                @for (classe of espace.classesDetail; track classe.id) {
+                  <li class="espace-chip" [class.espace-chip--active]="classe.id === selectedClasse()?.id">
+                    <button type="button" class="espace-chip__button" (click)="selectClasse(classe.id)">
+                      <strong>{{ classe.nomclasse }}</strong>
+                      <span>{{ classe.effectif ?? 0 }} élève(s)</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </article>
+
+          <article class="espace-card">
+            <header class="espace-card__header">
+              <h3 jhiTranslate="monEspace.teacher.classStudents">Élèves de la classe</h3>
+              <span class="espace-count">{{ selectedClasse()?.eleves?.length ?? 0 }}</span>
+            </header>
+            <dl class="espace-facts">
+              <div>
+                <dt jhiTranslate="monEspace.common.classSelector">Classe</dt>
+                <dd>{{ selectedClasse()?.nomclasse || '—' }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.effectif">Effectif</dt>
+                <dd>{{ selectedClasse()?.effectif ?? selectedClasse()?.eleves?.length ?? 0 }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.slots">Créneaux</dt>
+                <dd>{{ selectedClasse()?.cours?.length ?? 0 }}</dd>
+              </div>
+            </dl>
+
+            <h4 class="espace-card__subtitle" jhiTranslate="monEspace.teacher.subjects">Matières et coefficients</h4>
+            @if (!selectedClasse()?.matieres?.length) {
+              <p class="espace-empty" jhiTranslate="monEspace.teacher.noSubjects">Aucune matière associée à cette classe.</p>
+            } @else {
+              <ul class="espace-chips">
+                @for (matiere of selectedClasse()?.matieres ?? []; track matiere.id) {
+                  <li class="espace-chip">
+                    <strong>{{ matiere.nommatiere }}</strong>
+                    @if (matiere.coefficient !== null && matiere.coefficient !== undefined) {
+                      <span>
+                        {{ 'monEspace.teacher.coefficient' | translate }}
+                        {{ matiere.coefficient }}
+                      </span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </article>
+        </div>
+      </section>
+
+      <section class="espace-section" aria-labelledby="note-title">
+        <header class="espace-section__header">
+          <div>
+            <h2 id="note-title" jhiTranslate="monEspace.teacher.noteTitle">Saisie des notes</h2>
+            <p jhiTranslate="monEspace.teacher.noteSubtitle">Renseignez les notes directement dans la liste des élèves de la classe.</p>
+          </div>
+        </header>
+
+        <div class="espace-note-toolbar" [formGroup]="noteMeta">
+          <div class="espace-field">
+            <label for="note-type" jhiTranslate="monEspace.teacher.type">Type</label>
+            <select id="note-type" class="form-select" formControlName="typenote">
+              <option value="Devoir" jhiTranslate="monEspace.teacher.types.devoir">Devoir</option>
+              <option value="Interrogation" jhiTranslate="monEspace.teacher.types.interrogation">Interrogation</option>
+              <option value="Composition" jhiTranslate="monEspace.teacher.types.composition">Composition</option>
+              <option value="Examen" jhiTranslate="monEspace.teacher.types.examen">Examen</option>
+            </select>
+          </div>
+          <div class="espace-field">
+            <label for="note-date" jhiTranslate="monEspace.teacher.date">Date</label>
+            <input id="note-date" type="date" class="form-control" formControlName="datenote" />
+          </div>
+          <div class="espace-field">
+            <label for="note-semestre" jhiTranslate="monEspace.teacher.semester">Semestre</label>
+            <select id="note-semestre" class="form-select" formControlName="semestre">
+              <option [ngValue]="1">1</option>
+              <option [ngValue]="2">2</option>
+            </select>
+          </div>
+          <p class="espace-note-toolbar__hint" jhiTranslate="monEspace.teacher.noteHint">
+            Ces réglages s'appliquent à la note de chaque ligne.
+          </p>
+        </div>
+
+        @if (!selectedClasse()?.eleves?.length) {
+          <p class="espace-empty" jhiTranslate="monEspace.teacher.noClassStudents">Aucun élève dans cette classe.</p>
+        } @else {
+          <div class="table-responsive">
+            <table class="espace-table espace-table--notes">
+              <thead>
+                <tr>
+                  <th jhiTranslate="monEspace.teacher.matricule">Matricule</th>
+                  <th jhiTranslate="monEspace.teacher.fullName">Élève</th>
+                  <th jhiTranslate="monEspace.teacher.sexe">Sexe</th>
+                  <th jhiTranslate="monEspace.teacher.birthdate">Naissance</th>
+                  <th jhiTranslate="monEspace.teacher.address">Adresse</th>
+                  <th jhiTranslate="monEspace.teacher.gradeColumn">Note /20</th>
+                  <th class="text-end"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (eleve of selectedClasse()?.eleves ?? []; track eleve.id) {
+                  <tr>
+                    <td>
+                      <strong>{{ eleve.matricule || '—' }}</strong>
+                    </td>
+                    <td>{{ eleve.prenom }} {{ eleve.nom }}</td>
+                    <td>{{ eleve.sexe || '—' }}</td>
+                    <td>{{ formatDate(eleve.datnaiss) }}</td>
+                    <td>{{ eleve.adresse || '—' }}</td>
+                    <td>
+                      <input
+                        class="form-control espace-note-input"
+                        type="number"
+                        min="0"
+                        max="20"
+                        step="0.25"
+                        [value]="noteValue(eleve.id)"
+                        (input)="setNoteValue(eleve.id, $any($event.target).value)"
+                        [attr.aria-label]="('monEspace.teacher.gradeColumn' | translate) + ' ' + (eleve.matricule ?? '')"
+                      />
+                      @if (feedback()?.eleveId === eleve.id && feedback()?.type === 'error') {
+                        <span class="espace-field__error" jhiTranslate="monEspace.teacher.gradeError">
+                          La note doit être comprise entre 0 et 20.
+                        </span>
+                      }
+                      @if (feedback()?.eleveId === eleve.id && feedback()?.type === 'success') {
+                        <span class="espace-field__success" jhiTranslate="monEspace.teacher.noteSavedRow">Note enregistrée.</span>
+                      }
+                    </td>
+                    <td class="text-end espace-table__actions">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary"
+                        [disabled]="savingEleveId() === eleve.id"
+                        (click)="saveNote(eleve)"
+                      >
+                        {{ (savingEleveId() === eleve.id ? 'monEspace.teacher.saving' : 'monEspace.teacher.saveShort') | translate }}
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        (click)="openBulletin(eleve.id)"
+                        jhiTranslate="monEspace.bulletin.open"
+                      >
+                        Bulletin
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <section class="espace-section" aria-labelledby="bulletin-title">
+        <header class="espace-section__header">
+          <div>
+            <h2 id="bulletin-title" jhiTranslate="monEspace.bulletin.title">Bulletins</h2>
+            <p jhiTranslate="monEspace.bulletin.subtitle">Sélectionnez un élève pour générer son bulletin.</p>
+          </div>
+          <div class="espace-select">
+            <label for="bulletin-eleve" jhiTranslate="monEspace.bulletin.student">Élève</label>
+            <select
+              id="bulletin-eleve"
+              class="form-select"
+              [value]="teacherBulletin()?.eleve?.id ?? ''"
+              (change)="selectBulletinEleve($any($event.target).value)"
+            >
+              @for (eleve of selectedClasse()?.eleves ?? []; track eleve.id) {
+                <option [value]="eleve.id">{{ eleve.matricule }} — {{ eleve.prenom }} {{ eleve.nom }}</option>
+              }
+            </select>
+          </div>
+        </header>
+        <jhi-bulletin [bulletin]="teacherBulletin()" />
+      </section>
+    }
+
+    @if (isEleve()) {
+      <section class="espace-section" aria-labelledby="eleve-title">
+        <header class="espace-section__header">
+          <div>
+            <h2 id="eleve-title" jhiTranslate="monEspace.student.title">Mon dossier</h2>
+            <p jhiTranslate="monEspace.student.subtitle">Vos informations scolaires et vos classes.</p>
+          </div>
+        </header>
+
+        <div class="espace-grid espace-grid--2">
+          <article class="espace-card">
+            <header class="espace-card__header">
+              <h3 jhiTranslate="monEspace.student.profile">Mes informations</h3>
+            </header>
+            <dl class="espace-facts">
+              <div>
+                <dt jhiTranslate="monEspace.teacher.matricule">Matricule</dt>
+                <dd>{{ espace.eleve?.matricule || '—' }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.firstName">Prénom</dt>
+                <dd>{{ espace.eleve?.prenom || '—' }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.lastName">Nom</dt>
+                <dd>{{ espace.eleve?.nom || '—' }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.sexe">Sexe</dt>
+                <dd>{{ espace.eleve?.sexe || '—' }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.birthdate">Naissance</dt>
+                <dd>{{ formatDate(espace.eleve?.datnaiss) }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.address">Adresse</dt>
+                <dd>{{ espace.eleve?.adresse || '—' }}</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="espace-card">
+            <header class="espace-card__header">
+              <h3 jhiTranslate="monEspace.student.classes">Mes classes</h3>
+            </header>
+            @if (ownClasses().length === 0) {
+              <p class="espace-empty" jhiTranslate="monEspace.student.noClasses">Aucune classe n'est associée à votre dossier.</p>
+            } @else {
+              <ul class="espace-chips">
+                @for (classe of ownClasses(); track classe.id) {
+                  <li class="espace-chip">
+                    <strong>{{ classe.nomclasse }}</strong>
+                    <span>{{ classe.effectif ?? 0 }} élève(s)</span>
+                  </li>
+                }
+              </ul>
+            }
+          </article>
+        </div>
+      </section>
+
+      <section class="espace-section" aria-labelledby="eleve-bulletin-title">
+        <header class="espace-section__header">
+          <div>
+            <h2 id="eleve-bulletin-title" jhiTranslate="monEspace.student.bulletinTitle">Mon bulletin</h2>
+            <p jhiTranslate="monEspace.student.bulletinSubtitle">Toutes vos notes et votre moyenne générale.</p>
+          </div>
+        </header>
+        <jhi-bulletin [bulletin]="ownBulletin()" />
+      </section>
+    }
+
+    @if (isParent()) {
+      <section class="espace-section" aria-labelledby="parent-title">
+        <header class="espace-section__header">
+          <div>
+            <h2 id="parent-title" jhiTranslate="monEspace.parent.title">Mon enfant</h2>
+            <p jhiTranslate="monEspace.parent.subtitle">Le suivi scolaire de votre enfant.</p>
+          </div>
+          <div class="espace-select">
+            <label for="parent-enfant" jhiTranslate="monEspace.parent.student">Élève</label>
+            <select
+              id="parent-enfant"
+              class="form-select"
+              [value]="selectedEnfant()?.id ?? ''"
+              (change)="selectEnfant($any($event.target).value)"
+            >
+              @for (enfant of espace.enfants; track enfant.id) {
+                <option [value]="enfant.id">{{ enfant.matricule }} — {{ enfant.prenom }} {{ enfant.nom }}</option>
+              }
+            </select>
+          </div>
+        </header>
+
+        @if (espace.enfants.length === 0) {
+          <p class="espace-empty" jhiTranslate="monEspace.parent.noChild">Aucun enfant n'est rattaché à votre compte.</p>
+        } @else if (selectedEnfant(); as enfant) {
+          <article class="espace-card">
+            <header class="espace-card__header">
+              <h3>{{ enfant.matricule || '—' }}</h3>
+              <span class="espace-count">{{ enfantClasses().length }}</span>
+            </header>
+            <dl class="espace-facts">
+              <div>
+                <dt jhiTranslate="monEspace.teacher.firstName">Prénom</dt>
+                <dd>{{ enfant.prenom || '—' }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.lastName">Nom</dt>
+                <dd>{{ enfant.nom || '—' }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.sexe">Sexe</dt>
+                <dd>{{ enfant.sexe || '—' }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.birthdate">Naissance</dt>
+                <dd>{{ formatDate(enfant.datnaiss) }}</dd>
+              </div>
+              <div>
+                <dt jhiTranslate="monEspace.teacher.address">Adresse</dt>
+                <dd>{{ enfant.adresse || '—' }}</dd>
+              </div>
+            </dl>
+            <h4 class="espace-card__subtitle" jhiTranslate="monEspace.student.classes">Classes</h4>
+            @if (enfantClasses().length === 0) {
+              <p class="espace-empty" jhiTranslate="monEspace.parent.noClasses">Aucune classe associée.</p>
+            } @else {
+              <ul class="espace-chips">
+                @for (classe of enfantClasses(); track classe.id) {
+                  <li class="espace-chip">
+                    <strong>{{ classe.nomclasse }}</strong>
+                    <span>{{ classe.effectif ?? 0 }} élève(s)</span>
+                  </li>
+                }
+              </ul>
+            }
+          </article>
+        }
+      </section>
+
+      <section class="espace-section" aria-labelledby="parent-bulletin-title">
+        <header class="espace-section__header">
+          <div>
+            <h2 id="parent-bulletin-title" jhiTranslate="monEspace.parent.bulletinTitle">Bulletin de mon enfant</h2>
+            <p jhiTranslate="monEspace.parent.bulletinSubtitle">Toutes les notes de votre enfant et sa moyenne.</p>
+          </div>
+          @if (selectedEnfant(); as enfant) {
+            <span class="espace-count">{{ enfant.matricule }}</span>
+          }
+        </header>
+        <jhi-bulletin [bulletin]="enfantBulletin()" />
+      </section>
+
+      <section class="espace-section" aria-labelledby="paiement-title">
+        <header class="espace-section__header">
+          <div>
+            <h2 id="paiement-title" jhiTranslate="monEspace.parent.paymentsTitle">Paiements</h2>
+            <p jhiTranslate="monEspace.parent.paymentsSubtitle">Sélectionnez l'élève pour consulter ses paiements.</p>
+          </div>
+          <div class="espace-select">
+            <label for="parent-eleve-paiement" jhiTranslate="monEspace.parent.student">Élève</label>
+            <select
+              id="parent-eleve-paiement"
+              class="form-select"
+              [value]="selectedEnfant()?.id ?? ''"
+              (change)="selectEnfant($any($event.target).value)"
+            >
+              @for (enfant of espace.enfants; track enfant.id) {
+                <option [value]="enfant.id">{{ enfant.matricule }} — {{ enfant.prenom }} {{ enfant.nom }}</option>
+              }
+            </select>
+          </div>
+          <span class="espace-badge espace-badge--gold">{{ formatMoney(enfantPaiements()?.total ?? 0) }}</span>
+        </header>
+
+        @if (!enfantPaiements()?.paiements?.length) {
+          <p class="espace-empty" jhiTranslate="monEspace.parent.noPayments">Aucun paiement enregistré.</p>
+        } @else {
+          <div class="table-responsive">
+            <table class="espace-table">
+              <thead>
+                <tr>
+                  <th jhiTranslate="monEspace.parent.date">Date</th>
+                  <th jhiTranslate="monEspace.parent.label">Libellé</th>
+                  <th jhiTranslate="monEspace.parent.mode">Mode</th>
+                  <th class="text-end" jhiTranslate="monEspace.parent.amount">Montant</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (paiement of enfantPaiements()?.paiements ?? []; track paiement.id) {
+                  <tr>
+                    <td>{{ formatDate(paiement.datepaiement) }}</td>
+                    <td>{{ paiement.libelle || '—' }}</td>
+                    <td>{{ paiement.modepaiement || '—' }}</td>
+                    <td class="text-end">{{ formatMoney(paiement.montant) }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3" jhiTranslate="monEspace.parent.total">Total</td>
+                  <td class="text-end">
+                    <strong>{{ formatMoney(enfantPaiements()?.total) }}</strong>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        }
+      </section>
+    }
+
+    @if (classesWithData().length > 0) {
+      <section class="espace-section" aria-labelledby="emploi-title">
+        <header class="espace-section__header">
+          <div>
+            <h2 id="emploi-title" jhiTranslate="monEspace.timetable.title">Emploi du temps</h2>
+            <p jhiTranslate="monEspace.timetable.subtitle">Chaque emploi du temps est propre à une classe.</p>
+          </div>
+          <div class="espace-select">
+            <label for="emploi-classe" jhiTranslate="monEspace.common.classSelector">Classe</label>
+            <select
+              id="emploi-classe"
+              class="form-select"
+              [value]="selectedClasse()?.id ?? ''"
+              (change)="selectClasse($any($event.target).value)"
+            >
+              @for (classe of classesWithData(); track classe.id) {
+                <option [value]="classe.id">
+                  {{ classe.nomclasse }}
+                  @if (classe.effectif !== null && classe.effectif !== undefined) {
+                    — {{ classe.effectif }} élève(s)
+                  }
+                </option>
+              }
+            </select>
+          </div>
+        </header>
+
+        @if (!selectedClasse()?.cours?.length) {
+          <p class="espace-empty" jhiTranslate="monEspace.timetable.empty">Aucun créneau pour cette classe.</p>
+        } @else {
+          <div class="table-responsive">
+            <table class="espace-table">
+              <thead>
+                <tr>
+                  <th jhiTranslate="monEspace.timetable.day">Jour</th>
+                  <th jhiTranslate="monEspace.timetable.time">Horaire</th>
+                  <th jhiTranslate="monEspace.timetable.subject">Matière</th>
+                  <th jhiTranslate="monEspace.timetable.room">Salle</th>
+                  <th jhiTranslate="monEspace.timetable.teacher">Enseignant</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (cours of selectedClasse()?.cours ?? []; track cours.id) {
+                  <tr>
+                    <td>
+                      <strong>{{ cours.jour || '—' }}</strong>
+                    </td>
+                    <td>{{ cours.heureDebut || '—' }} - {{ cours.heureFin || '—' }}</td>
+                    <td>{{ cours.matiere || '—' }}</td>
+                    <td>{{ cours.salle || '—' }}</td>
+                    <td>{{ cours.enseignant || '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+  }
+</div>

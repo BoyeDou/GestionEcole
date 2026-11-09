@@ -47,8 +47,7 @@ public class ClasseAsserts {
     public static void assertClasseUpdatableFieldsEquals(Classe expected, Classe actual) {
         assertThat(actual)
             .as("Verify Classe relevant properties")
-            .satisfies(a -> assertThat(a.getNomclasse()).as("check nomclasse").isEqualTo(expected.getNomclasse()))
-            .satisfies(a -> assertThat(a.getNiveau()).as("check niveau").isEqualTo(expected.getNiveau()));
+            .satisfies(a -> assertThat(a.getNomclasse()).as("check nomclasse").isEqualTo(expected.getNomclasse()));
     }
 
     /**
@@ -60,8 +59,7 @@ public class ClasseAsserts {
     public static void assertClasseUpdatableRelationshipsEquals(Classe expected, Classe actual) {
         assertThat(actual)
             .as("Verify Classe relationships")
-            .satisfies(a -> assertThat(a.getMatiere()).as("check matiere").isEqualTo(expected.getMatiere()))
-            .satisfies(a -> assertThat(a.getNote()).as("check note").isEqualTo(expected.getNote()))
-            .satisfies(a -> assertThat(a.getInscription()).as("check inscription").isEqualTo(expected.getInscription()));
+            .satisfies(a -> assertThat(a.getMatieres()).as("check matieres").isEqualTo(expected.getMatieres()))
+            .satisfies(a -> assertThat(a.getInscriptions()).as("check inscriptions").isEqualTo(expected.getInscriptions()));
     }
 }

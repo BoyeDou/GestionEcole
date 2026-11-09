@@ -20,9 +20,12 @@ describe('Enseignant Form Service', () => {
         expect(formGroup.controls).toEqual(
           expect.objectContaining({
             id: expect.any(Object),
+            matricule: expect.any(Object),
+            prenom: expect.any(Object),
+            nom: expect.any(Object),
+            datnaiss: expect.any(Object),
+            cin: expect.any(Object),
             specialite: expect.any(Object),
-            grade: expect.any(Object),
-            utilisateur: expect.any(Object),
           }),
         );
       });
@@ -33,9 +36,12 @@ describe('Enseignant Form Service', () => {
         expect(formGroup.controls).toEqual(
           expect.objectContaining({
             id: expect.any(Object),
+            matricule: expect.any(Object),
+            prenom: expect.any(Object),
+            nom: expect.any(Object),
+            datnaiss: expect.any(Object),
+            cin: expect.any(Object),
             specialite: expect.any(Object),
-            grade: expect.any(Object),
-            utilisateur: expect.any(Object),
           }),
         );
       });

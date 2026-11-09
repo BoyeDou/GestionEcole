@@ -1,3 +1,6 @@
 id;login;password_hash;first_name;last_name;email;image_url;activated;lang_key;created_by;last_modified_by
-1;admin;$2a$10$gSAhZrxMllrbgj/kkK9UceBPpChGWJA7SYIb1Mqo.n5aNLq1/oRrC;Administrator;Administrator;admin@localhost;;true;fr;system;system
-2;user;$2a$10$VEjxo0jq2YG9Rbk2HmX9S.k1uZBGYUHdUcid3g/vfiEl7lwWgOH/K;User;User;user@localhost;;true;fr;system;system
+1;admin;$2a$10$gSAhZrxMllrbgj/kkK9UceBPpChGWJA7SYIb1Mqo.n5aNLq1/oRrC;Administrateur;Dou School;admin@douschool.local;;true;fr;system;system
+2;user;$2a$10$VEjxo0jq2YG9Rbk2HmX9S.k1uZBGYUHdUcid3g/vfiEl7lwWgOH/K;Utilisateur;Test;user@douschool.local;;true;fr;system;system
+3;professeur;$2a$10$zSaYbAKeZ1brxhCpuyhOV.0uFaneoBfyv6MWNUD4q1GBrEik3eGHG;Awa;Diop;professeur@douschool.local;;true;fr;system;system
+4;eleve;$2a$10$unSMxfAjxs4M6NvRKR.treM.6kvgPXk.XPw56vcG6Xg.qKsvD/ihC;Moussa;Sarr;eleve@douschool.local;;true;fr;system;system
+5;parent;$2a$10$fmFDyIDLZhi3gMZ3cFu/wO1uLLAhFv4TZldEYHhE4n.m9.i.WOUri;Fatou;Sarr;parent@douschool.local;;true;fr;system;system

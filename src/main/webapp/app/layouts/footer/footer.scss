@@ -1,0 +1,82 @@
+/* ==========================================================================
+Footer Dou School
+========================================================================== */
+
+.ds-footer {
+  margin-top: 2rem;
+  padding: 1.5rem clamp(0.25rem, 1vw, 1rem) 1.75rem;
+  border-top: 1px solid #e3e9f3;
+}
+
+.ds-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.ds-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ds-footer__brand img {
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e3e9f3;
+  border-radius: 0.7rem;
+  background: #ffffff;
+  object-fit: cover;
+}
+
+.ds-footer__brand strong {
+  display: block;
+  color: #16305c;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.ds-footer__brand p {
+  margin: 0;
+  color: #7a879c;
+  font-size: 0.8rem;
+}
+
+.ds-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.ds-footer__links a {
+  color: #34425c;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.ds-footer__links a:hover {
+  color: #c9972f;
+  text-decoration: none;
+}
+
+.ds-footer__copy {
+  margin: 0;
+  color: #7a879c;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 991.98px) {
+  .ds-footer__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .ds-footer__links {
+    gap: 1rem;
+  }
+}

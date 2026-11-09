@@ -19,6 +19,8 @@ type EleveFormDefaults = Pick<NewEleve, 'id'>;
 type EleveFormGroupContent = {
   id: FormControl<IEleve['id'] | NewEleve['id']>;
   matricule: FormControl<IEleve['matricule']>;
+  prenom: FormControl<IEleve['prenom']>;
+  nom: FormControl<IEleve['nom']>;
   sexe: FormControl<IEleve['sexe']>;
   datnaiss: FormControl<IEleve['datnaiss']>;
   adresse: FormControl<IEleve['adresse']>;
@@ -41,11 +43,17 @@ export class EleveFormService {
           validators: [Validators.required],
         },
       ),
-      matricule: new FormControl(eleveRawValue.matricule, {
+      matricule: new FormControl({ value: eleveRawValue.matricule, disabled: true }),
+      prenom: new FormControl(eleveRawValue.prenom, {
+        validators: [Validators.required],
+      }),
+      nom: new FormControl(eleveRawValue.nom, {
         validators: [Validators.required],
       }),
       sexe: new FormControl(eleveRawValue.sexe),
-      datnaiss: new FormControl(eleveRawValue.datnaiss),
+      datnaiss: new FormControl(eleveRawValue.datnaiss, {
+        validators: [Validators.required],
+      }),
       adresse: new FormControl(eleveRawValue.adresse),
     });
   }
@@ -59,6 +67,7 @@ export class EleveFormService {
     form.reset({
       ...eleveRawValue,
       id: { value: eleveRawValue.id, disabled: true },
+      matricule: { value: eleveRawValue.matricule, disabled: true },
     });
   }
 

@@ -6,7 +6,7 @@
         data-cy="InscriptionCreateUpdateHeading"
         jhiTranslate="gestionEcoleApp.inscription.home.createOrEditLabel"
       >
-        Créer ou éditer un Inscription
+        Créer ou éditer une inscription
       </h2>
 
       <div>
@@ -22,7 +22,7 @@
         @let dateinscriptionRef = editForm.get('dateinscription')!;
         <div class="mb-3">
           <label class="form-label" for="field_dateinscription" jhiTranslate="gestionEcoleApp.inscription.dateinscription"
-            >Dateinscription</label
+            >Date d'inscription</label
           >
           <div class="input-group">
             <input
@@ -47,11 +47,28 @@
         </div>
 
         <div class="mb-3">
-          <label class="form-label" for="field_eleve" jhiTranslate="gestionEcoleApp.inscription.eleve">Eleve</label>
+          <label class="form-label" for="field_classe" jhiTranslate="gestionEcoleApp.inscription.classe">Classe</label>
+          <select
+            class="form-control"
+            id="field_classe"
+            data-cy="classe"
+            name="classe"
+            formControlName="classe"
+            [compareWith]="compareClasse"
+          >
+            <option [ngValue]="null"></option>
+            @for (classeOption of classesSharedCollection(); track classeOption.id) {
+              <option [ngValue]="classeOption">{{ classeOption.nomclasse }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_eleve" jhiTranslate="gestionEcoleApp.inscription.eleve">Élève</label>
           <select class="form-control" id="field_eleve" data-cy="eleve" name="eleve" formControlName="eleve" [compareWith]="compareEleve">
             <option [ngValue]="null"></option>
-            @for (eleveOption of elevesSharedCollection(); track $index) {
-              <option [ngValue]="eleveOption">{{ eleveOption.id }}</option>
+            @for (eleveOption of elevesSharedCollection(); track eleveOption.id) {
+              <option [ngValue]="eleveOption">{{ eleveOption.matricule }} — {{ eleveOption.prenom }} {{ eleveOption.nom }}</option>
             }
           </select>
         </div>

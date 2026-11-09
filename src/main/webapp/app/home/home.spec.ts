@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vitest } from 'vitest';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
@@ -22,6 +23,7 @@ describe('Home Component', () => {
         {
           provide: AccountService,
           useValue: {
+            account: signal(null),
             isAuthenticated: vitest.fn(),
           },
         },

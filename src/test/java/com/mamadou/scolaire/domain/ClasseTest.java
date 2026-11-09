@@ -3,10 +3,11 @@ package com.mamadou.scolaire.domain;
 import static com.mamadou.scolaire.domain.ClasseTestSamples.*;
 import static com.mamadou.scolaire.domain.InscriptionTestSamples.*;
 import static com.mamadou.scolaire.domain.MatiereTestSamples.*;
-import static com.mamadou.scolaire.domain.NoteTestSamples.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.mamadou.scolaire.web.rest.TestUtil;
+import java.util.HashSet;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class ClasseTest {
@@ -26,38 +27,46 @@ class ClasseTest {
     }
 
     @Test
-    void matiereTest() {
+    void matieresTest() {
         Classe classe = getClasseRandomSampleGenerator();
         Matiere matiereBack = getMatiereRandomSampleGenerator();
 
-        classe.setMatiere(matiereBack);
-        assertThat(classe.getMatiere()).isEqualTo(matiereBack);
+        classe.addMatiere(matiereBack);
+        assertThat(classe.getMatieres()).containsOnly(matiereBack);
+        assertThat(matiereBack.getClasses()).containsOnly(classe);
 
-        classe.matiere(null);
-        assertThat(classe.getMatiere()).isNull();
+        classe.removeMatiere(matiereBack);
+        assertThat(classe.getMatieres()).doesNotContain(matiereBack);
+        assertThat(matiereBack.getClasses()).doesNotContain(classe);
+
+        classe.matieres(new HashSet<>(Set.of(matiereBack)));
+        assertThat(classe.getMatieres()).containsOnly(matiereBack);
+        assertThat(matiereBack.getClasses()).containsOnly(classe);
+
+        classe.setMatieres(new HashSet<>());
+        assertThat(classe.getMatieres()).doesNotContain(matiereBack);
+        assertThat(matiereBack.getClasses()).doesNotContain(classe);
     }
 
     @Test
-    void noteTest() {
-        Classe classe = getClasseRandomSampleGenerator();
-        Note noteBack = getNoteRandomSampleGenerator();
-
-        classe.setNote(noteBack);
-        assertThat(classe.getNote()).isEqualTo(noteBack);
-
-        classe.note(null);
-        assertThat(classe.getNote()).isNull();
-    }
-
-    @Test
-    void inscriptionTest() {
+    void inscriptionsTest() {
         Classe classe = getClasseRandomSampleGenerator();
         Inscription inscriptionBack = getInscriptionRandomSampleGenerator();
 
-        classe.setInscription(inscriptionBack);
-        assertThat(classe.getInscription()).isEqualTo(inscriptionBack);
+        classe.addInscription(inscriptionBack);
+        assertThat(classe.getInscriptions()).containsOnly(inscriptionBack);
+        assertThat(inscriptionBack.getClasse()).isEqualTo(classe);
 
-        classe.inscription(null);
-        assertThat(classe.getInscription()).isNull();
+        classe.removeInscription(inscriptionBack);
+        assertThat(classe.getInscriptions()).doesNotContain(inscriptionBack);
+        assertThat(inscriptionBack.getClasse()).isNull();
+
+        classe.inscriptions(new HashSet<>(Set.of(inscriptionBack)));
+        assertThat(classe.getInscriptions()).containsOnly(inscriptionBack);
+        assertThat(inscriptionBack.getClasse()).isEqualTo(classe);
+
+        classe.setInscriptions(new HashSet<>());
+        assertThat(classe.getInscriptions()).doesNotContain(inscriptionBack);
+        assertThat(inscriptionBack.getClasse()).isNull();
     }
 }

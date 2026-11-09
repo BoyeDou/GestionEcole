@@ -1,3 +1,18 @@
-<div class="footer">
-  <p jhiTranslate="footer">Ceci est votre pied de page</p>
-</div>
+<footer class="ds-footer">
+  <div class="ds-footer__inner">
+    <div class="ds-footer__brand">
+      <img src="content/images/douschool.jpg" alt="Dou School" />
+      <div>
+        <strong>Dou School</strong>
+        <p jhiTranslate="global.footer.tagline">Plateforme de gestion d&apos;établissement scolaire.</p>
+      </div>
+    </div>
+
+    <nav class="ds-footer__links" aria-label="Liens utiles">
+      <a routerLink="/" jhiTranslate="global.footer.home">Accueil</a>
+      <a routerLink="/login" jhiTranslate="global.footer.login">Connexion</a>
+    </nav>
+
+    <p class="ds-footer__copy">© {{ year }} Dou School · <span jhiTranslate="global.footer.rights">Tous droits réservés.</span></p>
+  </div>
+</footer>

@@ -2,26 +2,30 @@
   "gestionEcoleApp": {
     "enseignant": {
       "home": {
-        "title": "Enseignants",
+        "title": "Teachers",
         "refreshListLabel": "Refresh list",
-        "createLabel": "Create a new Enseignant",
-        "createOrEditLabel": "Create or edit a Enseignant",
-        "notFound": "No Enseignants found"
+        "createLabel": "Create a new teacher",
+        "createOrEditLabel": "Create or edit a teacher",
+        "notFound": "No teacher found"
       },
-      "created": "A new Enseignant is created with identifier {{ param }}",
-      "updated": "A Enseignant is updated with identifier {{ param }}",
-      "deleted": "A Enseignant is deleted with identifier {{ param }}",
+      "created": "A new teacher has been created with identifier {{ param }}",
+      "updated": "The teacher with identifier {{ param }} has been updated",
+      "deleted": "The teacher with identifier {{ param }} has been deleted",
       "delete": {
-        "question": "Are you sure you want to delete Enseignant {{ id }}?"
+        "question": "Are you sure you want to delete the teacher {{ id }}?"
       },
       "detail": {
-        "title": "Enseignant"
+        "title": "Teacher"
       },
       "id": "ID",
-      "specialite": "Specialite",
-      "grade": "Grade",
-      "matiere": "Matiere",
-      "utilisateur": "Utilisateur"
+      "matricule": "Staff ID",
+      "matriculeHelp": "Automatically generated from the first name, last name and date of birth.",
+      "prenom": "First name",
+      "nom": "Last name",
+      "datnaiss": "Date of birth",
+      "cin": "ID number",
+      "specialite": "Speciality",
+      "matiere": "Subject"
     }
   }
 }

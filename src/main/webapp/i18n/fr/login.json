@@ -1,6 +1,16 @@
 {
   "login": {
     "title": "Authentification",
+    "subtitle": "Connectez-vous pour accéder à votre espace de gestion.",
+    "brand": {
+      "eyebrow": "Espace privé",
+      "title": "Bienvenue sur Dou School",
+      "subtitle": "La plateforme qui simplifie la gestion de votre établissement scolaire.",
+      "point1": "Élèves, enseignants et classes au même endroit",
+      "point2": "Notes, bulletins et absences suivis en temps réel",
+      "point3": "Paiements et frais de scolarité transparents",
+      "back": "Retour à l'accueil"
+    },
     "form": {
       "password": "Mot de passe",
       "password.placeholder": "Votre mot de passe",
@@ -9,7 +19,11 @@
     },
     "messages": {
       "error": {
-        "authentication": "<strong>Erreur d'authentification !</strong> Veuillez vérifier vos identifiants de connexion."
+        "authentication": "<strong>Erreur d'authentification !</strong> Veuillez vérifier vos identifiants de connexion.",
+        "server": {
+          "title": "Serveur inaccessible",
+          "message": "Impossible de joindre le serveur. Vérifiez que le backend est démarré, puis réessayez."
+        }
       }
     },
     "password": {

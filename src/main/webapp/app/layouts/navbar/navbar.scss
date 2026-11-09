@@ -2,35 +2,214 @@
 @import 'bootstrap/scss/variables';
 
 /* ==========================================================================
-Navbar
+Navbar Dou School
 ========================================================================== */
 
-.navbar-version {
-  font-size: 0.65em;
-  color: $navbar-dark-color;
-}
+$ds-navy: #16305c;
+$ds-navy-dark: #0d1f3d;
+$ds-gold: #e3bd63;
 
-.profile-image {
-  height: 1.75em;
-  width: 1.75em;
-}
-
-.navbar {
-  padding: 0.2rem 1rem;
-
-  a.nav-link {
-    font-weight: 400;
-  }
+.ds-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  padding: 0.55rem clamp(0.75rem, 1.5vw, 1.25rem);
+  background: linear-gradient(100deg, $ds-navy-dark 0%, $ds-navy 55%, #1c3d73 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16px 34px -26px rgba(0, 0, 0, 0.9);
 }
 
 /* ==========================================================================
-Logo styles
+Marque / logo
 ========================================================================== */
-.logo-img {
-  height: 45px;
-  width: 45px;
-  display: inline-block;
-  vertical-align: middle;
-  background: url('/content/images/logo-jhipster.png') no-repeat center center;
-  background-size: contain;
+
+.ds-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.15rem 0;
+  text-decoration: none;
+}
+
+.ds-brand:hover {
+  text-decoration: none;
+}
+
+.ds-brand__logo {
+  width: 44px;
+  height: 44px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-radius: 0.75rem;
+  background: #ffffff;
+  object-fit: cover;
+  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.8);
+}
+
+.ds-brand__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.ds-brand__name {
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ds-brand__tagline {
+  margin-top: 0.15rem;
+  color: #e9ca7d;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.navbar-version {
+  margin-left: 0.25rem;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.6rem;
+}
+
+/* ==========================================================================
+Liens de navigation
+========================================================================== */
+
+.ds-navbar .navbar-nav {
+  align-items: stretch;
+  gap: 0.15rem;
+}
+
+.ds-navbar .nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.6rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.ds-navbar .nav-link:hover,
+.ds-navbar .nav-link:focus {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+}
+
+.ds-navbar .nav-link.active {
+  color: #f4d78f;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ds-navbar .nav-link.active::after {
+  content: '';
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.18rem;
+  left: 0.8rem;
+  height: 2px;
+  border-radius: 2px;
+  background: $ds-gold;
+}
+
+.ds-navbar .dropdown-menu {
+  margin-top: 0.5rem;
+}
+
+.ds-navbar .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.ds-navbar .dropdown-item fa-icon {
+  width: 1.1rem;
+  color: #7c8ba4;
+}
+
+.ds-navbar .dropdown-item:hover fa-icon,
+.ds-navbar .dropdown-item:focus fa-icon,
+.ds-navbar .dropdown-item.active fa-icon {
+  color: inherit;
+}
+
+/* ==========================================================================
+Menu compte
+========================================================================== */
+
+.ds-account-header {
+  display: flex;
+  flex-direction: column;
+  padding: 0.55rem 0.9rem 0.45rem;
+  white-space: normal;
+}
+
+.ds-account-header__name {
+  color: $ds-navy;
+  font-weight: 700;
+}
+
+.ds-account-header__email {
+  color: #7a879c;
+  font-size: 0.78rem;
+}
+
+.ds-account-note {
+  padding: 0.35rem 0.9rem 0.55rem;
+  color: #7a879c;
+  font-size: 0.75rem;
+  white-space: normal;
+}
+
+.profile-image {
+  width: 1.9em;
+  height: 1.9em;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  object-fit: cover;
+}
+
+/* ==========================================================================
+Responsive
+========================================================================== */
+
+.ds-navbar .navbar-toggler {
+  padding: 0.4rem 0.55rem;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.ds-navbar .navbar-toggler:focus {
+  box-shadow: 0 0 0 0.2rem rgba(227, 189, 99, 0.35);
+}
+
+@media (max-width: 767.98px) {
+  .ds-navbar .navbar-collapse {
+    margin-top: 0.65rem;
+    padding: 0.65rem 0 0.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .ds-navbar .navbar-nav .nav-item {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .ds-brand__tagline,
+  .navbar-version {
+    display: none;
+  }
+
+  .ds-brand__logo {
+    width: 38px;
+    height: 38px;
+  }
 }

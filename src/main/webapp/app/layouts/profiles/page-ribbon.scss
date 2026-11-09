@@ -1,22 +1,30 @@
 /* ==========================================================================
-Development Ribbon
+Bandeau d'environnement (developpement)
+Positionne en bas a gauche pour ne pas masquer la barre de navigation.
 ========================================================================== */
 .ribbon {
-  background-color: rgba(170, 0, 0, 0.5);
-  overflow: hidden;
-  position: absolute;
-  top: 40px;
-  white-space: nowrap;
-  width: 15em;
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  top: auto;
   z-index: 9999;
+  overflow: hidden;
+  width: auto;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background-color: rgba(170, 0, 0, 0.72);
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.9);
   pointer-events: none;
-  opacity: 0.75;
+  opacity: 0.85;
+
   a {
-    color: #fff;
     display: block;
-    font-weight: 400;
-    margin: 1px 0;
-    padding: 10px 50px;
+    padding: 0.25rem 0.85rem;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     text-align: center;
     text-decoration: none;
     text-shadow: 0 0 5px #444;

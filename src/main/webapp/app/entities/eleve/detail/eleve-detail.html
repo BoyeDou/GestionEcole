@@ -2,7 +2,7 @@
   <div class="col-8">
     @if (eleve(); as eleveRef) {
       <div>
-        <h2 data-cy="eleveDetailsHeading"><span jhiTranslate="gestionEcoleApp.eleve.detail.title">Eleve</span></h2>
+        <h2 data-cy="eleveDetailsHeading"><span jhiTranslate="gestionEcoleApp.eleve.detail.title">Elève</span></h2>
 
         <hr />
 
@@ -19,11 +19,19 @@
           <dd>
             <span>{{ eleveRef.matricule }}</span>
           </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.eleve.prenom">Prénom</span></dt>
+          <dd>
+            <span>{{ eleveRef.prenom }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.eleve.nom">Nom</span></dt>
+          <dd>
+            <span>{{ eleveRef.nom }}</span>
+          </dd>
           <dt><span jhiTranslate="gestionEcoleApp.eleve.sexe">Sexe</span></dt>
           <dd>
             <span>{{ eleveRef.sexe }}</span>
           </dd>
-          <dt><span jhiTranslate="gestionEcoleApp.eleve.datnaiss">Datnaiss</span></dt>
+          <dt><span jhiTranslate="gestionEcoleApp.eleve.datnaiss">Date de naissance</span></dt>
           <dd>
             <span>{{ eleveRef.datnaiss | formatMediumDate }}</span>
           </dd>

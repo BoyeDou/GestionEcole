@@ -6,7 +6,7 @@
         data-cy="EnseignantCreateUpdateHeading"
         jhiTranslate="gestionEcoleApp.enseignant.home.createOrEditLabel"
       >
-        Créer ou éditer un Enseignant
+        Créer ou éditer un enseignant
       </h2>
 
       <div>
@@ -20,7 +20,79 @@
         }
 
         <div class="mb-3">
-          <label class="form-label" for="field_specialite" jhiTranslate="gestionEcoleApp.enseignant.specialite">Specialite</label>
+          <label class="form-label" for="field_matricule" jhiTranslate="gestionEcoleApp.enseignant.matricule">Matricule</label>
+          <input
+            type="text"
+            class="form-control"
+            name="matricule"
+            id="field_matricule"
+            data-cy="matricule"
+            formControlName="matricule"
+            readonly
+          />
+          <small class="form-text text-muted" jhiTranslate="gestionEcoleApp.enseignant.matriculeHelp">
+            Généré automatiquement à partir du prénom, du nom et de la date de naissance.
+          </small>
+        </div>
+
+        @let prenomRef = editForm.get('prenom')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_prenom" jhiTranslate="gestionEcoleApp.enseignant.prenom">Prénom</label>
+          <input type="text" class="form-control" name="prenom" id="field_prenom" data-cy="prenom" formControlName="prenom" />
+          @if (prenomRef.invalid && (prenomRef.dirty || prenomRef.touched)) {
+            <div>
+              @if (prenomRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let nomRef = editForm.get('nom')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_nom" jhiTranslate="gestionEcoleApp.enseignant.nom">Nom</label>
+          <input type="text" class="form-control" name="nom" id="field_nom" data-cy="nom" formControlName="nom" />
+          @if (nomRef.invalid && (nomRef.dirty || nomRef.touched)) {
+            <div>
+              @if (nomRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let datnaissRef = editForm.get('datnaiss')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_datnaiss" jhiTranslate="gestionEcoleApp.enseignant.datnaiss">Date de naissance</label>
+          <div class="input-group">
+            <input
+              id="field_datnaiss"
+              data-cy="datnaiss"
+              type="text"
+              class="form-control"
+              name="datnaiss"
+              ngbDatepicker
+              #datnaissDp="ngbDatepicker"
+              formControlName="datnaiss"
+            />
+            <button type="button" class="btn btn-secondary" (click)="datnaissDp.toggle()"><fa-icon icon="calendar-alt" /></button>
+          </div>
+          @if (datnaissRef.invalid && (datnaissRef.dirty || datnaissRef.touched)) {
+            <div>
+              @if (datnaissRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_cin" jhiTranslate="gestionEcoleApp.enseignant.cin">CIN</label>
+          <input type="text" class="form-control" name="cin" id="field_cin" data-cy="cin" formControlName="cin" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_specialite" jhiTranslate="gestionEcoleApp.enseignant.specialite">Spécialité</label>
           <input
             type="text"
             class="form-control"
@@ -29,28 +101,6 @@
             data-cy="specialite"
             formControlName="specialite"
           />
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_grade" jhiTranslate="gestionEcoleApp.enseignant.grade">Grade</label>
-          <input type="text" class="form-control" name="grade" id="field_grade" data-cy="grade" formControlName="grade" />
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_utilisateur" jhiTranslate="gestionEcoleApp.enseignant.utilisateur">Utilisateur</label>
-          <select
-            class="form-control"
-            id="field_utilisateur"
-            data-cy="utilisateur"
-            name="utilisateur"
-            formControlName="utilisateur"
-            [compareWith]="compareUtilisateur"
-          >
-            <option [ngValue]="null"></option>
-            @for (utilisateurOption of utilisateursSharedCollection(); track $index) {
-              <option [ngValue]="utilisateurOption">{{ utilisateurOption.id }}</option>
-            }
-          </select>
         </div>
       </div>
 

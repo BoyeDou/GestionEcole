@@ -31,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = { "ROLE_ADMIN" })
 class InscriptionResourceIT {
 
     private static final LocalDate DEFAULT_DATEINSCRIPTION = LocalDate.ofEpochDay(0L);

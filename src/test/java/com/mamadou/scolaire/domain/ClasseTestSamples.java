@@ -10,14 +10,14 @@ public class ClasseTestSamples {
     private static final AtomicLong longCount = new AtomicLong(random.nextInt() + (2L * Integer.MAX_VALUE));
 
     public static Classe getClasseSample1() {
-        return new Classe().id(1L).nomclasse("nomclasse1").niveau("niveau1");
+        return new Classe().id(1L).nomclasse("nomclasse1");
     }
 
     public static Classe getClasseSample2() {
-        return new Classe().id(2L).nomclasse("nomclasse2").niveau("niveau2");
+        return new Classe().id(2L).nomclasse("nomclasse2");
     }
 
     public static Classe getClasseRandomSampleGenerator() {
-        return new Classe().id(longCount.incrementAndGet()).nomclasse(UUID.randomUUID().toString()).niveau(UUID.randomUUID().toString());
+        return new Classe().id(longCount.incrementAndGet()).nomclasse(UUID.randomUUID().toString());
     }
 }

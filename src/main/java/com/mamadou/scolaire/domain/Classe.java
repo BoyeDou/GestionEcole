@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -30,20 +32,20 @@ public class Classe implements Serializable {
     @Column(name = "nomclasse", nullable = false)
     private String nomclasse;
 
-    @Column(name = "niveau")
-    private String niveau;
-
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "classe_matiere",
+        joinColumns = @JoinColumn(name = "classe_id"),
+        inverseJoinColumns = @JoinColumn(name = "matiere_id")
+    )
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "classes", "enseignant" }, allowSetters = true)
-    private Matiere matiere;
+    private Set<Matiere> matieres = new HashSet<>();
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "classes", "eleve" }, allowSetters = true)
-    private Note note;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "classes", "eleve" }, allowSetters = true)
-    private Inscription inscription;
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "classe")
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+    @JsonIgnoreProperties(value = { "classe", "eleve" }, allowSetters = true)
+    private Set<Inscription> inscriptions = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -73,55 +75,61 @@ public class Classe implements Serializable {
         this.nomclasse = nomclasse;
     }
 
-    public String getNiveau() {
-        return this.niveau;
+    public Set<Matiere> getMatieres() {
+        return this.matieres;
     }
 
-    public Classe niveau(String niveau) {
-        this.setNiveau(niveau);
+    public void setMatieres(Set<Matiere> matieres) {
+        if (this.matieres != null) {
+            this.matieres.forEach(matiere -> matiere.getClasses().remove(this));
+        }
+        this.matieres = matieres == null ? new HashSet<>() : matieres;
+        this.matieres.forEach(matiere -> matiere.getClasses().add(this));
+    }
+
+    public Classe matieres(Set<Matiere> matieres) {
+        this.setMatieres(matieres);
         return this;
     }
 
-    public void setNiveau(String niveau) {
-        this.niveau = niveau;
-    }
-
-    public Matiere getMatiere() {
-        return this.matiere;
-    }
-
-    public void setMatiere(Matiere matiere) {
-        this.matiere = matiere;
-    }
-
-    public Classe matiere(Matiere matiere) {
-        this.setMatiere(matiere);
+    public Classe addMatiere(Matiere matiere) {
+        this.matieres.add(matiere);
+        matiere.getClasses().add(this);
         return this;
     }
 
-    public Note getNote() {
-        return this.note;
-    }
-
-    public void setNote(Note note) {
-        this.note = note;
-    }
-
-    public Classe note(Note note) {
-        this.setNote(note);
+    public Classe removeMatiere(Matiere matiere) {
+        this.matieres.remove(matiere);
+        matiere.getClasses().remove(this);
         return this;
     }
 
-    public Inscription getInscription() {
-        return this.inscription;
+    public Set<Inscription> getInscriptions() {
+        return this.inscriptions;
     }
 
-    public void setInscription(Inscription inscription) {
-        this.inscription = inscription;
+    public void setInscriptions(Set<Inscription> inscriptions) {
+        if (this.inscriptions != null) {
+            this.inscriptions.forEach(inscription -> inscription.setClasse(null));
+        }
+        this.inscriptions = inscriptions == null ? new HashSet<>() : inscriptions;
+        this.inscriptions.forEach(inscription -> inscription.setClasse(this));
     }
 
-    public Classe inscription(Inscription inscription) {
-        this.setInscription(inscription);
+    public Classe inscriptions(Set<Inscription> inscriptions) {
+        this.setInscriptions(inscriptions);
+        return this;
+    }
+
+    public Classe addInscription(Inscription inscription) {
+        this.inscriptions.add(inscription);
+        inscription.setClasse(this);
+        return this;
+    }
+
+    public Classe removeInscription(Inscription inscription) {
+        this.inscriptions.remove(inscription);
+        inscription.setClasse(null);
         return this;
     }
 
@@ -150,7 +158,6 @@ public class Classe implements Serializable {
         return "Classe{" +
             "id=" + getId() +
             ", nomclasse='" + getNomclasse() + "'" +
-            ", niveau='" + getNiveau() + "'" +
             "}";
     }
 }

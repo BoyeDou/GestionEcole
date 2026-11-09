@@ -34,6 +34,15 @@ const routes: Routes = [
     title: 'login.title',
   },
   {
+    path: 'mon-espace',
+    loadComponent: () => import('./mon-espace/mon-espace'),
+    title: 'monEspace.title',
+    data: {
+      authorities: [Authority.ADMIN, Authority.PROFESSEUR, Authority.ELEVE, Authority.PARENT],
+    },
+    canActivate: [UserRouteAccessService],
+  },
+  {
     path: '',
     loadChildren: () => import('./entities/entity.routes'),
   },

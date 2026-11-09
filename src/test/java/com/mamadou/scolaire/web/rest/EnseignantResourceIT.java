@@ -11,7 +11,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mamadou.scolaire.IntegrationTest;
 import com.mamadou.scolaire.domain.Enseignant;
 import com.mamadou.scolaire.repository.EnseignantRepository;
+import com.mamadou.scolaire.service.MatriculeGenerator;
 import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterEach;
@@ -29,14 +31,23 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = { "ROLE_ADMIN" })
 class EnseignantResourceIT {
+
+    private static final String DEFAULT_PRENOM = "AAAAAAAAAA";
+    private static final String UPDATED_PRENOM = "BBBBBBBBBB";
+
+    private static final String DEFAULT_NOM = "AAAAAAAAAA";
+    private static final String UPDATED_NOM = "BBBBBBBBBB";
+
+    private static final LocalDate DEFAULT_DATNAISS = LocalDate.of(1985, 4, 10);
+    private static final LocalDate UPDATED_DATNAISS = LocalDate.of(1980, 1, 15);
+
+    private static final String DEFAULT_CIN = "AAAAAAAAAA";
+    private static final String UPDATED_CIN = "BBBBBBBBBB";
 
     private static final String DEFAULT_SPECIALITE = "AAAAAAAAAA";
     private static final String UPDATED_SPECIALITE = "BBBBBBBBBB";
-
-    private static final String DEFAULT_GRADE = "AAAAAAAAAA";
-    private static final String UPDATED_GRADE = "BBBBBBBBBB";
 
     private static final String ENTITY_API_URL = "/api/enseignants";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
@@ -67,7 +78,13 @@ class EnseignantResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Enseignant createEntity() {
-        return new Enseignant().specialite(DEFAULT_SPECIALITE).grade(DEFAULT_GRADE);
+        return new Enseignant()
+            .matricule(MatriculeGenerator.forEnseignant(DEFAULT_PRENOM, DEFAULT_NOM, DEFAULT_DATNAISS))
+            .prenom(DEFAULT_PRENOM)
+            .nom(DEFAULT_NOM)
+            .datnaiss(DEFAULT_DATNAISS)
+            .cin(DEFAULT_CIN)
+            .specialite(DEFAULT_SPECIALITE);
     }
 
     /**
@@ -77,7 +94,13 @@ class EnseignantResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Enseignant createUpdatedEntity() {
-        return new Enseignant().specialite(UPDATED_SPECIALITE).grade(UPDATED_GRADE);
+        return new Enseignant()
+            .matricule(MatriculeGenerator.forEnseignant(UPDATED_PRENOM, UPDATED_NOM, UPDATED_DATNAISS))
+            .prenom(UPDATED_PRENOM)
+            .nom(UPDATED_NOM)
+            .datnaiss(UPDATED_DATNAISS)
+            .cin(UPDATED_CIN)
+            .specialite(UPDATED_SPECIALITE);
     }
 
     @BeforeEach
@@ -144,8 +167,11 @@ class EnseignantResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(enseignant.getId().intValue())))
-            .andExpect(jsonPath("$.[*].specialite").value(hasItem(DEFAULT_SPECIALITE)))
-            .andExpect(jsonPath("$.[*].grade").value(hasItem(DEFAULT_GRADE)));
+            .andExpect(jsonPath("$.[*].matricule").value(hasItem(enseignant.getMatricule())))
+            .andExpect(jsonPath("$.[*].prenom").value(hasItem(DEFAULT_PRENOM)))
+            .andExpect(jsonPath("$.[*].nom").value(hasItem(DEFAULT_NOM)))
+            .andExpect(jsonPath("$.[*].cin").value(hasItem(DEFAULT_CIN)))
+            .andExpect(jsonPath("$.[*].specialite").value(hasItem(DEFAULT_SPECIALITE)));
     }
 
     @Test
@@ -160,8 +186,11 @@ class EnseignantResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.id").value(enseignant.getId().intValue()))
-            .andExpect(jsonPath("$.specialite").value(DEFAULT_SPECIALITE))
-            .andExpect(jsonPath("$.grade").value(DEFAULT_GRADE));
+            .andExpect(jsonPath("$.matricule").value(enseignant.getMatricule()))
+            .andExpect(jsonPath("$.prenom").value(DEFAULT_PRENOM))
+            .andExpect(jsonPath("$.nom").value(DEFAULT_NOM))
+            .andExpect(jsonPath("$.cin").value(DEFAULT_CIN))
+            .andExpect(jsonPath("$.specialite").value(DEFAULT_SPECIALITE));
     }
 
     @Test
@@ -183,7 +212,13 @@ class EnseignantResourceIT {
         Enseignant updatedEnseignant = enseignantRepository.findById(enseignant.getId()).orElseThrow();
         // Disconnect from session so that the updates on updatedEnseignant are not directly saved in db
         em.detach(updatedEnseignant);
-        updatedEnseignant.specialite(UPDATED_SPECIALITE).grade(UPDATED_GRADE);
+        updatedEnseignant
+            .matricule(MatriculeGenerator.forEnseignant(UPDATED_PRENOM, UPDATED_NOM, UPDATED_DATNAISS))
+            .prenom(UPDATED_PRENOM)
+            .nom(UPDATED_NOM)
+            .datnaiss(UPDATED_DATNAISS)
+            .cin(UPDATED_CIN)
+            .specialite(UPDATED_SPECIALITE);
 
         restEnseignantMockMvc
             .perform(
@@ -261,7 +296,7 @@ class EnseignantResourceIT {
         Enseignant partialUpdatedEnseignant = new Enseignant();
         partialUpdatedEnseignant.setId(enseignant.getId());
 
-        partialUpdatedEnseignant.grade(UPDATED_GRADE);
+        partialUpdatedEnseignant.specialite(UPDATED_SPECIALITE);
 
         restEnseignantMockMvc
             .perform(
@@ -292,7 +327,13 @@ class EnseignantResourceIT {
         Enseignant partialUpdatedEnseignant = new Enseignant();
         partialUpdatedEnseignant.setId(enseignant.getId());
 
-        partialUpdatedEnseignant.specialite(UPDATED_SPECIALITE).grade(UPDATED_GRADE);
+        partialUpdatedEnseignant
+            .matricule(MatriculeGenerator.forEnseignant(UPDATED_PRENOM, UPDATED_NOM, UPDATED_DATNAISS))
+            .prenom(UPDATED_PRENOM)
+            .nom(UPDATED_NOM)
+            .datnaiss(UPDATED_DATNAISS)
+            .cin(UPDATED_CIN)
+            .specialite(UPDATED_SPECIALITE);
 
         restEnseignantMockMvc
             .perform(

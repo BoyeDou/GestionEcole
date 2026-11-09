@@ -48,6 +48,8 @@ public class EleveAsserts {
         assertThat(actual)
             .as("Verify Eleve relevant properties")
             .satisfies(a -> assertThat(a.getMatricule()).as("check matricule").isEqualTo(expected.getMatricule()))
+            .satisfies(a -> assertThat(a.getPrenom()).as("check prenom").isEqualTo(expected.getPrenom()))
+            .satisfies(a -> assertThat(a.getNom()).as("check nom").isEqualTo(expected.getNom()))
             .satisfies(a -> assertThat(a.getSexe()).as("check sexe").isEqualTo(expected.getSexe()))
             .satisfies(a -> assertThat(a.getDatnaiss()).as("check datnaiss").isEqualTo(expected.getDatnaiss()))
             .satisfies(a -> assertThat(a.getAdresse()).as("check adresse").isEqualTo(expected.getAdresse()));

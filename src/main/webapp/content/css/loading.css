@@ -117,7 +117,7 @@
   width: 120px;
   height: 60px;
   border-radius: 120px 120px 0 0;
-  background: #bbcedd;
+  background: #16305c;
   -webkit-animation: lds-pacman-1 1s linear infinite;
   animation: lds-pacman-1 1s linear infinite;
   -webkit-transform-origin: 60px 60px;
@@ -133,7 +133,8 @@
   left: -8px;
   width: 24px;
   height: 10px;
-  background-image: url('/content/images/logo-jhipster.png');
+  border-radius: 50%;
+  background: #c9972f;
   background-size: contain;
   -webkit-animation: lds-pacman-3 1s linear infinite;
   animation: lds-pacman-3 1.5s linear infinite;

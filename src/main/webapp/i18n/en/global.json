@@ -1,9 +1,14 @@
 {
   "global": {
-    "title": "GestionEcole",
+    "title": "Dou School",
+    "brand": {
+      "name": "Dou School",
+      "tagline": "School management"
+    },
     "browsehappy": "You are using an <strong>outdated</strong> browser. Please <a href=\"http://browsehappy.com/?locale=en\">upgrade your browser</a> to improve your experience.",
     "menu": {
       "home": "Home",
+      "monEspace": "My space",
       "jhipster-needle-menu-add-element": "JHipster will add additional menu entries here (do not translate!)",
       "entities": {
         "main": "Entities",
@@ -29,7 +34,8 @@
         "sessions": "Sessions",
         "login": "Sign in",
         "logout": "Sign out",
-        "register": "Register"
+        "register": "Register",
+        "accountsByAdmin": "Accounts are created by the administrator"
       },
       "admin": {
         "main": "Administration",
@@ -98,7 +104,14 @@
     "ribbon": {
       "dev": "Development"
     },
-    "item-count": "Showing {{first}} - {{second}} of {{total}} items."
+    "item-count": "Showing {{first}} - {{second}} of {{total}} items.",
+    "footer": {
+      "tagline": "School management platform.",
+      "rights": "All rights reserved.",
+      "home": "Home",
+      "login": "Sign in",
+      "register": "Create an account"
+    }
   },
   "entity": {
     "action": {
@@ -155,6 +168,5 @@
       "could.not.extract": "Could not extract file",
       "not.image": "File was expected to be an image but was found to be \"{{ fileType }}\""
     }
-  },
-  "footer": "This is your footer"
+  }
 }

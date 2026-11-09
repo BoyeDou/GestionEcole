@@ -15,39 +15,67 @@
           <dd>
             <span>{{ classeRef.id }}</span>
           </dd>
-          <dt><span jhiTranslate="gestionEcoleApp.classe.nomclasse">Nomclasse</span></dt>
+          <dt><span jhiTranslate="gestionEcoleApp.classe.nomclasse">Nom de la classe</span></dt>
           <dd>
             <span>{{ classeRef.nomclasse }}</span>
           </dd>
-          <dt><span jhiTranslate="gestionEcoleApp.classe.niveau">Niveau</span></dt>
+          <dt><span jhiTranslate="gestionEcoleApp.classe.effectif">Effectif</span></dt>
           <dd>
-            <span>{{ classeRef.niveau }}</span>
+            <span>{{ classeRef.effectif ?? classeRef.eleves?.length ?? 0 }}</span>
           </dd>
-          <dt><span jhiTranslate="gestionEcoleApp.classe.matiere">Matiere</span></dt>
+          <dt><span jhiTranslate="gestionEcoleApp.classe.matieres">Matières et coefficients</span></dt>
           <dd>
-            @if (classe()!.matiere) {
-              <div>
-                <a [routerLink]="['/matiere', classe()!.matiere?.id, 'view']">{{ classeRef.matiere?.id }}</a>
-              </div>
-            }
-          </dd>
-          <dt><span jhiTranslate="gestionEcoleApp.classe.note">Note</span></dt>
-          <dd>
-            @if (classe()!.note) {
-              <div>
-                <a [routerLink]="['/note', classe()!.note?.id, 'view']">{{ classeRef.note?.id }}</a>
-              </div>
-            }
-          </dd>
-          <dt><span jhiTranslate="gestionEcoleApp.classe.inscription">Inscription</span></dt>
-          <dd>
-            @if (classe()!.inscription) {
-              <div>
-                <a [routerLink]="['/inscription', classe()!.inscription?.id, 'view']">{{ classeRef.inscription?.id }}</a>
-              </div>
+            @if (classeRef.matieres && classeRef.matieres.length > 0) {
+              <ul class="list-unstyled mb-0">
+                @for (matiere of classeRef.matieres; track matiere.id) {
+                  <li>
+                    <a [routerLink]="['/matiere', matiere.id, 'view']">{{ matiere.nommatiere }}</a>
+                    @if (matiere.coefficient !== null && matiere.coefficient !== undefined) {
+                      <span class="text-muted">— coefficient {{ matiere.coefficient }}</span>
+                    }
+                    @if (matiere.enseignantNom) {
+                      <span class="text-muted">— {{ matiere.enseignantNom }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <span class="text-muted">—</span>
             }
           </dd>
         </dl>
+
+        <h3><span jhiTranslate="gestionEcoleApp.classe.eleves">Élèves de la classe</span></h3>
+        @if (classeRef.eleves && classeRef.eleves.length > 0) {
+          <div class="table-responsive">
+            <table class="table table-sm table-striped">
+              <thead>
+                <tr>
+                  <th scope="col" jhiTranslate="gestionEcoleApp.classe.matricule">Matricule</th>
+                  <th scope="col" jhiTranslate="gestionEcoleApp.classe.prenom">Prénom</th>
+                  <th scope="col" jhiTranslate="gestionEcoleApp.classe.nom">Nom</th>
+                  <th scope="col" jhiTranslate="gestionEcoleApp.classe.datnaiss">Naissance</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (eleve of classeRef.eleves; track eleve.id) {
+                  <tr>
+                    <td>
+                      <a [routerLink]="['/eleve', eleve.id, 'view']">{{ eleve.matricule }}</a>
+                    </td>
+                    <td>{{ eleve.prenom }}</td>
+                    <td>{{ eleve.nom }}</td>
+                    <td>{{ eleve.datnaiss }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="alert alert-info">
+            <span jhiTranslate="gestionEcoleApp.classe.aucunEleve">Aucun élève inscrit dans cette classe.</span>
+          </div>
+        }
 
         <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
           <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Retour</span>

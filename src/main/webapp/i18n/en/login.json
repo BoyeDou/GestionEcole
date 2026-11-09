@@ -1,6 +1,16 @@
 {
   "login": {
     "title": "Sign in",
+    "subtitle": "Sign in to access your management space.",
+    "brand": {
+      "eyebrow": "Private area",
+      "title": "Welcome to Dou School",
+      "subtitle": "The platform that simplifies the management of your school.",
+      "point1": "Students, teachers and classes in one place",
+      "point2": "Grades, report cards and attendance tracked in real time",
+      "point3": "Transparent payments and tuition fees",
+      "back": "Back to home"
+    },
     "form": {
       "password": "Password",
       "password.placeholder": "Your password",
@@ -9,7 +19,11 @@
     },
     "messages": {
       "error": {
-        "authentication": "<strong>Failed to sign in!</strong> Please check your credentials and try again."
+        "authentication": "<strong>Failed to sign in!</strong> Please check your credentials and try again.",
+        "server": {
+          "title": "Server unreachable",
+          "message": "Unable to reach the server. Please make sure the backend is running, then try again."
+        }
       }
     },
     "password": {

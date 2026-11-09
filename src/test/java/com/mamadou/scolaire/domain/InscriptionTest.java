@@ -6,8 +6,6 @@ import static com.mamadou.scolaire.domain.InscriptionTestSamples.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.mamadou.scolaire.web.rest.TestUtil;
-import java.util.HashSet;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class InscriptionTest {
@@ -31,21 +29,11 @@ class InscriptionTest {
         Inscription inscription = getInscriptionRandomSampleGenerator();
         Classe classeBack = getClasseRandomSampleGenerator();
 
-        inscription.addClasse(classeBack);
-        assertThat(inscription.getClasses()).containsOnly(classeBack);
-        assertThat(classeBack.getInscription()).isEqualTo(inscription);
+        inscription.setClasse(classeBack);
+        assertThat(inscription.getClasse()).isEqualTo(classeBack);
 
-        inscription.removeClasse(classeBack);
-        assertThat(inscription.getClasses()).doesNotContain(classeBack);
-        assertThat(classeBack.getInscription()).isNull();
-
-        inscription.classes(new HashSet<>(Set.of(classeBack)));
-        assertThat(inscription.getClasses()).containsOnly(classeBack);
-        assertThat(classeBack.getInscription()).isEqualTo(inscription);
-
-        inscription.setClasses(new HashSet<>());
-        assertThat(inscription.getClasses()).doesNotContain(classeBack);
-        assertThat(classeBack.getInscription()).isNull();
+        inscription.classe(null);
+        assertThat(inscription.getClasse()).isNull();
     }
 
     @Test

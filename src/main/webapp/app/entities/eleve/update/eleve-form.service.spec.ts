@@ -21,6 +21,8 @@ describe('Eleve Form Service', () => {
           expect.objectContaining({
             id: expect.any(Object),
             matricule: expect.any(Object),
+            prenom: expect.any(Object),
+            nom: expect.any(Object),
             sexe: expect.any(Object),
             datnaiss: expect.any(Object),
             adresse: expect.any(Object),
@@ -35,6 +37,8 @@ describe('Eleve Form Service', () => {
           expect.objectContaining({
             id: expect.any(Object),
             matricule: expect.any(Object),
+            prenom: expect.any(Object),
+            nom: expect.any(Object),
             sexe: expect.any(Object),
             datnaiss: expect.any(Object),
             adresse: expect.any(Object),

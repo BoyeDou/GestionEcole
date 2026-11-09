@@ -19,6 +19,7 @@ type InscriptionFormDefaults = Pick<NewInscription, 'id'>;
 type InscriptionFormGroupContent = {
   id: FormControl<IInscription['id'] | NewInscription['id']>;
   dateinscription: FormControl<IInscription['dateinscription']>;
+  classe: FormControl<IInscription['classe']>;
   eleve: FormControl<IInscription['eleve']>;
 };
 
@@ -42,6 +43,7 @@ export class InscriptionFormService {
       dateinscription: new FormControl(inscriptionRawValue.dateinscription, {
         validators: [Validators.required],
       }),
+      classe: new FormControl(inscriptionRawValue.classe),
       eleve: new FormControl(inscriptionRawValue.eleve),
     });
   }

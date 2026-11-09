@@ -4,25 +4,30 @@
       "home": {
         "title": "Classes",
         "refreshListLabel": "Actualiser la liste",
-        "createLabel": "Créer un nouveau Classe",
-        "createOrEditLabel": "Créer ou éditer un Classe",
-        "notFound": "Aucun Classe trouvé"
+        "createLabel": "Créer une nouvelle classe",
+        "createOrEditLabel": "Créer ou éditer une classe",
+        "notFound": "Aucune classe trouvée"
       },
-      "created": "Un nouveau Classe a été créé avec l'identifiant {{ param }}",
-      "updated": "Le Classe avec l'identifiant {{ param }} a été mis à jour",
-      "deleted": "Le Classe avec l'identifiant {{ param }} a été supprimé",
+      "created": "Une nouvelle classe a été créée avec l'identifiant {{ param }}",
+      "updated": "La classe avec l'identifiant {{ param }} a été mise à jour",
+      "deleted": "La classe avec l'identifiant {{ param }} a été supprimée",
       "delete": {
-        "question": "Êtes-vous certain de vouloir supprimer le Classe {{ id }} ?"
+        "question": "Êtes-vous certain de vouloir supprimer la classe {{ id }} ?"
       },
       "detail": {
         "title": "Classe"
       },
       "id": "ID",
-      "nomclasse": "Nomclasse",
-      "niveau": "Niveau",
-      "matiere": "Matiere",
-      "note": "Note",
-      "inscription": "Inscription"
+      "nomclasse": "Nom de la classe",
+      "matieres": "Matières et coefficients",
+      "matieresHelp": "Sélectionnez une ou plusieurs matières (Ctrl/Cmd + clic).",
+      "effectif": "Effectif",
+      "eleves": "Élèves de la classe",
+      "aucunEleve": "Aucun élève inscrit dans cette classe.",
+      "matricule": "Matricule",
+      "prenom": "Prénom",
+      "nom": "Nom",
+      "datnaiss": "Naissance"
     }
   }
 }

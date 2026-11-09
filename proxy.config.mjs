@@ -7,6 +7,7 @@ const backendPort = 8080;
 export default {
   '^/(api|management|v3/api-docs|h2-console)': {
     target: `http://${backendHost}:${backendPort}`,
+    changeOrigin: true,
     xfwd: true,
   },
 };

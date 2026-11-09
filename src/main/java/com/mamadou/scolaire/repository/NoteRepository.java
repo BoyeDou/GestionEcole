@@ -1,6 +1,8 @@
 package com.mamadou.scolaire.repository;
 
 import com.mamadou.scolaire.domain.Note;
+import java.util.Collection;
+import java.util.List;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.stereotype.Repository;
 
@@ -9,4 +11,8 @@ import org.springframework.stereotype.Repository;
  */
 @SuppressWarnings("unused")
 @Repository
-public interface NoteRepository extends JpaRepository<Note, Long> {}
+public interface NoteRepository extends JpaRepository<Note, Long> {
+    List<Note> findByEleveIdOrderByDatenoteDesc(Long eleveId);
+
+    List<Note> findByEleveIdInOrderByDatenoteDesc(Collection<Long> eleveIds);
+}

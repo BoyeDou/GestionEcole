@@ -1,0 +1,623 @@
+/* ==========================================================================
+   Mon espace — thème bleu nuit & or
+   ========================================================================== */
+
+.espace-page {
+  --espace-ink: #16213a;
+  --espace-muted: #6b7890;
+  --espace-primary: #16305c;
+  --espace-primary-dark: #0d1f3d;
+  --espace-gold: #d9b45a;
+  --espace-gold-soft: rgba(217, 180, 90, 0.16);
+  --espace-line: #e3e9f3;
+  --espace-soft: #f5f8fc;
+
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  color: var(--espace-ink);
+}
+
+/* Hero ------------------------------------------------------------------ */
+
+.espace-hero {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  overflow: hidden;
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(217, 180, 90, 0.24), transparent 42%),
+    linear-gradient(135deg, var(--espace-primary-dark) 0%, var(--espace-primary) 55%, #1c3d73 100%);
+  color: #fff;
+  box-shadow: 0 30px 60px -34px rgba(13, 31, 61, 0.75);
+}
+
+.espace-hero__glow {
+  position: absolute;
+  right: 18%;
+  bottom: -120px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: rgba(29, 78, 216, 0.24);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.espace-hero__content {
+  position: relative;
+  z-index: 1;
+  max-width: 46rem;
+}
+
+.espace-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.9rem;
+  margin-bottom: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.espace-hero__title {
+  margin-bottom: 0.6rem;
+  color: #fff;
+  font-size: clamp(1.75rem, 3.4vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.espace-hero__subtitle {
+  max-width: 36rem;
+  margin-bottom: 1.1rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.espace-hero__roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.espace-role {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid rgba(217, 180, 90, 0.55);
+  border-radius: 999px;
+  background: rgba(217, 180, 90, 0.16);
+  color: #f6e2ad;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.espace-hero__seal {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.85rem;
+}
+
+/* States ---------------------------------------------------------------- */
+
+.espace-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 1.5rem;
+  border: 1px solid var(--espace-line);
+  border-radius: 1.25rem;
+  background: #fff;
+  color: var(--espace-muted);
+  text-align: center;
+}
+
+.espace-state--error {
+  color: #8a1f2d;
+}
+
+.espace-state__spinner {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 3px solid rgba(22, 48, 92, 0.15);
+  border-top-color: var(--espace-primary);
+  border-radius: 50%;
+  animation: espace-spin 0.8s linear infinite;
+}
+
+@keyframes espace-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Sections -------------------------------------------------------------- */
+
+.espace-section {
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border: 1px solid var(--espace-line);
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 18px 40px -34px rgba(13, 31, 61, 0.4);
+}
+
+.espace-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.espace-section__header h2 {
+  margin-bottom: 0.3rem;
+  color: var(--espace-primary);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.espace-section__header p {
+  margin: 0;
+  color: var(--espace-muted);
+  font-size: 0.92rem;
+}
+
+/* Stats ----------------------------------------------------------------- */
+
+.espace-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.espace-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--espace-line);
+  border-radius: 1rem;
+  background: linear-gradient(160deg, #fff 0%, var(--espace-soft) 100%);
+}
+
+.espace-stat__label {
+  color: var(--espace-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.espace-stat__value {
+  color: var(--espace-primary);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Callout --------------------------------------------------------------- */
+
+.espace-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(217, 180, 90, 0.45);
+  border-radius: 1rem;
+  background: var(--espace-gold-soft);
+}
+
+.espace-callout > fa-icon,
+.espace-callout > .svg-inline--fa {
+  color: #9a7622;
+  font-size: 1.3rem;
+}
+
+.espace-callout > div {
+  flex: 1 1 16rem;
+}
+
+.espace-callout strong {
+  display: block;
+  color: var(--espace-primary);
+}
+
+.espace-callout p {
+  margin: 0.2rem 0 0;
+  color: #6c5a2c;
+  font-size: 0.9rem;
+}
+
+/* Quick admin actions --------------------------------------------------- */
+
+.espace-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.espace-action {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--espace-line);
+  border-radius: 0.85rem;
+  background: #fff;
+  color: var(--espace-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: rgba(22, 48, 92, 0.35);
+    box-shadow: 0 12px 24px -18px rgba(13, 31, 61, 0.6);
+    color: var(--espace-primary);
+    transform: translateY(-2px);
+  }
+}
+
+/* Grid & cards ---------------------------------------------------------- */
+
+.espace-grid {
+  display: grid;
+  gap: 1rem;
+
+  &--2 {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+.espace-card {
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--espace-line);
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.espace-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.espace-card__header h3 {
+  margin: 0;
+  color: var(--espace-primary);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.espace-card__subtitle {
+  margin: 1.1rem 0 0.6rem;
+  color: var(--espace-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.espace-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--espace-soft);
+  color: var(--espace-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.espace-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.espace-facts dt {
+  margin-bottom: 0.2rem;
+  color: var(--espace-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.espace-facts dd {
+  margin: 0;
+  color: var(--espace-ink);
+  font-weight: 600;
+}
+
+.espace-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.espace-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid rgba(22, 48, 92, 0.14);
+  border-radius: 999px;
+  background: var(--espace-soft);
+  color: var(--espace-primary);
+  font-size: 0.85rem;
+}
+
+.espace-chip span {
+  color: var(--espace-muted);
+  font-size: 0.75rem;
+}
+
+.espace-empty {
+  padding: 0.9rem 1rem;
+  margin: 0;
+  border: 1px dashed var(--espace-line);
+  border-radius: 0.85rem;
+  color: var(--espace-muted);
+  font-size: 0.9rem;
+}
+
+/* Tables ---------------------------------------------------------------- */
+
+.espace-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+
+  th {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--espace-line);
+    background: var(--espace-soft);
+    color: var(--espace-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.7rem 0.75rem;
+    border-bottom: 1px solid #eef2f8;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover td {
+    background: #fafcff;
+  }
+
+  tfoot td {
+    border-bottom: none;
+    background: var(--espace-soft);
+    color: var(--espace-primary);
+    font-weight: 700;
+  }
+}
+
+.espace-grade--good {
+  color: #1c7a4a;
+}
+
+.espace-grade--low {
+  color: #b3364a;
+}
+
+.espace-grade__max {
+  margin-left: 0.15rem;
+  color: var(--espace-muted);
+  font-size: 0.75rem;
+}
+
+.espace-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+
+  &--gold {
+    border: 1px solid rgba(217, 180, 90, 0.5);
+    background: var(--espace-gold-soft);
+    color: #7c5f1b;
+  }
+}
+
+/* Note form ------------------------------------------------------------- */
+
+.espace-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.15rem;
+  border: 1px solid var(--espace-line);
+  border-radius: 1rem;
+  background: linear-gradient(160deg, #fff 0%, var(--espace-soft) 100%);
+}
+
+.espace-form__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.9rem;
+}
+
+.espace-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.espace-field label {
+  color: var(--espace-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.espace-field__error {
+  color: #b3364a;
+  font-size: 0.78rem;
+}
+
+.espace-feedback {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.75rem;
+  font-size: 0.88rem;
+
+  &--success {
+    border: 1px solid rgba(28, 122, 74, 0.3);
+    background: rgba(28, 122, 74, 0.08);
+    color: #1c7a4a;
+  }
+
+  &--error {
+    border: 1px solid rgba(179, 54, 74, 0.3);
+    background: rgba(179, 54, 74, 0.08);
+    color: #b3364a;
+  }
+}
+
+/* Sélecteurs de classe / d'élève ---------------------------------------- */
+
+.espace-select {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 13rem;
+
+  label {
+    margin: 0;
+    color: var(--espace-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .form-select {
+    min-width: 13rem;
+  }
+}
+
+/* Saisie des notes ------------------------------------------------------- */
+
+.espace-note-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.9rem;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--espace-line);
+  border-radius: 1rem;
+  background: linear-gradient(160deg, #fff 0%, var(--espace-soft) 100%);
+
+  .espace-field {
+    min-width: 9rem;
+  }
+
+  &__hint {
+    flex: 1 1 14rem;
+    margin: 0 0 0.4rem;
+    color: var(--espace-muted);
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+}
+
+.espace-note-input {
+  width: 6.5rem;
+}
+
+.espace-field__success {
+  display: block;
+  margin-top: 0.25rem;
+  color: #1c7a4a;
+  font-size: 0.78rem;
+}
+
+.espace-table--notes td {
+  vertical-align: top;
+}
+
+.espace-table__actions {
+  white-space: nowrap;
+
+  .btn + .btn {
+    margin-left: 0.35rem;
+  }
+}
+
+.espace-chip--active {
+  border-color: rgba(217, 180, 90, 0.7);
+  background: var(--espace-gold-soft);
+}
+
+.espace-chip__button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Responsive ------------------------------------------------------------ */
+
+@media (max-width: 575.98px) {
+  .espace-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .espace-section__header {
+    flex-direction: column;
+  }
+}

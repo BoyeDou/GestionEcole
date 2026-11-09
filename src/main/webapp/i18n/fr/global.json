@@ -1,9 +1,14 @@
 {
   "global": {
-    "title": "GestionEcole",
+    "title": "Dou School",
+    "brand": {
+      "name": "Dou School",
+      "tagline": "Gestion scolaire"
+    },
     "browsehappy": "Vous utilisez un <strong>ancien</strong> navigateur. Veuillez <a href=\"http://browsehappy.com/?locale=fr\">mettre à jour votre navigateur</a> pour une meilleure expérience.",
     "menu": {
       "home": "Accueil",
+      "monEspace": "Mon espace",
       "jhipster-needle-menu-add-element": "JHipster will add additional menu entries here (do not translate!)",
       "entities": {
         "main": "Entités",
@@ -29,7 +34,8 @@
         "sessions": "Sessions",
         "login": "S'authentifier",
         "logout": "Déconnexion",
-        "register": "Créer un compte"
+        "register": "Créer un compte",
+        "accountsByAdmin": "Les comptes sont créés par l'administrateur"
       },
       "admin": {
         "main": "Administration",
@@ -98,7 +104,14 @@
     "ribbon": {
       "dev": "Développement"
     },
-    "item-count": "Affichage {{first}} - {{second}} de {{total}} items."
+    "item-count": "Affichage {{first}} - {{second}} de {{total}} items.",
+    "footer": {
+      "tagline": "Plateforme de gestion d'établissement scolaire.",
+      "rights": "Tous droits réservés.",
+      "home": "Accueil",
+      "login": "Connexion",
+      "register": "Créer un compte"
+    }
   },
   "entity": {
     "action": {
@@ -155,6 +168,5 @@
       "could.not.extract": "Impossible d'extraire le fichier",
       "not.image": "Le fichier doit être une image et non du type \"{{ fileType }}\""
     }
-  },
-  "footer": "Ceci est votre pied de page"
+  }
 }

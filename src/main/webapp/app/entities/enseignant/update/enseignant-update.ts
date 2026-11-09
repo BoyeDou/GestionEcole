@@ -1,15 +1,13 @@
-import { HttpResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
-import { finalize, map } from 'rxjs/operators';
+import { finalize } from 'rxjs/operators';
 
-import { UtilisateurService } from 'app/entities/utilisateur/service/utilisateur.service';
-import { IUtilisateur } from 'app/entities/utilisateur/utilisateur.model';
 import { AlertError } from 'app/shared/alert/alert-error';
 import { TranslateDirective } from 'app/shared/language';
 import { IEnseignant } from '../enseignant.model';
@@ -20,23 +18,18 @@ import { EnseignantFormGroup, EnseignantFormService } from './enseignant-form.se
 @Component({
   selector: 'jhi-enseignant-update',
   templateUrl: './enseignant-update.html',
-  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule],
+  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule, NgbInputDatepicker],
 })
 export class EnseignantUpdate implements OnInit {
   readonly isSaving = signal(false);
   enseignant: IEnseignant | null = null;
 
-  utilisateursSharedCollection = signal<IUtilisateur[]>([]);
-
   protected enseignantService = inject(EnseignantService);
   protected enseignantFormService = inject(EnseignantFormService);
-  protected utilisateurService = inject(UtilisateurService);
   protected activatedRoute = inject(ActivatedRoute);
 
   // eslint-disable-next-line @typescript-eslint/member-ordering
   editForm: EnseignantFormGroup = this.enseignantFormService.createEnseignantFormGroup();
-
-  compareUtilisateur = (o1: IUtilisateur | null, o2: IUtilisateur | null): boolean => this.utilisateurService.compareUtilisateur(o1, o2);
 
   ngOnInit(): void {
     this.activatedRoute.data.subscribe(({ enseignant }) => {
@@ -44,8 +37,6 @@ export class EnseignantUpdate implements OnInit {
       if (enseignant) {
         this.updateForm(enseignant);
       }
-
-      this.loadRelationshipsOptions();
     });
   }
 
@@ -85,21 +76,5 @@ export class EnseignantUpdate implements OnInit {
   protected updateForm(enseignant: IEnseignant): void {
     this.enseignant = enseignant;
     this.enseignantFormService.resetForm(this.editForm, enseignant);
-
-    this.utilisateursSharedCollection.update(utilisateurs =>
-      this.utilisateurService.addUtilisateurToCollectionIfMissing<IUtilisateur>(utilisateurs, enseignant.utilisateur),
-    );
-  }
-
-  protected loadRelationshipsOptions(): void {
-    this.utilisateurService
-      .query()
-      .pipe(map((res: HttpResponse<IUtilisateur[]>) => res.body ?? []))
-      .pipe(
-        map((utilisateurs: IUtilisateur[]) =>
-          this.utilisateurService.addUtilisateurToCollectionIfMissing<IUtilisateur>(utilisateurs, this.enseignant?.utilisateur),
-        ),
-      )
-      .subscribe((utilisateurs: IUtilisateur[]) => this.utilisateursSharedCollection.set(utilisateurs));
   }
 }

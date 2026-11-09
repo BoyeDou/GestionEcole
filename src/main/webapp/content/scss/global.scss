@@ -3,8 +3,13 @@
 @import 'bootstrap/scss/variables';
 
 /* ==============================================================
-Bootstrap tweaks
-===============================================================*/
+   Dou School - feuille de style globale
+   Palette : bleu nuit (#16305c), or (#c9972f), fond clair (#f4f6fb)
+=============================================================== */
+
+html {
+  scroll-behavior: smooth;
+}
 
 body,
 h1,
@@ -14,62 +19,442 @@ h4 {
   font-weight: 300;
 }
 
-/* Increase contrast of links to get 100% on Lighthouse Accessibility Audit. Override this color if you want to change the link color, or use a Bootswatch theme */
+body {
+  min-height: 100vh;
+  background-color: $ds-bg;
+  background-image:
+    radial-gradient(1100px 520px at 88% -10%, rgba($ds-blue, 0.07), transparent 62%),
+    radial-gradient(900px 480px at -12% 18%, rgba($ds-gold, 0.08), transparent 58%);
+  background-attachment: fixed;
+  color: $ds-ink;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 700;
+  color: $ds-ink;
+}
+
 a {
-  color: #533f03;
-  font-weight: bold;
-}
-
-/* override hover color for dropdown-item forced by bootstrap to all a:not([href]):not([tabindex]) elements in _reboot.scss */
-a:not([href]):not([tabindex]):hover.dropdown-item {
-  color: $dropdown-link-hover-color;
-}
-
-/* override .dropdown-item.active background-color on hover */
-.dropdown-item.active:hover {
-  background-color: mix($dropdown-link-hover-bg, $dropdown-link-active-bg, 50%);
+  color: $ds-navy;
+  font-weight: 500;
+  text-decoration: none;
 }
 
 a:hover {
-  color: #533f03;
-  /* make sure browsers use the pointer cursor for anchors, even with no href */
+  color: $ds-gold;
   cursor: pointer;
 }
 
-.dropdown-item:hover {
-  color: $dropdown-link-hover-color;
+::selection {
+  background: rgba($ds-gold, 0.35);
+  color: $ds-navy-dark;
 }
 
-/* ==========================================================================
-Browser Upgrade Prompt
-========================================================================== */
+:focus-visible {
+  outline: 2px solid rgba($ds-blue, 0.55);
+  outline-offset: 2px;
+}
+
+/* ==============================================================
+   Structure des pages
+=============================================================== */
+
+.container-fluid {
+  padding-inline: clamp(1rem, 2.5vw, 2.25rem);
+}
+
+.jh-card {
+  margin: 1.25rem auto 0;
+  padding: clamp(1rem, 2vw, 1.75rem);
+  border: 1px solid $ds-border;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  box-shadow: 0 22px 55px -38px rgba(13, 31, 61, 0.45);
+}
+
+#page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+  padding-bottom: 0.95rem;
+  border-bottom: 1px solid #e9eef7;
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  font-weight: 700;
+  color: $ds-ink;
+}
+
+#page-heading .btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+  #page-heading {
+    align-items: flex-start;
+  }
+
+  #page-heading > div {
+    width: 100%;
+    justify-content: flex-start !important;
+  }
+}
+
+/* ==============================================================
+   Boutons
+=============================================================== */
+
+.btn {
+  font-weight: 600;
+  border-radius: 0.65rem;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.btn-sm {
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+.btn-primary {
+  box-shadow: 0 10px 22px -14px rgba($ds-navy, 0.75);
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  box-shadow: 0 14px 26px -14px rgba($ds-navy, 0.85);
+}
+
+.btn-light {
+  border-color: $ds-border;
+}
+
+.btn-info {
+  color: #ffffff;
+}
+
+.btn-group > .btn {
+  border-radius: 0;
+}
+
+.btn-group > .btn:first-child {
+  border-top-left-radius: 0.5rem;
+  border-bottom-left-radius: 0.5rem;
+}
+
+.btn-group > .btn:last-child {
+  border-top-right-radius: 0.5rem;
+  border-bottom-right-radius: 0.5rem;
+}
+
+/* ==============================================================
+   Formulaires
+=============================================================== */
+
+.form-label {
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+  color: #34425c;
+}
+
+.form-control,
+.form-select {
+  border-radius: 0.65rem;
+  border-color: $input-border-color;
+  padding: 0.6rem 0.8rem;
+  background-color: #ffffff;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: $ds-blue;
+  box-shadow: 0 0 0 0.2rem rgba($ds-blue, 0.15);
+}
+
+.form-text {
+  color: $ds-muted;
+}
+
+.form-check-input {
+  border-color: #c3cede;
+}
+
+.form-check-input:checked {
+  background-color: $ds-navy;
+  border-color: $ds-navy;
+}
+
+.form-check-label {
+  color: #34425c;
+}
+
+/* Erreurs de validation en bordure discrete */
+.ng-valid[required],
+.ng-valid.required {
+  border-left: 3px solid #16a34a;
+}
+
+.ng-invalid:not(form).ng-touched {
+  border-left: 3px solid #dc2626;
+}
+
+/* ==============================================================
+   Tableaux
+=============================================================== */
+
+.table-entities {
+  overflow: hidden;
+  border: 1px solid $ds-border;
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 14px 32px -28px rgba(13, 31, 61, 0.5);
+}
+
+.table-entities .table {
+  margin-bottom: 0;
+}
+
+.table-entities thead th {
+  background: #f7f9fd;
+  color: #55637a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid $ds-border;
+}
+
+.table-entities thead th a,
+.table-entities thead th .d-flex {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.table-entities tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.table-entities tbody tr:last-child > * {
+  border-bottom-width: 0;
+}
+
+.table-entities td,
+.table-entities th {
+  vertical-align: middle;
+}
+
+.table-entities .btn-group .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.table-responsive {
+  scrollbar-width: thin;
+}
+
+/* ==============================================================
+   Cartes, badges, alertes
+=============================================================== */
+
+.card {
+  border-color: $ds-border;
+  border-radius: 1.1rem;
+  box-shadow: 0 16px 40px -34px rgba(13, 31, 61, 0.4);
+}
+
+.card-header {
+  font-weight: 700;
+  border-bottom-color: $ds-border;
+  background: transparent;
+}
+
+.badge {
+  letter-spacing: 0.02em;
+}
+
+.alert {
+  border-width: 1px;
+  border-radius: 0.85rem;
+  box-shadow: 0 10px 24px -24px rgba(13, 31, 61, 0.55);
+}
+
+.alert-link {
+  font-weight: 700;
+}
+
+/* ==============================================================
+   Menus deroulants / pagination
+=============================================================== */
+
+.dropdown-menu {
+  padding: 0.4rem;
+  border-color: $ds-border;
+  box-shadow: 0 18px 40px -18px rgba(13, 31, 61, 0.35);
+}
+
+.dropdown-item {
+  border-radius: 0.5rem;
+  font-weight: 500;
+}
+
+.dropdown-item.active,
+.dropdown-item:active {
+  background-color: $ds-navy;
+}
+
+.dropdown-divider {
+  border-color: $ds-border;
+}
+
+.pagination {
+  gap: 0.3rem;
+  margin-bottom: 0;
+}
+
+.page-link {
+  min-width: 2.5rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.55rem !important;
+  text-align: center;
+  font-weight: 600;
+}
+
+.page-item.active .page-link {
+  box-shadow: 0 8px 18px -12px rgba($ds-navy, 0.8);
+}
+
+/* ==============================================================
+   Navigation par onglets / modales
+=============================================================== */
+
+.nav-tabs {
+  border-bottom-color: $ds-border;
+}
+
+.nav-tabs .nav-link {
+  border-radius: 0.65rem 0.65rem 0 0;
+}
+
+.modal-content {
+  border-color: $ds-border;
+  border-radius: 1.1rem;
+}
+
+.modal-header,
+.modal-footer {
+  border-color: $ds-border;
+}
+
+/* ==============================================================
+   Alertes / notifications (composant jhi-alert)
+=============================================================== */
+
+.alerts {
+  .alert {
+    text-overflow: ellipsis;
+
+    pre {
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+      padding: 0;
+      margin: 0;
+    }
+
+    .popover pre {
+      font-size: 10px;
+    }
+  }
+
+  .jhi-toast {
+    position: fixed;
+    width: 100%;
+
+    &.left {
+      left: 5px;
+    }
+
+    &.right {
+      right: 5px;
+    }
+
+    &.top {
+      top: 70px;
+    }
+
+    &.bottom {
+      bottom: 55px;
+    }
+  }
+}
+
+@media screen and (min-width: 480px) {
+  .alerts .jhi-toast {
+    width: 50%;
+  }
+}
+
+/* ==============================================================
+   Pages de detail d'entite
+=============================================================== */
+
+.row-md.jh-entity-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 16px;
+  line-height: 1.6;
+}
+
+.row-md.jh-entity-details > dt {
+  font-weight: 600;
+  color: #55637a;
+}
+
+@media screen and (min-width: 768px) {
+  .row-md.jh-entity-details > {
+    dt {
+      float: left;
+      overflow: hidden;
+      clear: left;
+      text-align: right;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0.55em 0;
+    }
+
+    dd {
+      border-bottom: 1px solid #eef2f9;
+      padding: 0.55em 0;
+      margin-left: 0;
+    }
+  }
+}
+
+/* ==============================================================
+   Divers
+=============================================================== */
+
 .browserupgrade {
   margin: 0.2em 0;
   background: #ccc;
   color: #000;
   padding: 0.2em 0;
-}
-
-/* ==========================================================================
-Generic styles
-========================================================================== */
-
-/* Error highlight on input fields */
-.ng-valid[required],
-.ng-valid.required {
-  border-left: 5px solid green;
-}
-
-.ng-invalid:not(form) {
-  border-left: 5px solid red;
-}
-
-/* other generic styles */
-
-.jh-card {
-  padding: 1.5%;
-  margin-top: 20px;
-  border: none;
 }
 
 .error {
@@ -99,12 +484,8 @@ Generic styles
 }
 
 .readonly {
-  background-color: #eee;
+  background-color: #eef2f9;
   opacity: 1;
-}
-
-.footer {
-  border-top: 1px solid rgba(0, 0, 0, 0.125);
 }
 
 .hand,
@@ -112,88 +493,6 @@ Generic styles
   cursor: pointer;
 }
 
-/* ==========================================================================
-Custom alerts for notification
-========================================================================== */
-.alerts {
-  .alert {
-    text-overflow: ellipsis;
-    pre {
-      background: none;
-      border: none;
-      font: inherit;
-      color: inherit;
-      padding: 0;
-      margin: 0;
-    }
-    .popover pre {
-      font-size: 10px;
-    }
-  }
-  .jhi-toast {
-    position: fixed;
-    width: 100%;
-    &.left {
-      left: 5px;
-    }
-    &.right {
-      right: 5px;
-    }
-    &.top {
-      top: 55px;
-    }
-    &.bottom {
-      bottom: 55px;
-    }
-  }
-}
-
-@media screen and (min-width: 480px) {
-  .alerts .jhi-toast {
-    width: 50%;
-  }
-}
-
-/* ==========================================================================
-entity list page css
-========================================================================== */
-
-.table-entities thead th .d-flex > * {
-  margin: auto 0;
-}
-
-/* ==========================================================================
-entity detail page css
-========================================================================== */
-.row-md.jh-entity-details {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 10px;
-  line-height: 1.5;
-}
-
-@media screen and (min-width: 768px) {
-  .row-md.jh-entity-details > {
-    dt {
-      float: left;
-      overflow: hidden;
-      clear: left;
-      text-align: right;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      padding: 0.5em 0;
-    }
-    dd {
-      border-bottom: 1px solid #eee;
-      padding: 0.5em 0;
-      margin-left: 0;
-    }
-  }
-}
-
-/* ==========================================================================
-ui bootstrap tweaks
-========================================================================== */
 .nav,
 .pagination,
 .carousel,
@@ -208,29 +507,26 @@ ui bootstrap tweaks
   white-space: nowrap;
 }
 
-.dropdown-menu {
-  padding-left: 0;
-}
+/* ==============================================================
+   angular-cli removes postcss-rtl processed inline css
+=============================================================== */
 
-/* ==========================================================================
-angular-cli removes postcss-rtl processed inline css, processed rules must be added here instead
-========================================================================== */
-/* page-ribbon.scss */
-.ribbon {
-  left: -3.5em;
-  -moz-transform: rotate(-45deg);
-  -ms-transform: rotate(-45deg);
-  -o-transform: rotate(-45deg);
-  -webkit-transform: rotate(-45deg);
-  transform: rotate(-45deg);
-}
+/* page-ribbon.scss : styles geres dans le composant page-ribbon */
 
 /* navbar.scss */
-.navbar {
-  ul.navbar-nav {
-    .nav-item {
-      margin-left: 0.5em;
-    }
+.navbar ul.navbar-nav .nav-item {
+  margin-left: 0.5em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn,
+  .table-entities tbody tr {
+    transition: none;
   }
 }
+
 /* jhipster-needle-scss-add-main JHipster will add new css style */

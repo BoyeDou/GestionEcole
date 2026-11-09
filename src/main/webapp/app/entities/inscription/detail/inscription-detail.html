@@ -15,15 +15,25 @@
           <dd>
             <span>{{ inscriptionRef.id }}</span>
           </dd>
-          <dt><span jhiTranslate="gestionEcoleApp.inscription.dateinscription">Dateinscription</span></dt>
+          <dt><span jhiTranslate="gestionEcoleApp.inscription.dateinscription">Date d'inscription</span></dt>
           <dd>
             <span>{{ inscriptionRef.dateinscription | formatMediumDate }}</span>
           </dd>
-          <dt><span jhiTranslate="gestionEcoleApp.inscription.eleve">Eleve</span></dt>
+          <dt><span jhiTranslate="gestionEcoleApp.inscription.classe">Classe</span></dt>
+          <dd>
+            @if (inscription()!.classe) {
+              <div>
+                <a [routerLink]="['/classe', inscription()!.classe?.id, 'view']">{{ inscriptionRef.classe?.nomclasse }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.inscription.eleve">Élève</span></dt>
           <dd>
             @if (inscription()!.eleve) {
               <div>
-                <a [routerLink]="['/eleve', inscription()!.eleve?.id, 'view']">{{ inscriptionRef.eleve?.id }}</a>
+                <a [routerLink]="['/eleve', inscription()!.eleve?.id, 'view']">
+                  {{ inscriptionRef.eleve?.matricule }} — {{ inscriptionRef.eleve?.prenom }} {{ inscriptionRef.eleve?.nom }}
+                </a>
               </div>
             }
           </dd>

@@ -126,6 +126,7 @@ public class MatiereResource {
             .map(existingMatiere -> {
                 updateIfPresent(existingMatiere::setNommatiere, matiere.getNommatiere());
                 updateIfPresent(existingMatiere::setCoefficient, matiere.getCoefficient());
+                updateIfPresent(existingMatiere::setEnseignant, matiere.getEnseignant());
 
                 return existingMatiere;
             })

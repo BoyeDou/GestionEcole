@@ -4,24 +4,28 @@
       "home": {
         "title": "Enseignants",
         "refreshListLabel": "Actualiser la liste",
-        "createLabel": "Créer un nouveau Enseignant",
-        "createOrEditLabel": "Créer ou éditer un Enseignant",
-        "notFound": "Aucun Enseignant trouvé"
+        "createLabel": "Créer un nouvel enseignant",
+        "createOrEditLabel": "Créer ou éditer un enseignant",
+        "notFound": "Aucun enseignant trouvé"
       },
-      "created": "Un nouveau Enseignant a été créé avec l'identifiant {{ param }}",
-      "updated": "Le Enseignant avec l'identifiant {{ param }} a été mis à jour",
-      "deleted": "Le Enseignant avec l'identifiant {{ param }} a été supprimé",
+      "created": "Un nouvel enseignant a été créé avec l'identifiant {{ param }}",
+      "updated": "L'enseignant avec l'identifiant {{ param }} a été mis à jour",
+      "deleted": "L'enseignant avec l'identifiant {{ param }} a été supprimé",
       "delete": {
-        "question": "Êtes-vous certain de vouloir supprimer le Enseignant {{ id }} ?"
+        "question": "Êtes-vous certain de vouloir supprimer l'enseignant {{ id }} ?"
       },
       "detail": {
         "title": "Enseignant"
       },
       "id": "ID",
-      "specialite": "Specialite",
-      "grade": "Grade",
-      "matiere": "Matiere",
-      "utilisateur": "Utilisateur"
+      "matricule": "Matricule",
+      "matriculeHelp": "Généré automatiquement à partir du prénom, du nom et de la date de naissance.",
+      "prenom": "Prénom",
+      "nom": "Nom",
+      "datnaiss": "Date de naissance",
+      "cin": "CIN",
+      "specialite": "Spécialité",
+      "matiere": "Matière"
     }
   }
 }

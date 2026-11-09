@@ -1,0 +1,275 @@
+/* ==========================================================================
+Page de connexion Dou School
+========================================================================== */
+
+.login-page {
+  display: flex;
+  justify-content: center;
+  padding: clamp(0.25rem, 1.5vw, 1rem) 0;
+}
+
+.login-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  width: 100%;
+  max-width: 1020px;
+  overflow: hidden;
+  border: 1px solid #e3e9f3;
+  border-radius: 1.5rem;
+  background: #ffffff;
+  box-shadow: 0 30px 70px -40px rgba(13, 31, 61, 0.55);
+}
+
+/* ==========================================================================
+Panneau de presentation
+========================================================================== */
+
+.login-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  overflow: hidden;
+  padding: clamp(1.75rem, 3.2vw, 3rem);
+  background:
+    radial-gradient(circle at 85% 8%, rgba(227, 189, 99, 0.24), transparent 40%),
+    linear-gradient(150deg, #0d1f3d 0%, #16305c 58%, #1c3d73 100%);
+  color: #ffffff;
+}
+
+.login-brand::after {
+  content: '';
+  position: absolute;
+  right: -90px;
+  bottom: -110px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: rgba(29, 78, 216, 0.32);
+  filter: blur(10px);
+}
+
+.login-brand__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.login-brand__logo {
+  width: 64px;
+  height: 64px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-radius: 1rem;
+  background: #ffffff;
+  object-fit: cover;
+  box-shadow: 0 16px 30px -16px rgba(0, 0, 0, 0.75);
+}
+
+.login-brand__badge {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f4d78f;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.login-brand__body {
+  position: relative;
+  z-index: 1;
+}
+
+.login-brand__title {
+  margin-bottom: 0.75rem;
+  color: #ffffff;
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+}
+
+.login-brand__subtitle {
+  margin-bottom: 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.login-brand__points {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.login-brand__points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.login-brand__check {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: rgba(227, 189, 99, 0.2);
+  color: #f4d78f;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.login-brand__back {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  color: #f4d78f;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.login-brand__back:hover {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+/* ==========================================================================
+Formulaire
+========================================================================== */
+
+.login-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1.6rem, 3.2vw, 2.9rem);
+  background: radial-gradient(circle at 100% 0%, rgba(29, 78, 216, 0.05), transparent 45%), #ffffff;
+}
+
+.login-card__header {
+  margin-bottom: 1.5rem;
+}
+
+.login-card__title {
+  margin-bottom: 0.4rem;
+  color: #16213a;
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+}
+
+.login-card__subtitle {
+  margin-bottom: 0;
+  color: #6b7890;
+  font-size: 0.92rem;
+}
+
+.login-form .form-control {
+  padding: 0.7rem 0.85rem;
+}
+
+.login-submit {
+  margin-top: 0.25rem;
+  padding-block: 0.7rem;
+  border-radius: 0.75rem;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  box-shadow: 0 16px 30px -18px rgba(22, 48, 92, 0.9);
+}
+
+.login-card .alert {
+  font-size: 0.9rem;
+}
+
+.login-card .alert strong {
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.login-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #e9eef7;
+  color: #6b7890;
+  font-size: 0.85rem;
+}
+
+.login-card__links a {
+  font-weight: 600;
+}
+
+.login-card__separator {
+  width: 1px;
+  height: 1.1rem;
+  background: #dbe3ef;
+}
+
+/* ==========================================================================
+Responsive
+========================================================================== */
+
+@media (max-width: 899.98px) {
+  .login-shell {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+  }
+
+  .login-brand {
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  .login-brand__points {
+    display: none;
+  }
+
+  .login-brand__back {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .login-shell {
+    border-radius: 1.15rem;
+  }
+
+  .login-brand,
+  .login-card {
+    padding: 1.35rem;
+  }
+
+  .login-brand__logo {
+    width: 52px;
+    height: 52px;
+  }
+
+  .login-card__links {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .login-card__separator {
+    display: none;
+  }
+}

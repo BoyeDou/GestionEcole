@@ -15,21 +15,29 @@
           <dd>
             <span>{{ enseignantRef.id }}</span>
           </dd>
-          <dt><span jhiTranslate="gestionEcoleApp.enseignant.specialite">Specialite</span></dt>
+          <dt><span jhiTranslate="gestionEcoleApp.enseignant.matricule">Matricule</span></dt>
+          <dd>
+            <span>{{ enseignantRef.matricule }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.enseignant.prenom">Prénom</span></dt>
+          <dd>
+            <span>{{ enseignantRef.prenom }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.enseignant.nom">Nom</span></dt>
+          <dd>
+            <span>{{ enseignantRef.nom }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.enseignant.datnaiss">Date de naissance</span></dt>
+          <dd>
+            <span>{{ enseignantRef.datnaiss | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.enseignant.cin">CIN</span></dt>
+          <dd>
+            <span>{{ enseignantRef.cin }}</span>
+          </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.enseignant.specialite">Spécialité</span></dt>
           <dd>
             <span>{{ enseignantRef.specialite }}</span>
-          </dd>
-          <dt><span jhiTranslate="gestionEcoleApp.enseignant.grade">Grade</span></dt>
-          <dd>
-            <span>{{ enseignantRef.grade }}</span>
-          </dd>
-          <dt><span jhiTranslate="gestionEcoleApp.enseignant.utilisateur">Utilisateur</span></dt>
-          <dd>
-            @if (enseignant()!.utilisateur) {
-              <div>
-                <a [routerLink]="['/utilisateur', enseignant()!.utilisateur?.id, 'view']">{{ enseignantRef.utilisateur?.id }}</a>
-              </div>
-            }
           </dd>
         </dl>
 

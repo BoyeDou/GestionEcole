@@ -21,10 +21,7 @@ describe('Classe Form Service', () => {
           expect.objectContaining({
             id: expect.any(Object),
             nomclasse: expect.any(Object),
-            niveau: expect.any(Object),
-            matiere: expect.any(Object),
-            note: expect.any(Object),
-            inscription: expect.any(Object),
+            matiereIds: expect.any(Object),
           }),
         );
       });
@@ -36,10 +33,7 @@ describe('Classe Form Service', () => {
           expect.objectContaining({
             id: expect.any(Object),
             nomclasse: expect.any(Object),
-            niveau: expect.any(Object),
-            matiere: expect.any(Object),
-            note: expect.any(Object),
-            inscription: expect.any(Object),
+            matiereIds: expect.any(Object),
           }),
         );
       });

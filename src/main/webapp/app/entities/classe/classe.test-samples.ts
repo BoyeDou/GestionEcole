@@ -13,7 +13,9 @@ export const sampleWithPartialData: IClasse = {
 export const sampleWithFullData: IClasse = {
   id: 2624,
   nomclasse: 'déplacer',
-  niveau: 'rectorat réjouir',
+  matieres: [{ id: 30656, nommatiere: 'Mathématiques', coefficient: 4 }],
+  eleves: [{ id: 32765, matricule: 'EDS121292', prenom: 'Doudou', nom: 'Sene' }],
+  effectif: 1,
 };
 
 export const sampleWithNewData: NewClasse = {

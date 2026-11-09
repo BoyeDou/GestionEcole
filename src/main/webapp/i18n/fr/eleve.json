@@ -2,25 +2,28 @@
   "gestionEcoleApp": {
     "eleve": {
       "home": {
-        "title": "Eleves",
+        "title": "Élèves",
         "refreshListLabel": "Actualiser la liste",
-        "createLabel": "Créer un nouveau Eleve",
-        "createOrEditLabel": "Créer ou éditer un Eleve",
-        "notFound": "Aucun Eleve trouvé"
+        "createLabel": "Créer un nouvel élève",
+        "createOrEditLabel": "Créer ou éditer un élève",
+        "notFound": "Aucun élève trouvé"
       },
-      "created": "Un nouveau Eleve a été créé avec l'identifiant {{ param }}",
-      "updated": "Le Eleve avec l'identifiant {{ param }} a été mis à jour",
-      "deleted": "Le Eleve avec l'identifiant {{ param }} a été supprimé",
+      "created": "Un nouvel élève a été créé avec l'identifiant {{ param }}",
+      "updated": "L'élève avec l'identifiant {{ param }} a été mis à jour",
+      "deleted": "L'élève avec l'identifiant {{ param }} a été supprimé",
       "delete": {
-        "question": "Êtes-vous certain de vouloir supprimer le Eleve {{ id }} ?"
+        "question": "Êtes-vous certain de vouloir supprimer l'élève {{ id }} ?"
       },
       "detail": {
-        "title": "Eleve"
+        "title": "Élève"
       },
       "id": "ID",
       "matricule": "Matricule",
+      "matriculeHelp": "Généré automatiquement à partir du prénom, du nom et de la date de naissance.",
+      "prenom": "Prénom",
+      "nom": "Nom",
       "sexe": "Sexe",
-      "datnaiss": "Datnaiss",
+      "datnaiss": "Date de naissance",
       "adresse": "Adresse",
       "inscription": "Inscription",
       "bulletin": "Bulletin",

@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <!-- ============================================================
+         Liens entre comptes JHipster et profils scolaires
+         ============================================================ -->
+    <changeSet id="20261106120000-1" author="douschool">
+        <addColumn tableName="eleve">
+            <column name="user_login" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="parent_login" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="enseignant">
+            <column name="user_login" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <!-- ============================================================
+         Emploi du temps
+         ============================================================ -->
+    <changeSet id="20261106120000-2" author="douschool">
+        <createTable tableName="emploi_du_temps">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="jour" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="heure_debut" type="varchar(10)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="heure_fin" type="varchar(10)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="salle" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="matiere_id" type="bigint">
+                <constraints nullable="true"/>
+            </column>
+            <column name="classe_id" type="bigint">
+                <constraints nullable="true"/>
+            </column>
+            <column name="enseignant_id" type="bigint">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="matiere_id"
+                                 baseTableName="emploi_du_temps"
+                                 constraintName="fk_emploi_du_temps__matiere_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="matiere"/>
+        <addForeignKeyConstraint baseColumnNames="classe_id"
+                                 baseTableName="emploi_du_temps"
+                                 constraintName="fk_emploi_du_temps__classe_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="classe"/>
+        <addForeignKeyConstraint baseColumnNames="enseignant_id"
+                                 baseTableName="emploi_du_temps"
+                                 constraintName="fk_emploi_du_temps__enseignant_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="enseignant"/>
+    </changeSet>
+
+    <!-- ============================================================
+         Autorites supplementaires (bases existantes)
+         ============================================================ -->
+    <changeSet id="20261106120000-3" author="douschool">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM jhi_authority WHERE name = 'ROLE_PROFESSEUR'</sqlCheck>
+        </preConditions>
+        <insert tableName="jhi_authority">
+            <column name="name" value="ROLE_PROFESSEUR"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="20261106120000-4" author="douschool">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM jhi_authority WHERE name = 'ROLE_ELEVE'</sqlCheck>
+        </preConditions>
+        <insert tableName="jhi_authority">
+            <column name="name" value="ROLE_ELEVE"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="20261106120000-5" author="douschool">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM jhi_authority WHERE name = 'ROLE_PARENT'</sqlCheck>
+        </preConditions>
+        <insert tableName="jhi_authority">
+            <column name="name" value="ROLE_PARENT"/>
+        </insert>
+    </changeSet>
+
+    <!-- ============================================================
+         Comptes de demonstration (bases existantes)
+         ============================================================ -->
+    <changeSet id="20261106120000-6" author="douschool">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM jhi_user WHERE login = 'professeur'</sqlCheck>
+        </preConditions>
+        <insert tableName="jhi_user">
+            <column name="id" valueNumeric="3"/>
+            <column name="login" value="professeur"/>
+            <column name="password_hash" value="$2a$10$zSaYbAKeZ1brxhCpuyhOV.0uFaneoBfyv6MWNUD4q1GBrEik3eGHG"/>
+            <column name="first_name" value="Awa"/>
+            <column name="last_name" value="Diop"/>
+            <column name="email" value="professeur@douschool.local"/>
+            <column name="activated" valueBoolean="true"/>
+            <column name="lang_key" value="fr"/>
+            <column name="created_by" value="system"/>
+        </insert>
+        <insert tableName="jhi_user_authority">
+            <column name="user_id" valueNumeric="3"/>
+            <column name="authority_name" value="ROLE_PROFESSEUR"/>
+        </insert>
+        <insert tableName="jhi_user_authority">
+            <column name="user_id" valueNumeric="3"/>
+            <column name="authority_name" value="ROLE_USER"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="20261106120000-7" author="douschool">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM jhi_user WHERE login = 'eleve'</sqlCheck>
+        </preConditions>
+        <insert tableName="jhi_user">
+            <column name="id" valueNumeric="4"/>
+            <column name="login" value="eleve"/>
+            <column name="password_hash" value="$2a$10$unSMxfAjxs4M6NvRKR.treM.6kvgPXk.XPw56vcG6Xg.qKsvD/ihC"/>
+            <column name="first_name" value="Moussa"/>
+            <column name="last_name" value="Sarr"/>
+            <column name="email" value="eleve@douschool.local"/>
+            <column name="activated" valueBoolean="true"/>
+            <column name="lang_key" value="fr"/>
+            <column name="created_by" value="system"/>
+        </insert>
+        <insert tableName="jhi_user_authority">
+            <column name="user_id" valueNumeric="4"/>
+            <column name="authority_name" value="ROLE_ELEVE"/>
+        </insert>
+        <insert tableName="jhi_user_authority">
+            <column name="user_id" valueNumeric="4"/>
+            <column name="authority_name" value="ROLE_USER"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="20261106120000-8" author="douschool">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM jhi_user WHERE login = 'parent'</sqlCheck>
+        </preConditions>
+        <insert tableName="jhi_user">
+            <column name="id" valueNumeric="5"/>
+            <column name="login" value="parent"/>
+            <column name="password_hash" value="$2a$10$fmFDyIDLZhi3gMZ3cFu/wO1uLLAhFv4TZldEYHhE4n.m9.i.WOUri"/>
+            <column name="first_name" value="Fatou"/>
+            <column name="last_name" value="Sarr"/>
+            <column name="email" value="parent@douschool.local"/>
+            <column name="activated" valueBoolean="true"/>
+            <column name="lang_key" value="fr"/>
+            <column name="created_by" value="system"/>
+        </insert>
+        <insert tableName="jhi_user_authority">
+            <column name="user_id" valueNumeric="5"/>
+            <column name="authority_name" value="ROLE_PARENT"/>
+        </insert>
+        <insert tableName="jhi_user_authority">
+            <column name="user_id" valueNumeric="5"/>
+            <column name="authority_name" value="ROLE_USER"/>
+        </insert>
+    </changeSet>
+
+    <!-- ============================================================
+         Donnees de demonstration lisibles
+         ============================================================ -->
+    <changeSet id="20261106120000-9" author="douschool">
+        <sql>
+            UPDATE classe SET nomclasse = '6ème A', niveau = '6e' WHERE id = 1;
+            UPDATE classe SET nomclasse = '6ème B', niveau = '6e' WHERE id = 2;
+            UPDATE classe SET nomclasse = '5ème A', niveau = '5e' WHERE id = 3;
+            UPDATE classe SET nomclasse = '5ème B', niveau = '5e' WHERE id = 4;
+            UPDATE classe SET nomclasse = '4ème A', niveau = '4e' WHERE id = 5;
+
+            UPDATE matiere SET nommatiere = 'Mathématiques', coefficient = 4, enseignant_id = 1 WHERE id = 1;
+            UPDATE matiere SET nommatiere = 'Français', coefficient = 3, enseignant_id = 1 WHERE id = 2;
+            UPDATE matiere SET nommatiere = 'Anglais', coefficient = 2, enseignant_id = 1 WHERE id = 3;
+            UPDATE matiere SET nommatiere = 'Sciences', coefficient = 2, enseignant_id = 1 WHERE id = 4;
+            UPDATE matiere SET nommatiere = 'Histoire-Géographie', coefficient = 2 WHERE id = 5;
+            UPDATE matiere SET nommatiere = 'Éducation physique', coefficient = 1 WHERE id = 6;
+
+            UPDATE enseignant SET specialite = 'Mathématiques', grade = 'Professeur certifié', user_login = 'professeur' WHERE id = 1;
+            UPDATE enseignant SET specialite = 'Français', grade = 'Professeur' WHERE id = 2;
+
+            UPDATE eleve SET matricule = 'DS-2026-001', sexe = 'M', adresse = 'Douala, Cameroun', user_login = 'eleve', parent_login = 'parent' WHERE id = 1;
+            UPDATE eleve SET matricule = 'DS-2026-002', sexe = 'F', adresse = 'Yaoundé, Cameroun' WHERE id = 2;
+            UPDATE eleve SET matricule = 'DS-2026-003', sexe = 'M', adresse = 'Douala, Cameroun' WHERE id = 3;
+
+            UPDATE inscription SET eleve_id = 1, dateinscription = '2025-09-01' WHERE id = 1;
+            UPDATE inscription SET eleve_id = 2, dateinscription = '2025-09-01' WHERE id = 2;
+            UPDATE inscription SET eleve_id = 3, dateinscription = '2025-09-01' WHERE id = 3;
+
+            UPDATE classe SET matiere_id = 1, inscription_id = 1, note_id = NULL WHERE id = 1;
+            UPDATE classe SET matiere_id = 2, inscription_id = 2, note_id = NULL WHERE id = 2;
+            UPDATE classe SET matiere_id = 1, inscription_id = 3, note_id = NULL WHERE id = 3;
+
+            UPDATE note SET valeur = 14.5, typenote = 'Devoir', datenote = '2025-10-10', semestre = 1, eleve_id = 1 WHERE id = 1;
+            UPDATE note SET valeur = 12.0, typenote = 'Interrogation', datenote = '2025-10-17', semestre = 1, eleve_id = 1 WHERE id = 2;
+            UPDATE note SET valeur = 16.75, typenote = 'Composition', datenote = '2025-11-07', semestre = 1, eleve_id = 1 WHERE id = 3;
+            UPDATE note SET valeur = 9.5, typenote = 'Devoir', datenote = '2025-10-09', semestre = 1, eleve_id = 2 WHERE id = 4;
+            UPDATE note SET valeur = 13.0, typenote = 'Interrogation', datenote = '2025-10-16', semestre = 1, eleve_id = 2 WHERE id = 5;
+            UPDATE note SET valeur = 11.25, typenote = 'Composition', datenote = '2025-11-06', semestre = 1, eleve_id = 2 WHERE id = 6;
+
+            UPDATE paiement SET montant = 75000, datepaiement = '2025-09-05', modepaiement = 'Espèces', libelle = 'Frais de scolarité - 1er trimestre', eleve_id = 1 WHERE id = 1;
+            UPDATE paiement SET montant = 25000, datepaiement = '2025-10-03', modepaiement = 'Mobile Money', libelle = 'Cantine - Octobre', eleve_id = 1 WHERE id = 2;
+            UPDATE paiement SET montant = 15000, datepaiement = '2025-10-20', modepaiement = 'Espèces', libelle = 'Transport scolaire', eleve_id = 1 WHERE id = 3;
+        </sql>
+    </changeSet>
+
+    <changeSet id="20261106120000-10" author="douschool">
+        <!-- Le checksum change car la precondition a ete completee ; on accepte les bases deja migrees. -->
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <sqlCheck expectedResult="0">SELECT COUNT(*) FROM emploi_du_temps</sqlCheck>
+                <sqlCheck expectedResult="1">SELECT COUNT(*) FROM matiere WHERE id = 1</sqlCheck>
+                <sqlCheck expectedResult="1">SELECT COUNT(*) FROM classe WHERE id = 1</sqlCheck>
+                <sqlCheck expectedResult="1">SELECT COUNT(*) FROM enseignant WHERE id = 1</sqlCheck>
+            </and>
+        </preConditions>
+        <insert tableName="emploi_du_temps">
+            <column name="id" valueNumeric="1"/>
+            <column name="jour" value="Lundi"/>
+            <column name="heure_debut" value="08:00"/>
+            <column name="heure_fin" value="10:00"/>
+            <column name="salle" value="A1"/>
+            <column name="matiere_id" valueNumeric="1"/>
+            <column name="classe_id" valueNumeric="1"/>
+            <column name="enseignant_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="emploi_du_temps">
+            <column name="id" valueNumeric="2"/>
+            <column name="jour" value="Lundi"/>
+            <column name="heure_debut" value="10:15"/>
+            <column name="heure_fin" value="12:15"/>
+            <column name="salle" value="A1"/>
+            <column name="matiere_id" valueNumeric="2"/>
+            <column name="classe_id" valueNumeric="1"/>
+            <column name="enseignant_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="emploi_du_temps">
+            <column name="id" valueNumeric="3"/>
+            <column name="jour" value="Mardi"/>
+            <column name="heure_debut" value="08:00"/>
+            <column name="heure_fin" value="10:00"/>
+            <column name="salle" value="B2"/>
+            <column name="matiere_id" valueNumeric="1"/>
+            <column name="classe_id" valueNumeric="2"/>
+            <column name="enseignant_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="emploi_du_temps">
+            <column name="id" valueNumeric="4"/>
+            <column name="jour" value="Mardi"/>
+            <column name="heure_debut" value="10:15"/>
+            <column name="heure_fin" value="12:15"/>
+            <column name="salle" value="B2"/>
+            <column name="matiere_id" valueNumeric="3"/>
+            <column name="classe_id" valueNumeric="2"/>
+            <column name="enseignant_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="emploi_du_temps">
+            <column name="id" valueNumeric="5"/>
+            <column name="jour" value="Mercredi"/>
+            <column name="heure_debut" value="08:00"/>
+            <column name="heure_fin" value="10:00"/>
+            <column name="salle" value="Labo 1"/>
+            <column name="matiere_id" valueNumeric="4"/>
+            <column name="classe_id" valueNumeric="1"/>
+            <column name="enseignant_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="emploi_du_temps">
+            <column name="id" valueNumeric="6"/>
+            <column name="jour" value="Jeudi"/>
+            <column name="heure_debut" value="14:00"/>
+            <column name="heure_fin" value="16:00"/>
+            <column name="salle" value="A1"/>
+            <column name="matiere_id" valueNumeric="1"/>
+            <column name="classe_id" valueNumeric="1"/>
+            <column name="enseignant_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="emploi_du_temps">
+            <column name="id" valueNumeric="7"/>
+            <column name="jour" value="Vendredi"/>
+            <column name="heure_debut" value="08:00"/>
+            <column name="heure_fin" value="10:00"/>
+            <column name="salle" value="B2"/>
+            <column name="matiere_id" valueNumeric="2"/>
+            <column name="classe_id" valueNumeric="2"/>
+            <column name="enseignant_id" valueNumeric="1"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

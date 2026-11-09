@@ -68,11 +68,31 @@ public class SecurityConfiguration {
                     .requestMatchers("/swagger-ui/**").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/authenticate").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/authenticate").permitAll()
-                    .requestMatchers("/api/register").permitAll()
+                    // Les comptes sont crees uniquement par un administrateur.
+                    .requestMatchers("/api/register").hasAuthority(AuthoritiesConstants.ADMIN)
                     .requestMatchers("/api/activate").permitAll()
                     .requestMatchers("/api/account/reset-password/init").permitAll()
                     .requestMatchers("/api/account/reset-password/finish").permitAll()
                     .requestMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.ADMIN)
+                    // Chaque utilisateur connecte gere son propre compte (profil, mot de passe).
+                    .requestMatchers("/api/account/**").authenticated()
+                    // Le professeur (et l'admin) peut saisir une note depuis son espace.
+                    .requestMatchers(HttpMethod.POST, "/api/mon-espace/notes")
+                        .hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.PROFESSEUR)
+                    .requestMatchers("/api/mon-espace/**")
+                        .hasAnyAuthority(
+                            AuthoritiesConstants.ADMIN,
+                            AuthoritiesConstants.PROFESSEUR,
+                            AuthoritiesConstants.ELEVE,
+                            AuthoritiesConstants.PARENT
+                        )
+                    // Toutes les autres lectures et ecritures sont reservees a l'administrateur.
+                    // Les eleves, parents et professeurs passent par /api/mon-espace qui filtre les donnees.
+                    .requestMatchers(HttpMethod.GET, "/api/**").hasAuthority(AuthoritiesConstants.ADMIN)
+                    .requestMatchers(HttpMethod.POST, "/api/**").hasAuthority(AuthoritiesConstants.ADMIN)
+                    .requestMatchers(HttpMethod.PUT, "/api/**").hasAuthority(AuthoritiesConstants.ADMIN)
+                    .requestMatchers(HttpMethod.PATCH, "/api/**").hasAuthority(AuthoritiesConstants.ADMIN)
+                    .requestMatchers(HttpMethod.DELETE, "/api/**").hasAuthority(AuthoritiesConstants.ADMIN)
                     .requestMatchers("/api/**").authenticated()
                     .requestMatchers("/v3/api-docs/**").hasAuthority(AuthoritiesConstants.ADMIN)
                     .requestMatchers("/management/health").permitAll()

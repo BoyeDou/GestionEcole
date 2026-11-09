@@ -2,8 +2,10 @@ package com.mamadou.scolaire.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import java.io.Serial;
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 import org.hibernate.annotations.Cache;
@@ -27,20 +29,35 @@ public class Enseignant implements Serializable {
     @Column(name = "id")
     private Long id;
 
+    @Column(name = "matricule")
+    private String matricule;
+
+    @NotNull
+    @Column(name = "prenom")
+    private String prenom;
+
+    @NotNull
+    @Column(name = "nom")
+    private String nom;
+
+    @NotNull
+    @Column(name = "datnaiss")
+    private LocalDate datnaiss;
+
+    @Column(name = "cin")
+    private String cin;
+
     @Column(name = "specialite")
     private String specialite;
 
-    @Column(name = "grade")
-    private String grade;
+    /** Login du compte professeur rattache (relation avec l'utilisateur JHipster). */
+    @Column(name = "user_login", length = 50)
+    private String userLogin;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "enseignant")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "classes", "enseignant" }, allowSetters = true)
     private Set<Matiere> matieres = new HashSet<>();
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "enseignants", "role" }, allowSetters = true)
-    private Utilisateur utilisateur;
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -57,6 +74,71 @@ public class Enseignant implements Serializable {
         this.id = id;
     }
 
+    public String getMatricule() {
+        return this.matricule;
+    }
+
+    public Enseignant matricule(String matricule) {
+        this.setMatricule(matricule);
+        return this;
+    }
+
+    public void setMatricule(String matricule) {
+        this.matricule = matricule;
+    }
+
+    public String getPrenom() {
+        return this.prenom;
+    }
+
+    public Enseignant prenom(String prenom) {
+        this.setPrenom(prenom);
+        return this;
+    }
+
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
+
+    public String getNom() {
+        return this.nom;
+    }
+
+    public Enseignant nom(String nom) {
+        this.setNom(nom);
+        return this;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public LocalDate getDatnaiss() {
+        return this.datnaiss;
+    }
+
+    public Enseignant datnaiss(LocalDate datnaiss) {
+        this.setDatnaiss(datnaiss);
+        return this;
+    }
+
+    public void setDatnaiss(LocalDate datnaiss) {
+        this.datnaiss = datnaiss;
+    }
+
+    public String getCin() {
+        return this.cin;
+    }
+
+    public Enseignant cin(String cin) {
+        this.setCin(cin);
+        return this;
+    }
+
+    public void setCin(String cin) {
+        this.cin = cin;
+    }
+
     public String getSpecialite() {
         return this.specialite;
     }
@@ -70,17 +152,17 @@ public class Enseignant implements Serializable {
         this.specialite = specialite;
     }
 
-    public String getGrade() {
-        return this.grade;
+    public String getUserLogin() {
+        return this.userLogin;
     }
 
-    public Enseignant grade(String grade) {
-        this.setGrade(grade);
+    public Enseignant userLogin(String userLogin) {
+        this.setUserLogin(userLogin);
         return this;
     }
 
-    public void setGrade(String grade) {
-        this.grade = grade;
+    public void setUserLogin(String userLogin) {
+        this.userLogin = userLogin;
     }
 
     public Set<Matiere> getMatieres() {
@@ -114,19 +196,6 @@ public class Enseignant implements Serializable {
         return this;
     }
 
-    public Utilisateur getUtilisateur() {
-        return this.utilisateur;
-    }
-
-    public void setUtilisateur(Utilisateur utilisateur) {
-        this.utilisateur = utilisateur;
-    }
-
-    public Enseignant utilisateur(Utilisateur utilisateur) {
-        this.setUtilisateur(utilisateur);
-        return this;
-    }
-
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here
 
     @Override
@@ -151,8 +220,12 @@ public class Enseignant implements Serializable {
     public String toString() {
         return "Enseignant{" +
             "id=" + getId() +
+            ", matricule='" + getMatricule() + "'" +
+            ", prenom='" + getPrenom() + "'" +
+            ", nom='" + getNom() + "'" +
+            ", datnaiss='" + getDatnaiss() + "'" +
+            ", cin='" + getCin() + "'" +
             ", specialite='" + getSpecialite() + "'" +
-            ", grade='" + getGrade() + "'" +
             "}";
     }
 }

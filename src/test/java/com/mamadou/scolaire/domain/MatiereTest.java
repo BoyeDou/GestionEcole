@@ -33,19 +33,19 @@ class MatiereTest {
 
         matiere.addClasse(classeBack);
         assertThat(matiere.getClasses()).containsOnly(classeBack);
-        assertThat(classeBack.getMatiere()).isEqualTo(matiere);
+        assertThat(classeBack.getMatieres()).containsOnly(matiere);
 
         matiere.removeClasse(classeBack);
         assertThat(matiere.getClasses()).doesNotContain(classeBack);
-        assertThat(classeBack.getMatiere()).isNull();
+        assertThat(classeBack.getMatieres()).doesNotContain(matiere);
 
         matiere.classes(new HashSet<>(Set.of(classeBack)));
         assertThat(matiere.getClasses()).containsOnly(classeBack);
-        assertThat(classeBack.getMatiere()).isEqualTo(matiere);
+        assertThat(classeBack.getMatieres()).containsOnly(matiere);
 
         matiere.setClasses(new HashSet<>());
         assertThat(matiere.getClasses()).doesNotContain(classeBack);
-        assertThat(classeBack.getMatiere()).isNull();
+        assertThat(classeBack.getMatieres()).doesNotContain(matiere);
     }
 
     @Test

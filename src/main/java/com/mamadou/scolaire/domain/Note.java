@@ -6,8 +6,6 @@ import jakarta.validation.constraints.*;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDate;
-import java.util.HashSet;
-import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -41,11 +39,6 @@ public class Note implements Serializable {
 
     @Column(name = "semestre")
     private Integer semestre;
-
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "note")
-    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-    @JsonIgnoreProperties(value = { "matiere", "note", "inscription" }, allowSetters = true)
-    private Set<Classe> classes = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnoreProperties(value = { "inscriptions", "bulletins", "paiements", "absences", "notes" }, allowSetters = true)
@@ -116,37 +109,6 @@ public class Note implements Serializable {
 
     public void setSemestre(Integer semestre) {
         this.semestre = semestre;
-    }
-
-    public Set<Classe> getClasses() {
-        return this.classes;
-    }
-
-    public void setClasses(Set<Classe> classes) {
-        if (this.classes != null) {
-            this.classes.forEach(i -> i.setNote(null));
-        }
-        if (classes != null) {
-            classes.forEach(i -> i.setNote(this));
-        }
-        this.classes = classes;
-    }
-
-    public Note classes(Set<Classe> classes) {
-        this.setClasses(classes);
-        return this;
-    }
-
-    public Note addClasse(Classe classe) {
-        this.classes.add(classe);
-        classe.setNote(this);
-        return this;
-    }
-
-    public Note removeClasse(Classe classe) {
-        this.classes.remove(classe);
-        classe.setNote(null);
-        return this;
     }
 
     public Eleve getEleve() {

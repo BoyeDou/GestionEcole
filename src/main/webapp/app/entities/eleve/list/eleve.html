@@ -1,6 +1,6 @@
 <div>
   <h2 id="page-heading" data-cy="EleveHeading">
-    <span jhiTranslate="gestionEcoleApp.eleve.home.title">Eleves</span>
+    <span jhiTranslate="gestionEcoleApp.eleve.home.title">Elèves</span>
 
     <div class="d-flex justify-content-end">
       <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
@@ -15,7 +15,7 @@
         [routerLink]="['/eleve/new']"
       >
         <fa-icon icon="plus" />
-        <span jhiTranslate="gestionEcoleApp.eleve.home.createLabel">Créer un nouveau Eleve</span>
+        <span jhiTranslate="gestionEcoleApp.eleve.home.createLabel">Créer un nouvel élève</span>
       </button>
     </div>
   </h2>
@@ -26,7 +26,7 @@
 
   @if (eleves().length === 0) {
     <div class="alert alert-warning" id="no-result">
-      <span jhiTranslate="gestionEcoleApp.eleve.home.notFound">Aucun Eleve trouvé</span>
+      <span jhiTranslate="gestionEcoleApp.eleve.home.notFound">Aucun élève trouvé</span>
     </div>
   } @else {
     <div class="table-responsive table-entities" id="entities">
@@ -47,6 +47,20 @@
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
+            <th scope="col" jhiSortBy="prenom">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.eleve.prenom">Prénom</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="nom">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.eleve.nom">Nom</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
             <th scope="col" jhiSortBy="sexe">
               <div class="d-flex">
                 <span jhiTranslate="gestionEcoleApp.eleve.sexe">Sexe</span>
@@ -56,14 +70,7 @@
             </th>
             <th scope="col" jhiSortBy="datnaiss">
               <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.eleve.datnaiss">Datnaiss</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="adresse">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.eleve.adresse">Adresse</span>
+                <span jhiTranslate="gestionEcoleApp.eleve.datnaiss">Date de naissance</span>
 
                 <fa-icon class="p-1" icon="sort" />
               </div>
@@ -78,9 +85,10 @@
                 <a [routerLink]="['/eleve', eleve.id, 'view']">{{ eleve.id }}</a>
               </td>
               <td>{{ eleve.matricule }}</td>
+              <td>{{ eleve.prenom }}</td>
+              <td>{{ eleve.nom }}</td>
               <td>{{ eleve.sexe }}</td>
               <td>{{ eleve.datnaiss | formatMediumDate }}</td>
-              <td>{{ eleve.adresse }}</td>
               <td class="text-end">
                 <div class="btn-group">
                   <a [routerLink]="['/eleve', eleve.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">

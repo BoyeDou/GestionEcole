@@ -15,7 +15,7 @@
         [routerLink]="['/inscription/new']"
       >
         <fa-icon icon="plus" />
-        <span jhiTranslate="gestionEcoleApp.inscription.home.createLabel">Créer un nouveau Inscription</span>
+        <span jhiTranslate="gestionEcoleApp.inscription.home.createLabel">Créer une nouvelle inscription</span>
       </button>
     </div>
   </h2>
@@ -26,7 +26,7 @@
 
   @if (inscriptions().length === 0) {
     <div class="alert alert-warning" id="no-result">
-      <span jhiTranslate="gestionEcoleApp.inscription.home.notFound">Aucun Inscription trouvé</span>
+      <span jhiTranslate="gestionEcoleApp.inscription.home.notFound">Aucune inscription trouvée</span>
     </div>
   } @else {
     <div class="table-responsive table-entities" id="entities">
@@ -42,14 +42,20 @@
             </th>
             <th scope="col" jhiSortBy="dateinscription">
               <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.inscription.dateinscription">Dateinscription</span>
+                <span jhiTranslate="gestionEcoleApp.inscription.dateinscription">Date d'inscription</span>
 
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="classe.id">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.inscription.classe">Classe</span>
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
             <th scope="col" jhiSortBy="eleve.id">
               <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.inscription.eleve">Eleve</span>
+                <span jhiTranslate="gestionEcoleApp.inscription.eleve">Élève</span>
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
@@ -64,9 +70,18 @@
               </td>
               <td>{{ inscription.dateinscription | formatMediumDate }}</td>
               <td>
+                @if (inscription.classe) {
+                  <div>
+                    <a [routerLink]="['/classe', inscription.classe.id, 'view']">{{ inscription.classe.nomclasse }}</a>
+                  </div>
+                }
+              </td>
+              <td>
                 @if (inscription.eleve) {
                   <div>
-                    <a [routerLink]="['/eleve', inscription.eleve.id, 'view']">{{ inscription.eleve.id }}</a>
+                    <a [routerLink]="['/eleve', inscription.eleve.id, 'view']">
+                      {{ inscription.eleve.matricule }} — {{ inscription.eleve.prenom }} {{ inscription.eleve.nom }}
+                    </a>
                   </div>
                 }
               </td>

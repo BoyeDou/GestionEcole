@@ -1,14 +1,33 @@
-import { IInscription } from 'app/entities/inscription/inscription.model';
-import { IMatiere } from 'app/entities/matiere/matiere.model';
-import { INote } from 'app/entities/note/note.model';
+export interface IClasseMatiere {
+  id?: number;
+  nommatiere?: string | null;
+  coefficient?: number | null;
+  enseignantId?: number | null;
+  enseignantNom?: string | null;
+}
+
+export interface IClasseEleve {
+  id?: number;
+  matricule?: string | null;
+  prenom?: string | null;
+  nom?: string | null;
+  sexe?: string | null;
+  datnaiss?: string | null;
+}
 
 export interface IClasse {
   id: number;
   nomclasse?: string | null;
-  niveau?: string | null;
-  matiere?: IMatiere | null;
-  note?: INote | null;
-  inscription?: IInscription | null;
+  matieres?: IClasseMatiere[];
+  eleves?: IClasseEleve[];
+  effectif?: number | null;
 }
+
+export interface ClassePayload {
+  nomclasse?: string | null;
+  matiereIds?: number[];
+}
+
+export type ClasseFormValue = ClassePayload & { id: number | null };
 
 export type NewClasse = Omit<IClasse, 'id'> & { id: null };

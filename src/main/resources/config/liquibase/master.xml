@@ -43,5 +43,7 @@
     <include file="config/liquibase/changelog/20260503184120_added_entity_constraints_AnneeScolaire.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20260503184121_added_entity_constraints_Absence.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-constraints-changelog - JHipster will add liquibase constraints changelogs here -->
+    <include file="config/liquibase/changelog/20261106120000_added_roles_links_and_emploi_du_temps.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261108120000_refonte_classes_enseignants_eleves.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>

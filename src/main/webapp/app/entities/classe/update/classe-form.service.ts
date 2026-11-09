@@ -1,28 +1,14 @@
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 
-import { IClasse, NewClasse } from '../classe.model';
+import { ClasseFormValue, ClassePayload, IClasse } from '../classe.model';
 
-/**
- * A partial Type with required key is used as form input.
- */
-type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<Omit<T, 'id'>> & { id: T['id'] };
-
-/**
- * Type for createFormGroup and resetForm argument.
- * It accepts IClasse for edit and NewClasseFormGroupInput for create.
- */
-type ClasseFormGroupInput = IClasse | PartialWithRequiredKeyOf<NewClasse>;
-
-type ClasseFormDefaults = Pick<NewClasse, 'id'>;
+type ClasseFormGroupInput = IClasse | (Partial<ClassePayload> & { id: number | null });
 
 type ClasseFormGroupContent = {
-  id: FormControl<IClasse['id'] | NewClasse['id']>;
-  nomclasse: FormControl<IClasse['nomclasse']>;
-  niveau: FormControl<IClasse['niveau']>;
-  matiere: FormControl<IClasse['matiere']>;
-  note: FormControl<IClasse['note']>;
-  inscription: FormControl<IClasse['inscription']>;
+  id: FormControl<number | null>;
+  nomclasse: FormControl<string | null>;
+  matiereIds: FormControl<number[]>;
 };
 
 export type ClasseFormGroup = FormGroup<ClasseFormGroupContent>;
@@ -30,43 +16,34 @@ export type ClasseFormGroup = FormGroup<ClasseFormGroupContent>;
 @Injectable({ providedIn: 'root' })
 export class ClasseFormService {
   createClasseFormGroup(classe?: ClasseFormGroupInput): ClasseFormGroup {
-    const classeRawValue = {
-      ...this.getFormDefaults(),
-      ...(classe ?? { id: null }),
-    };
     return new FormGroup<ClasseFormGroupContent>({
-      id: new FormControl(
-        { value: classeRawValue.id, disabled: true },
-        {
-          nonNullable: true,
-          validators: [Validators.required],
-        },
-      ),
-      nomclasse: new FormControl(classeRawValue.nomclasse, {
-        validators: [Validators.required],
-      }),
-      niveau: new FormControl(classeRawValue.niveau),
-      matiere: new FormControl(classeRawValue.matiere),
-      note: new FormControl(classeRawValue.note),
-      inscription: new FormControl(classeRawValue.inscription),
+      id: new FormControl({ value: classe?.id ?? null, disabled: true }, { nonNullable: true, validators: [Validators.required] }),
+      nomclasse: new FormControl(classe?.nomclasse ?? null, { validators: [Validators.required] }),
+      matiereIds: new FormControl(this.matiereIds(classe), { nonNullable: true }),
     });
   }
 
-  getClasse(form: ClasseFormGroup): IClasse | NewClasse {
-    return form.getRawValue() as IClasse | NewClasse;
+  getClasse(form: ClasseFormGroup): ClasseFormValue {
+    const value = form.getRawValue();
+    return {
+      id: value.id,
+      nomclasse: value.nomclasse,
+      matiereIds: value.matiereIds,
+    };
   }
 
   resetForm(form: ClasseFormGroup, classe: ClasseFormGroupInput): void {
-    const classeRawValue = { ...this.getFormDefaults(), ...classe };
     form.reset({
-      ...classeRawValue,
-      id: { value: classeRawValue.id, disabled: true },
+      id: { value: classe.id, disabled: true },
+      nomclasse: classe.nomclasse ?? null,
+      matiereIds: this.matiereIds(classe),
     });
   }
 
-  private getFormDefaults(): ClasseFormDefaults {
-    return {
-      id: null,
-    };
+  private matiereIds(classe?: ClasseFormGroupInput | null): number[] {
+    if (!classe || !('matieres' in classe) || !classe.matieres) {
+      return [];
+    }
+    return classe.matieres.map(matiere => matiere.id).filter((id): id is number => id !== undefined);
   }
 }

@@ -29,14 +29,11 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = { "ROLE_ADMIN" })
 class ClasseResourceIT {
 
     private static final String DEFAULT_NOMCLASSE = "AAAAAAAAAA";
     private static final String UPDATED_NOMCLASSE = "BBBBBBBBBB";
-
-    private static final String DEFAULT_NIVEAU = "AAAAAAAAAA";
-    private static final String UPDATED_NIVEAU = "BBBBBBBBBB";
 
     private static final String ENTITY_API_URL = "/api/classes";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
@@ -67,7 +64,7 @@ class ClasseResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Classe createEntity() {
-        return new Classe().nomclasse(DEFAULT_NOMCLASSE).niveau(DEFAULT_NIVEAU);
+        return new Classe().nomclasse(DEFAULT_NOMCLASSE);
     }
 
     /**
@@ -77,7 +74,7 @@ class ClasseResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Classe createUpdatedEntity() {
-        return new Classe().nomclasse(UPDATED_NOMCLASSE).niveau(UPDATED_NIVEAU);
+        return new Classe().nomclasse(UPDATED_NOMCLASSE);
     }
 
     @BeforeEach
@@ -161,7 +158,7 @@ class ClasseResourceIT {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(classe.getId().intValue())))
             .andExpect(jsonPath("$.[*].nomclasse").value(hasItem(DEFAULT_NOMCLASSE)))
-            .andExpect(jsonPath("$.[*].niveau").value(hasItem(DEFAULT_NIVEAU)));
+            .andExpect(jsonPath("$.[*].effectif").value(hasItem(0)));
     }
 
     @Test
@@ -177,7 +174,7 @@ class ClasseResourceIT {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.id").value(classe.getId().intValue()))
             .andExpect(jsonPath("$.nomclasse").value(DEFAULT_NOMCLASSE))
-            .andExpect(jsonPath("$.niveau").value(DEFAULT_NIVEAU));
+            .andExpect(jsonPath("$.effectif").value(0));
     }
 
     @Test
@@ -199,7 +196,7 @@ class ClasseResourceIT {
         Classe updatedClasse = classeRepository.findById(classe.getId()).orElseThrow();
         // Disconnect from session so that the updates on updatedClasse are not directly saved in db
         em.detach(updatedClasse);
-        updatedClasse.nomclasse(UPDATED_NOMCLASSE).niveau(UPDATED_NIVEAU);
+        updatedClasse.nomclasse(UPDATED_NOMCLASSE);
 
         restClasseMockMvc
             .perform(
@@ -301,7 +298,7 @@ class ClasseResourceIT {
         Classe partialUpdatedClasse = new Classe();
         partialUpdatedClasse.setId(classe.getId());
 
-        partialUpdatedClasse.nomclasse(UPDATED_NOMCLASSE).niveau(UPDATED_NIVEAU);
+        partialUpdatedClasse.nomclasse(UPDATED_NOMCLASSE);
 
         restClasseMockMvc
             .perform(
