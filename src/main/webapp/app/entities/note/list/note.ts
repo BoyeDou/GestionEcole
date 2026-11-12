@@ -1,4 +1,4 @@
-import { Component, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
 
@@ -13,6 +13,8 @@ import { AlertError } from 'app/shared/alert/alert-error';
 import { FormatMediumDatePipe } from 'app/shared/date';
 import { TranslateDirective } from 'app/shared/language';
 import { SortByDirective, SortDirective, SortService, type SortState, sortStateSignal } from 'app/shared/sort';
+import { IClasse } from 'app/entities/classe/classe.model';
+import { ClasseService } from 'app/entities/classe/service/classe.service';
 import { NoteDeleteDialog } from '../delete/note-delete-dialog';
 import { INote } from '../note.model';
 import { NoteService } from '../service/note.service';
@@ -20,6 +22,7 @@ import { NoteService } from '../service/note.service';
 @Component({
   selector: 'jhi-note',
   templateUrl: './note.html',
+  styleUrl: './note.scss',
   imports: [
     RouterLink,
     FormsModule,
@@ -36,8 +39,45 @@ import { NoteService } from '../service/note.service';
 export class Note implements OnInit {
   subscription: Subscription | null = null;
   readonly notes = signal<INote[]>([]);
+  readonly classes = signal<IClasse[]>([]);
+  readonly selectedClasseId = signal<number | null>(null);
+  readonly selectedMatiere = signal('');
 
   sortState = sortStateSignal({});
+
+  readonly selectedClasse = computed<IClasse | null>(() => this.classes().find(classe => classe.id === this.selectedClasseId()) ?? null);
+
+  readonly matieresClasse = computed<string[]>(() =>
+    [...new Set((this.selectedClasse()?.matieres ?? []).map(matiere => matiere.nommatiere).filter((nom): nom is string => !!nom))].sort(
+      (a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }),
+    ),
+  );
+
+  /** Notes des eleves de la classe selectionnee, filtrees par matiere si besoin. */
+  readonly notesClasse = computed<INote[]>(() => {
+    const classe = this.selectedClasse();
+    if (!classe) {
+      return this.notes();
+    }
+    const eleveIds = new Set((classe.eleves ?? []).map(eleve => eleve.id));
+    const matiere = this.selectedMatiere();
+    return this.notes().filter(note => {
+      const eleveId = note.eleve?.id;
+      return eleveId !== undefined && eleveIds.has(eleveId) && (matiere === '' || note.matiere?.nommatiere === matiere);
+    });
+  });
+
+  readonly elevesNotes = computed(() => new Set(this.notesClasse().map(note => note.eleve?.id)).size);
+
+  readonly moyenneClasse = computed<number | null>(() => {
+    const valeurs = this.notesClasse()
+      .map(note => note.valeur)
+      .filter((valeur): valeur is number => typeof valeur === 'number');
+    if (valeurs.length === 0) {
+      return null;
+    }
+    return Math.round((valeurs.reduce((total, valeur) => total + valeur, 0) / valeurs.length) * 100) / 100;
+  });
 
   readonly router = inject(Router);
   protected readonly noteService = inject(NoteService);
@@ -45,6 +85,7 @@ export class Note implements OnInit {
   readonly isLoading = this.noteService.notesResource.isLoading;
   protected readonly activatedRoute = inject(ActivatedRoute);
   protected readonly sortService = inject(SortService);
+  protected readonly classeService = inject(ClasseService);
   protected modalService = inject(NgbModal);
 
   constructor() {
@@ -66,6 +107,20 @@ export class Note implements OnInit {
         }),
       )
       .subscribe();
+    this.loadClasses();
+  }
+
+  selectClasse(value: string): void {
+    this.selectedClasseId.set(value === '' ? null : Number(value));
+    this.selectedMatiere.set('');
+  }
+
+  selectMatiere(value: string): void {
+    this.selectedMatiere.set(value);
+  }
+
+  formatAverage(value?: number | null): string {
+    return typeof value === 'number' ? value.toFixed(2) : '—';
   }
 
   delete(note: INote): void {
@@ -116,6 +171,19 @@ export class Note implements OnInit {
     this.router.navigate(['./'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
+    });
+  }
+
+  private loadClasses(): void {
+    this.classeService.query().subscribe({
+      next: response => {
+        const classes = (response.body ?? []).filter(classe => (classe.eleves ?? []).length > 0);
+        this.classes.set(classes);
+        if (!classes.some(classe => classe.id === this.selectedClasseId())) {
+          const premiere = classes.find(classe => (classe.eleves ?? []).length > 0) ?? classes[0];
+          this.selectedClasseId.set(classes.length === 0 ? null : premiere.id);
+        }
+      },
     });
   }
 }

@@ -20,9 +20,11 @@
       "id": "ID",
       "matricule": "Matricule",
       "matriculeHelp": "Généré automatiquement à partir du prénom, du nom et de la date de naissance.",
+      "compteAuto": "Un compte de connexion sera créé automatiquement : identifiant = matricule, mot de passe par défaut « Passer123 » (modifiable après connexion).",
       "prenom": "Prénom",
       "nom": "Nom",
       "datnaiss": "Date de naissance",
+      "datnaissHelp": "Choisissez l'année directement dans la liste pour une date ancienne.",
       "cin": "CIN",
       "specialite": "Spécialité",
       "matiere": "Matière"

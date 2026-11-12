@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vitest } from 'vitest';
-import { HttpResponse } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
@@ -7,8 +6,6 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, from, of } from 'rxjs';
 
-import { IEnseignant } from 'app/entities/enseignant/enseignant.model';
-import { EnseignantService } from 'app/entities/enseignant/service/enseignant.service';
 import { IMatiere } from '../matiere.model';
 import { MatiereService } from '../service/matiere.service';
 
@@ -21,7 +18,6 @@ describe('Matiere Management Update Component', () => {
   let activatedRoute: ActivatedRoute;
   let matiereFormService: MatiereFormService;
   let matiereService: MatiereService;
-  let enseignantService: EnseignantService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -41,44 +37,20 @@ describe('Matiere Management Update Component', () => {
     activatedRoute = TestBed.inject(ActivatedRoute);
     matiereFormService = TestBed.inject(MatiereFormService);
     matiereService = TestBed.inject(MatiereService);
-    enseignantService = TestBed.inject(EnseignantService);
 
     comp = fixture.componentInstance;
   });
 
   describe('ngOnInit', () => {
-    it('should call Enseignant query and add missing value', () => {
-      const matiere: IMatiere = { id: 4963 };
-      const enseignant: IEnseignant = { id: 28512 };
-      matiere.enseignant = enseignant;
-
-      const enseignantCollection: IEnseignant[] = [{ id: 28512 }];
-      vitest.spyOn(enseignantService, 'query').mockReturnValue(of(new HttpResponse({ body: enseignantCollection })));
-      const additionalEnseignants = [enseignant];
-      const expectedCollection: IEnseignant[] = [...additionalEnseignants, ...enseignantCollection];
-      vitest.spyOn(enseignantService, 'addEnseignantToCollectionIfMissing').mockReturnValue(expectedCollection);
-
-      activatedRoute.data = of({ matiere });
-      comp.ngOnInit();
-
-      expect(enseignantService.query).toHaveBeenCalled();
-      expect(enseignantService.addEnseignantToCollectionIfMissing).toHaveBeenCalledWith(
-        enseignantCollection,
-        ...additionalEnseignants.map(i => expect.objectContaining(i) as typeof i),
-      );
-      expect(comp.enseignantsSharedCollection()).toEqual(expectedCollection);
-    });
-
     it('should update editForm', () => {
-      const matiere: IMatiere = { id: 4963 };
-      const enseignant: IEnseignant = { id: 28512 };
-      matiere.enseignant = enseignant;
+      const matiere: IMatiere = { id: 4963, nommatiere: 'Mathematiques', coefficient: 4 };
 
       activatedRoute.data = of({ matiere });
       comp.ngOnInit();
 
-      expect(comp.enseignantsSharedCollection()).toContainEqual(enseignant);
       expect(comp.matiere).toEqual(matiere);
+      expect(comp.editForm.controls.nommatiere.value).toEqual('Mathematiques');
+      expect(comp.editForm.controls.coefficient.value).toEqual(4);
     });
   });
 
@@ -147,18 +119,6 @@ describe('Matiere Management Update Component', () => {
       expect(matiereService.update).toHaveBeenCalled();
       expect(comp.isSaving()).toEqual(false);
       expect(comp.previousState).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('Compare relationships', () => {
-    describe('compareEnseignant', () => {
-      it('should forward to enseignantService', () => {
-        const entity = { id: 28512 };
-        const entity2 = { id: 11242 };
-        vitest.spyOn(enseignantService, 'compareEnseignant');
-        comp.compareEnseignant(entity, entity2);
-        expect(enseignantService.compareEnseignant).toHaveBeenCalledWith(entity, entity2);
-      });
     });
   });
 });

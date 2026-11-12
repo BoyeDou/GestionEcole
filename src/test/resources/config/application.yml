@@ -89,7 +89,11 @@ jhipster:
 # https://www.jhipster.tech/common-application-properties/
 # ===================================================================
 
-# application:
+application:
+  comptes-backfill:
+    enabled: false
+  encrypt-existing-data: false
+
 management:
   health:
     mail:

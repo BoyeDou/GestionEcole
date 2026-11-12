@@ -7,6 +7,8 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, from, of } from 'rxjs';
 
+import { IEnseignant } from 'app/entities/enseignant/enseignant.model';
+import { EnseignantService } from 'app/entities/enseignant/service/enseignant.service';
 import { IMatiere } from 'app/entities/matiere/matiere.model';
 import { MatiereService } from 'app/entities/matiere/service/matiere.service';
 import { IClasse } from '../classe.model';
@@ -22,6 +24,7 @@ describe('Classe Management Update Component', () => {
   let classeFormService: ClasseFormService;
   let classeService: ClasseService;
   let matiereService: MatiereService;
+  let enseignantService: EnseignantService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -42,39 +45,47 @@ describe('Classe Management Update Component', () => {
     classeFormService = TestBed.inject(ClasseFormService);
     classeService = TestBed.inject(ClasseService);
     matiereService = TestBed.inject(MatiereService);
+    enseignantService = TestBed.inject(EnseignantService);
 
     comp = fixture.componentInstance;
   });
 
   describe('ngOnInit', () => {
-    it('should call Matiere query', () => {
+    it('should call Matiere and Enseignant queries', () => {
       const classe: IClasse = { id: 23082 };
-      const matiere: IMatiere = { id: 30656 };
-      classe.matieres = [matiere];
-
-      const matiereCollection: IMatiere[] = [{ id: 30656 }];
+      classe.matieres = [{ id: 30656, nommatiere: 'Mathématiques', coefficient: 4, enseignantId: 28512 }];
+      const matiereCollection: IMatiere[] = [{ id: 30656, nommatiere: 'Mathématiques', coefficient: 4 }];
+      const enseignantCollection: IEnseignant[] = [{ id: 28512, prenom: 'Awa', nom: 'Diop', specialite: 'Mathématiques' }];
       vitest.spyOn(matiereService, 'query').mockReturnValue(of(new HttpResponse({ body: matiereCollection })));
+      vitest.spyOn(enseignantService, 'query').mockReturnValue(of(new HttpResponse({ body: enseignantCollection })));
 
       activatedRoute.data = of({ classe });
       comp.ngOnInit();
 
       expect(matiereService.query).toHaveBeenCalled();
+      expect(enseignantService.query).toHaveBeenCalled();
       expect(comp.matieresSharedCollection()).toEqual(matiereCollection);
+      expect(comp.enseignantsSharedCollection()).toEqual(enseignantCollection);
     });
 
-    it('should update editForm', () => {
+    it('should update editForm and filter teachers by subject speciality', () => {
       const classe: IClasse = { id: 23082 };
-      const matiere: IMatiere = { id: 30656 };
-      classe.matieres = [matiere];
-
-      const matiereCollection: IMatiere[] = [{ id: 30656 }];
+      classe.matieres = [{ id: 30656, nommatiere: 'Mathématiques', coefficient: 4, enseignantId: 28512 }];
+      const matiereCollection: IMatiere[] = [{ id: 30656, nommatiere: 'Mathématiques', coefficient: 4 }];
+      const enseignantCollection: IEnseignant[] = [
+        { id: 28512, prenom: 'Awa', nom: 'Diop', specialite: 'Mathematiques' },
+        { id: 11242, prenom: 'Jean', nom: 'Dupont', specialite: 'Francais' },
+      ];
       vitest.spyOn(matiereService, 'query').mockReturnValue(of(new HttpResponse({ body: matiereCollection })));
+      vitest.spyOn(enseignantService, 'query').mockReturnValue(of(new HttpResponse({ body: enseignantCollection })));
 
       activatedRoute.data = of({ classe });
       comp.ngOnInit();
 
-      expect(comp.matieresSharedCollection()).toContainEqual(matiere);
       expect(comp.classe).toEqual(classe);
+      expect(comp.editForm.controls.matiereIds.value).toEqual([30656]);
+      expect(comp.editForm.controls.enseignants.value).toEqual({ 30656: 28512 });
+      expect(comp.enseignantsPourMatiere(30656, { id: 30656, nommatiere: 'Mathématiques' })).toEqual([enseignantCollection[0]]);
     });
   });
 

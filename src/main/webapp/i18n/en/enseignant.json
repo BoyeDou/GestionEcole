@@ -20,9 +20,11 @@
       "id": "ID",
       "matricule": "Staff ID",
       "matriculeHelp": "Automatically generated from the first name, last name and date of birth.",
+      "compteAuto": "A login account will be created automatically: username = staff ID, default password \"Passer123\" (changeable after login).",
       "prenom": "First name",
       "nom": "Last name",
       "datnaiss": "Date of birth",
+      "datnaissHelp": "Pick the year directly from the list for an older date.",
       "cin": "ID number",
       "specialite": "Speciality",
       "matiere": "Subject"

@@ -33,13 +33,6 @@
       <table class="table table-striped" aria-describedby="page-heading">
         <thead>
           <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
-            <th scope="col" jhiSortBy="id">
-              <div class="d-flex">
-                <span jhiTranslate="global.field.id">ID</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
             <th scope="col" jhiSortBy="matricule">
               <div class="d-flex">
                 <span jhiTranslate="gestionEcoleApp.enseignant.matricule">Matricule</span>
@@ -67,9 +60,8 @@
           @for (enseignant of enseignants(); track trackId(enseignant)) {
             <tr data-cy="entityTable">
               <td>
-                <a [routerLink]="['/enseignant', enseignant.id, 'view']">{{ enseignant.id }}</a>
+                <a [routerLink]="['/enseignant', enseignant.id, 'view']">{{ enseignant.matricule }}</a>
               </td>
-              <td>{{ enseignant.matricule }}</td>
               <td>{{ enseignant.prenom }}</td>
               <td>{{ enseignant.nom }}</td>
               <td>{{ enseignant.specialite }}</td>

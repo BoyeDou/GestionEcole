@@ -18,7 +18,17 @@
         @let valeurRef = editForm.get('valeur')!;
         <div class="mb-3">
           <label class="form-label" for="field_valeur" jhiTranslate="gestionEcoleApp.note.valeur">Valeur</label>
-          <input type="number" class="form-control" name="valeur" id="field_valeur" data-cy="valeur" formControlName="valeur" />
+          <input
+            type="number"
+            class="form-control"
+            name="valeur"
+            id="field_valeur"
+            data-cy="valeur"
+            formControlName="valeur"
+            min="0"
+            max="20"
+            step="0.25"
+          />
           @if (valeurRef.invalid && (valeurRef.dirty || valeurRef.touched)) {
             <div>
               @if (editForm.get('valeur')?.errors?.required) {
@@ -30,13 +40,21 @@
                 jhiTranslate="entity.validation.number"
                 >Ce champ doit être un nombre.</small
               >
+              @if (valeurRef.errors?.min || valeurRef.errors?.max) {
+                <small class="form-text text-danger" jhiTranslate="gestionEcoleApp.note.valeurRange">
+                  La note doit être comprise entre 0 et 20.
+                </small>
+              }
             </div>
           }
         </div>
 
         <div class="mb-3">
           <label class="form-label" for="field_typenote" jhiTranslate="gestionEcoleApp.note.typenote">Typenote</label>
-          <input type="text" class="form-control" name="typenote" id="field_typenote" data-cy="typenote" formControlName="typenote" />
+          <select class="form-control" id="field_typenote" data-cy="typenote" name="typenote" formControlName="typenote">
+            <option value="Devoir">Devoir</option>
+            <option value="Composition">Composition</option>
+          </select>
         </div>
 
         <div class="mb-3">
@@ -62,11 +80,28 @@
         </div>
 
         <div class="mb-3">
+          <label class="form-label" for="field_matiere" jhiTranslate="gestionEcoleApp.note.matiere">Matière</label>
+          <select
+            class="form-control"
+            id="field_matiere"
+            data-cy="matiere"
+            name="matiere"
+            formControlName="matiere"
+            [compareWith]="compareMatiere"
+          >
+            <option [ngValue]="null"></option>
+            @for (matiereOption of matieresSharedCollection(); track matiereOption.id) {
+              <option [ngValue]="matiereOption">{{ matiereOption.nommatiere }} (coef. {{ matiereOption.coefficient }})</option>
+            }
+          </select>
+        </div>
+
+        <div class="mb-3">
           <label class="form-label" for="field_eleve" jhiTranslate="gestionEcoleApp.note.eleve">Eleve</label>
           <select class="form-control" id="field_eleve" data-cy="eleve" name="eleve" formControlName="eleve" [compareWith]="compareEleve">
             <option [ngValue]="null"></option>
             @for (eleveOption of elevesSharedCollection(); track $index) {
-              <option [ngValue]="eleveOption">{{ eleveOption.id }}</option>
+              <option [ngValue]="eleveOption">{{ eleveOption.matricule }} — {{ eleveOption.prenom }} {{ eleveOption.nom }}</option>
             }
           </select>
         </div>

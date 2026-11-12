@@ -12,7 +12,6 @@ import {
   faClipboardCheck,
   faFileLines,
   faGraduationCap,
-  faLayerGroup,
   faMoneyBillWave,
   faPenToSquare,
   faSchool,
@@ -44,13 +43,13 @@ const ADMIN_MODULES: HomeModule[] = [
   { key: 'eleve', route: '/eleve', icon: faUserGraduate, tone: 'blue' },
   { key: 'enseignant', route: '/enseignant', icon: faChalkboardTeacher, tone: 'violet' },
   { key: 'classe', route: '/classe', icon: faSchool, tone: 'teal' },
+  { key: 'emploiDuTemps', route: '/emploi-du-temps', icon: faCalendarCheck, tone: 'indigo' },
   { key: 'matiere', route: '/matiere', icon: faBookOpen, tone: 'amber' },
   { key: 'inscription', route: '/inscription', icon: faClipboardCheck, tone: 'cyan' },
   { key: 'note', route: '/note', icon: faPenToSquare, tone: 'rose' },
   { key: 'bulletin', route: '/bulletin', icon: faFileLines, tone: 'indigo' },
   { key: 'absence', route: '/absence', icon: faCalendarCheck, tone: 'orange' },
   { key: 'paiement', route: '/paiement', icon: faMoneyBillWave, tone: 'green' },
-  { key: 'anneeScolaire', route: '/annee-scolaire', icon: faLayerGroup, tone: 'slate' },
 ];
 
 @Component({
@@ -62,6 +61,13 @@ const ADMIN_MODULES: HomeModule[] = [
 export default class Home {
   readonly account = inject(AccountService).account;
 
+  /** Prénom de l'utilisateur connecté, avec le login en repli si le prénom est absent. */
+  readonly displayName = computed(() => {
+    const account = this.account();
+    const firstName = account?.firstName?.trim() ?? '';
+    return firstName !== '' ? firstName : (account?.login ?? '');
+  });
+
   readonly faSchool = faSchool;
   readonly faCircleCheck = faCircleCheck;
   readonly faArrowRight = faArrowRight;
@@ -71,7 +77,7 @@ export default class Home {
 
   readonly modules = computed<HomeModule[]>(() => {
     const authorities = this.account()?.authorities ?? [];
-    if (authorities.includes(Authority.ADMIN)) {
+    if (authorities.includes(Authority.ADMIN) || authorities.includes(Authority.DIRECTION)) {
       return ADMIN_MODULES;
     }
     if (authorities.includes(Authority.PROFESSEUR)) {

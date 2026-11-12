@@ -22,7 +22,8 @@
       "nom": "Nom",
       "email": "Email",
       "telephone": "Telephone",
-      "motdepasse": "Motdepasse",
+      "motdepasse": "Mot de passe",
+      "motdepasseHint": "Laisser vide pour conserver le mot de passe actuel. Le mot de passe est stocké de façon sécurisée (BCrypt).",
       "enseignant": "Enseignant",
       "role": "Role"
     }

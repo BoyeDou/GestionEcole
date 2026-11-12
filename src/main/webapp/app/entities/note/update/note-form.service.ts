@@ -23,6 +23,7 @@ type NoteFormGroupContent = {
   datenote: FormControl<INote['datenote']>;
   semestre: FormControl<INote['semestre']>;
   eleve: FormControl<INote['eleve']>;
+  matiere: FormControl<INote['matiere']>;
 };
 
 export type NoteFormGroup = FormGroup<NoteFormGroupContent>;
@@ -43,12 +44,13 @@ export class NoteFormService {
         },
       ),
       valeur: new FormControl(noteRawValue.valeur, {
-        validators: [Validators.required],
+        validators: [Validators.required, Validators.min(0), Validators.max(20)],
       }),
       typenote: new FormControl(noteRawValue.typenote),
       datenote: new FormControl(noteRawValue.datenote),
       semestre: new FormControl(noteRawValue.semestre),
       eleve: new FormControl(noteRawValue.eleve),
+      matiere: new FormControl(noteRawValue.matiere, { validators: [Validators.required] }),
     });
   }
 

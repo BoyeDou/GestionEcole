@@ -66,14 +66,31 @@
         @let motdepasseRef = editForm.get('motdepasse')!;
         <div class="mb-3">
           <label class="form-label" for="field_motdepasse" jhiTranslate="gestionEcoleApp.utilisateur.motdepasse">Motdepasse</label>
-          <input
-            type="text"
-            class="form-control"
-            name="motdepasse"
-            id="field_motdepasse"
-            data-cy="motdepasse"
-            formControlName="motdepasse"
-          />
+          <div class="input-group">
+            <input
+              [type]="showPassword() ? 'text' : 'password'"
+              class="form-control"
+              name="motdepasse"
+              id="field_motdepasse"
+              data-cy="motdepasse"
+              formControlName="motdepasse"
+              autocomplete="new-password"
+            />
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="showPassword.set(!showPassword())"
+              [attr.aria-label]="(showPassword() ? 'global.form.hidePassword' : 'global.form.showPassword') | translate"
+              [title]="(showPassword() ? 'global.form.hidePassword' : 'global.form.showPassword') | translate"
+            >
+              <fa-icon [icon]="showPassword() ? 'eye-slash' : 'eye'" aria-hidden="true" />
+            </button>
+          </div>
+          @if (editForm.controls.id.value !== null && utilisateur?.id) {
+            <small class="form-text text-muted" jhiTranslate="gestionEcoleApp.utilisateur.motdepasseHint">
+              Laisser vide pour conserver le mot de passe actuel. Le mot de passe est stocké de façon sécurisée (BCrypt).
+            </small>
+          }
           @if (motdepasseRef.invalid && (motdepasseRef.dirty || motdepasseRef.touched)) {
             <div>
               @if (editForm.get('motdepasse')?.errors?.required) {

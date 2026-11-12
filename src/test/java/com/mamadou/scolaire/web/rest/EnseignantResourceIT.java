@@ -11,7 +11,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mamadou.scolaire.IntegrationTest;
 import com.mamadou.scolaire.domain.Enseignant;
 import com.mamadou.scolaire.repository.EnseignantRepository;
+import com.mamadou.scolaire.repository.UserRepository;
 import com.mamadou.scolaire.service.MatriculeGenerator;
+import com.mamadou.scolaire.service.UserService;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.util.Random;
@@ -22,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,6 +63,12 @@ class EnseignantResourceIT {
 
     @Autowired
     private EnseignantRepository enseignantRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Autowired
     private EntityManager em;
@@ -136,6 +145,30 @@ class EnseignantResourceIT {
         assertEnseignantUpdatableFieldsEquals(returnedEnseignant, getPersistedEnseignant(returnedEnseignant));
 
         insertedEnseignant = returnedEnseignant;
+    }
+
+    @Test
+    @Transactional
+    void createEnseignantCreatesLoginAccount() throws Exception {
+        var returnedEnseignant = om.readValue(
+            restEnseignantMockMvc
+                .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(enseignant)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(),
+            Enseignant.class
+        );
+        insertedEnseignant = returnedEnseignant;
+
+        String login = returnedEnseignant.getMatricule().toLowerCase();
+        assertThat(returnedEnseignant.getUserLogin()).isEqualTo(login);
+
+        var account = userRepository.findOneByLogin(login).orElseThrow();
+        assertThat(account.isActivated()).isTrue();
+        assertThat(account.getEmail()).isEqualTo(login + "@douschool.local");
+        assertThat(passwordEncoder.matches(UserService.DEFAULT_ACCOUNT_PASSWORD, account.getPassword())).isTrue();
+        assertThat(account.getAuthorities()).extracting("name").containsExactly("ROLE_PROFESSEUR");
     }
 
     @Test

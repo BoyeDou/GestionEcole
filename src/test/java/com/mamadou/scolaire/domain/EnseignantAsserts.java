@@ -62,8 +62,6 @@ public class EnseignantAsserts {
      * @param actual the actual entity
      */
     public static void assertEnseignantUpdatableRelationshipsEquals(Enseignant expected, Enseignant actual) {
-        assertThat(actual)
-            .as("Verify Enseignant relationships")
-            .satisfies(a -> assertThat(a.getMatieres()).as("check matieres").isEqualTo(expected.getMatieres()));
+        // empty method
     }
 }

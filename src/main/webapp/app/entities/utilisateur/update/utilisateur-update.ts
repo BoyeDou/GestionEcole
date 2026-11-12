@@ -24,6 +24,7 @@ import { UtilisateurFormGroup, UtilisateurFormService } from './utilisateur-form
 })
 export class UtilisateurUpdate implements OnInit {
   readonly isSaving = signal(false);
+  readonly showPassword = signal(false);
   utilisateur: IUtilisateur | null = null;
 
   rolesSharedCollection = signal<IRole[]>([]);

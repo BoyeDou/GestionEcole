@@ -32,15 +32,9 @@ public class Classe implements Serializable {
     @Column(name = "nomclasse", nullable = false)
     private String nomclasse;
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-        name = "classe_matiere",
-        joinColumns = @JoinColumn(name = "classe_id"),
-        inverseJoinColumns = @JoinColumn(name = "matiere_id")
-    )
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "classe", cascade = CascadeType.ALL, orphanRemoval = true)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-    @JsonIgnoreProperties(value = { "classes", "enseignant" }, allowSetters = true)
-    private Set<Matiere> matieres = new HashSet<>();
+    private Set<ClasseMatiere> matieres = new HashSet<>();
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "classe")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
@@ -75,32 +69,32 @@ public class Classe implements Serializable {
         this.nomclasse = nomclasse;
     }
 
-    public Set<Matiere> getMatieres() {
+    public Set<ClasseMatiere> getMatieres() {
         return this.matieres;
     }
 
-    public void setMatieres(Set<Matiere> matieres) {
+    public void setMatieres(Set<ClasseMatiere> matieres) {
         if (this.matieres != null) {
-            this.matieres.forEach(matiere -> matiere.getClasses().remove(this));
+            this.matieres.forEach(affectation -> affectation.setClasse(null));
         }
         this.matieres = matieres == null ? new HashSet<>() : matieres;
-        this.matieres.forEach(matiere -> matiere.getClasses().add(this));
+        this.matieres.forEach(affectation -> affectation.setClasse(this));
     }
 
-    public Classe matieres(Set<Matiere> matieres) {
+    public Classe matieres(Set<ClasseMatiere> matieres) {
         this.setMatieres(matieres);
         return this;
     }
 
-    public Classe addMatiere(Matiere matiere) {
-        this.matieres.add(matiere);
-        matiere.getClasses().add(this);
+    public Classe addMatiere(ClasseMatiere affectation) {
+        this.matieres.add(affectation);
+        affectation.setClasse(this);
         return this;
     }
 
-    public Classe removeMatiere(Matiere matiere) {
-        this.matieres.remove(matiere);
-        matiere.getClasses().remove(this);
+    public Classe removeMatiere(ClasseMatiere affectation) {
+        this.matieres.remove(affectation);
+        affectation.setClasse(null);
         return this;
     }
 

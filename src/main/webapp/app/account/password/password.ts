@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { AccountService } from 'app/core/auth/account.service';
@@ -11,13 +12,16 @@ import { PasswordService } from './password.service';
 
 @Component({
   selector: 'jhi-password',
-  imports: [TranslateDirective, TranslateModule, ReactiveFormsModule, PasswordStrengthBar],
+  imports: [TranslateDirective, TranslateModule, ReactiveFormsModule, PasswordStrengthBar, FontAwesomeModule],
   templateUrl: './password.html',
 })
 export default class Password {
   readonly doNotMatch = signal(false);
   readonly error = signal(false);
   readonly success = signal(false);
+  readonly showCurrentPassword = signal(false);
+  readonly showNewPassword = signal(false);
+  readonly showConfirmPassword = signal(false);
   readonly account = inject(AccountService).account;
   passwordForm = new FormGroup({
     currentPassword: new FormControl('', { nonNullable: true, validators: Validators.required }),

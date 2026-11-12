@@ -1,10 +1,14 @@
-<div>
-  <h2 id="page-heading" data-cy="NoteHeading">
-    <span jhiTranslate="gestionEcoleApp.note.home.title">Notes</span>
+<div class="note-admin">
+  <header class="note-admin__header">
+    <div>
+      <span class="note-admin__eyebrow">{{ 'bulletinAdmin.eyebrow' | translate }}</span>
+      <h2 id="page-heading" data-cy="NoteHeading">{{ 'noteAdmin.title' | translate }}</h2>
+      <p>{{ 'noteAdmin.subtitle' | translate }}</p>
+    </div>
 
-    <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
-        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+    <div class="note-admin__actions">
+      <button class="btn btn-outline-secondary" type="button" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" aria-hidden="true" />
         <span jhiTranslate="gestionEcoleApp.note.home.refreshListLabel">Actualiser la liste</span>
       </button>
 
@@ -14,101 +18,130 @@
         class="btn btn-primary jh-create-entity create-note"
         [routerLink]="['/note/new']"
       >
-        <fa-icon icon="plus" />
-        <span jhiTranslate="gestionEcoleApp.note.home.createLabel">Créer un nouveau Note</span>
+        <fa-icon icon="plus" aria-hidden="true" />
+        <span jhiTranslate="gestionEcoleApp.note.home.createLabel">Créer une note</span>
       </button>
     </div>
-  </h2>
+  </header>
 
   <jhi-alert-error />
 
   <jhi-alert />
 
-  @if (notes().length === 0) {
+  <section class="note-admin__filters" aria-label="Filtres">
+    <div class="note-admin__field">
+      <label for="note-classe">{{ 'noteAdmin.classFilter' | translate }}</label>
+      <select id="note-classe" class="form-select" [value]="selectedClasseId() ?? ''" (change)="selectClasse($any($event.target).value)">
+        <option value="" [selected]="selectedClasseId() === null">{{ 'noteAdmin.allClasses' | translate }}</option>
+        @for (classe of classes(); track classe.id) {
+          <option [value]="classe.id" [selected]="classe.id === selectedClasseId()">{{ classe.nomclasse }}</option>
+        }
+      </select>
+    </div>
+    <div class="note-admin__field">
+      <label for="note-matiere-filter">{{ 'noteAdmin.subjectFilter' | translate }}</label>
+      <select id="note-matiere-filter" class="form-select" [value]="selectedMatiere()" (change)="selectMatiere($any($event.target).value)">
+        <option value="">{{ 'noteAdmin.allSubjects' | translate }}</option>
+        @for (matiere of matieresClasse(); track matiere) {
+          <option [value]="matiere">{{ matiere }}</option>
+        }
+      </select>
+    </div>
+    <div class="note-admin__stats">
+      <div class="note-admin__stat">
+        <span>{{ 'noteAdmin.notesCount' | translate }}</span>
+        <strong>{{ notesClasse().length }}</strong>
+      </div>
+      <div class="note-admin__stat">
+        <span>{{ 'noteAdmin.studentsWithNotes' | translate }}</span>
+        <strong>{{ elevesNotes() }}</strong>
+      </div>
+      <div class="note-admin__stat">
+        <span>{{ 'noteAdmin.classAverage' | translate }}</span>
+        <strong>{{ formatAverage(moyenneClasse()) }}<small>/20</small></strong>
+      </div>
+    </div>
+  </section>
+
+  @if (notesClasse().length === 0) {
     <div class="alert alert-warning" id="no-result">
-      <span jhiTranslate="gestionEcoleApp.note.home.notFound">Aucun Note trouvé</span>
+      <span>{{ 'noteAdmin.noNotes' | translate }}</span>
     </div>
   } @else {
     <div class="table-responsive table-entities" id="entities">
-      <table class="table table-striped" aria-describedby="page-heading">
+      <table class="table table-striped note-admin__table" aria-describedby="page-heading">
         <thead>
           <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
-            <th scope="col" jhiSortBy="id">
+            <th scope="col" jhiSortBy="eleve.matricule">
               <div class="d-flex">
-                <span jhiTranslate="global.field.id">ID</span>
-
+                <span jhiTranslate="noteAdmin.matricule">Matricule</span>
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
-            <th scope="col" jhiSortBy="valeur">
+            <th scope="col" jhiSortBy="eleve.nom">
               <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.note.valeur">Valeur</span>
-
+                <span jhiTranslate="noteAdmin.student">Élève</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="matiere.nommatiere">
+              <div class="d-flex">
+                <span jhiTranslate="noteAdmin.subject">Matière</span>
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
             <th scope="col" jhiSortBy="typenote">
               <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.note.typenote">Typenote</span>
-
+                <span jhiTranslate="noteAdmin.type">Type</span>
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
             <th scope="col" jhiSortBy="datenote">
               <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.note.datenote">Datenote</span>
-
+                <span jhiTranslate="noteAdmin.date">Date</span>
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
-            <th scope="col" jhiSortBy="semestre">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.note.semestre">Semestre</span>
-
+            <th scope="col" class="text-center" jhiSortBy="semestre">
+              <div class="d-flex justify-content-center">
+                <span jhiTranslate="noteAdmin.semester">Semestre</span>
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
-            <th scope="col" jhiSortBy="eleve.id">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.note.eleve">Eleve</span>
+            <th scope="col" class="text-end" jhiSortBy="valeur">
+              <div class="d-flex justify-content-end">
+                <span jhiTranslate="noteAdmin.value">Note</span>
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
-            <th scope="col"></th>
+            <th scope="col" class="text-end">{{ 'noteAdmin.actions' | translate }}</th>
           </tr>
         </thead>
         <tbody>
-          @for (note of notes(); track trackId(note)) {
+          @for (note of notesClasse(); track trackId(note)) {
             <tr data-cy="entityTable">
-              <td>
-                <a [routerLink]="['/note', note.id, 'view']">{{ note.id }}</a>
+              <td class="note-admin__matricule">
+                <strong>{{ note.eleve?.matricule || '—' }}</strong>
               </td>
-              <td>{{ note.valeur }}</td>
-              <td>{{ note.typenote }}</td>
-              <td>{{ note.datenote | formatMediumDate }}</td>
-              <td>{{ note.semestre }}</td>
-              <td>
-                @if (note.eleve) {
-                  <div>
-                    <a [routerLink]="['/eleve', note.eleve.id, 'view']">{{ note.eleve.id }}</a>
-                  </div>
-                }
+              <td class="note-admin__student">{{ note.eleve?.prenom }} {{ note.eleve?.nom }}</td>
+              <td>{{ note.matiere?.nommatiere || '—' }}</td>
+              <td>{{ note.typenote || '—' }}</td>
+              <td class="text-nowrap">{{ note.datenote | formatMediumDate }}</td>
+              <td class="text-center">{{ note.semestre }}</td>
+              <td class="text-end">
+                <strong>{{ note.valeur ?? '—' }}</strong>
+                <span class="note-admin__max">/20</span>
               </td>
               <td class="text-end">
                 <div class="btn-group">
-                  <a [routerLink]="['/note', note.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
-                    <fa-icon icon="eye" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Voir</span>
-                  </a>
-
                   <a [routerLink]="['/note', note.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
                     <fa-icon icon="pencil-alt" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editer</span>
+                    <span class="d-none d-lg-inline" jhiTranslate="entity.action.edit">Editer</span>
                   </a>
 
                   <button type="submit" (click)="delete(note)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
                     <fa-icon icon="times" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Supprimer</span>
+                    <span class="d-none d-lg-inline" jhiTranslate="entity.action.delete">Supprimer</span>
                   </button>
                 </div>
               </td>

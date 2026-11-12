@@ -2,13 +2,16 @@ package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.repository.EleveRepository;
+import com.mamadou.scolaire.security.AuthoritiesConstants;
 import com.mamadou.scolaire.service.MatriculeGenerator;
+import com.mamadou.scolaire.service.UserService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -38,8 +41,11 @@ public class EleveResource {
 
     private final EleveRepository eleveRepository;
 
-    public EleveResource(EleveRepository eleveRepository) {
+    private final UserService userService;
+
+    public EleveResource(EleveRepository eleveRepository, UserService userService) {
         this.eleveRepository = eleveRepository;
+        this.userService = userService;
     }
 
     /**
@@ -56,6 +62,7 @@ public class EleveResource {
             throw new BadRequestAlertException("A new eleve cannot already have an ID", ENTITY_NAME, "idexists");
         }
         appliquerMatricule(eleve);
+        creerCompte(eleve);
         eleve = eleveRepository.save(eleve);
         return ResponseEntity.created(new URI("/api/eleves/" + eleve.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, eleve.getId().toString()))
@@ -87,7 +94,11 @@ public class EleveResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        preserverLogins(eleve);
         appliquerMatricule(eleve);
+        if (eleve.getUserLogin() == null) {
+            creerCompte(eleve);
+        }
         eleve = eleveRepository.save(eleve);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, eleve.getId().toString()))
@@ -132,6 +143,9 @@ public class EleveResource {
                 updateIfPresent(existingEleve::setDatnaiss, eleve.getDatnaiss());
                 updateIfPresent(existingEleve::setAdresse, eleve.getAdresse());
                 appliquerMatricule(existingEleve);
+                if (existingEleve.getUserLogin() == null) {
+                    creerCompte(existingEleve);
+                }
 
                 return existingEleve;
             })
@@ -198,5 +212,38 @@ public class EleveResource {
             );
         }
         eleve.setMatricule(matricule);
+    }
+
+    /**
+     * Creates the login account of the student when it does not exist yet.
+     * The login is the matricule and the default password can be changed by the user later.
+     */
+    private void creerCompte(Eleve eleve) {
+        String login = eleve.getMatricule().toLowerCase(Locale.ROOT);
+        userService.createAccount(
+            login,
+            UserService.DEFAULT_ACCOUNT_PASSWORD,
+            eleve.getPrenom(),
+            eleve.getNom(),
+            login + "@douschool.local",
+            AuthoritiesConstants.ELEVE
+        );
+        eleve.setUserLogin(login);
+    }
+
+    /**
+     * Keeps the account links of the student when the update form does not send them.
+     */
+    private void preserverLogins(Eleve eleve) {
+        eleveRepository
+            .findById(eleve.getId())
+            .ifPresent(existing -> {
+                if (eleve.getUserLogin() == null) {
+                    eleve.setUserLogin(existing.getUserLogin());
+                }
+                if (eleve.getParentLogin() == null) {
+                    eleve.setParentLogin(existing.getParentLogin());
+                }
+            });
     }
 }

@@ -35,7 +35,9 @@
           <dd>
             @if (paiement()!.eleve) {
               <div>
-                <a [routerLink]="['/eleve', paiement()!.eleve?.id, 'view']">{{ paiementRef.eleve?.id }}</a>
+                <a [routerLink]="['/eleve', paiement()!.eleve?.id, 'view']">
+                  {{ paiementRef.eleve?.matricule }} — {{ paiementRef.eleve?.prenom }} {{ paiementRef.eleve?.nom }}
+                </a>
               </div>
             }
           </dd>

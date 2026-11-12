@@ -1,0 +1,203 @@
+<div class="emploi-admin">
+  <section class="emploi-hero" aria-labelledby="emploi-title">
+    <div class="emploi-hero__content">
+      <span class="emploi-hero__eyebrow">
+        <fa-icon icon="calendar-alt" aria-hidden="true" />
+        <span>{{ 'emploiDuTemps.eyebrow' | translate }}</span>
+      </span>
+      <h1 id="emploi-title">{{ 'emploiDuTemps.title' | translate }}</h1>
+      <p>{{ 'emploiDuTemps.subtitle' | translate }}</p>
+    </div>
+    <div class="emploi-hero__badge">
+      <strong>{{ numberEmplois() }}</strong>
+      <span>{{ 'emploiDuTemps.slotCount' | translate }}</span>
+    </div>
+  </section>
+
+  <section class="emploi-panel" aria-labelledby="emploi-panel-title">
+    <h2 id="emploi-panel-title" class="visually-hidden">{{ 'emploiDuTemps.title' | translate }}</h2>
+
+    <header class="emploi-panel__header">
+      <div class="emploi-field emploi-field--class">
+        <label for="emploi-classe">{{ 'emploiDuTemps.class' | translate }}</label>
+        <select
+          id="emploi-classe"
+          class="form-select"
+          [value]="selectedClasse()?.id ?? ''"
+          (change)="selectClasse($any($event.target).value)"
+        >
+          @for (classe of classes(); track classe.id) {
+            <option [value]="classe.id">{{ classe.nomclasse }}</option>
+          }
+        </select>
+      </div>
+      <div class="emploi-panel__actions">
+        <button type="button" class="btn btn-primary" (click)="startCreate()">
+          <fa-icon icon="plus" aria-hidden="true" />
+          {{ 'emploiDuTemps.newSlot' | translate }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="loading()" (click)="load()">
+          <fa-icon icon="sync" [animation]="loading() ? 'spin' : undefined" aria-hidden="true" />
+          {{ 'emploiDuTemps.refresh' | translate }}
+        </button>
+      </div>
+    </header>
+
+    @if (formOpen()) {
+      <form class="emploi-form" [formGroup]="form" (ngSubmit)="save()">
+        <div class="emploi-form__header">
+          <h3>
+            {{ (form.controls.id.value === null ? 'emploiDuTemps.createTitle' : 'emploiDuTemps.editTitle') | translate }}
+          </h3>
+          <span class="emploi-form__class">{{ selectedClasse()?.nomclasse }}</span>
+        </div>
+
+        <div class="emploi-form__grid">
+          <div class="emploi-field">
+            <label for="emploi-jour">{{ 'emploiDuTemps.day' | translate }}</label>
+            <select id="emploi-jour" class="form-select" formControlName="jour">
+              @for (jour of jours; track jour) {
+                <option [value]="jour">{{ 'emploiDuTemps.days.' + jour | translate }}</option>
+              }
+            </select>
+          </div>
+          <div class="emploi-field">
+            <label for="emploi-debut">{{ 'emploiDuTemps.start' | translate }}</label>
+            <input id="emploi-debut" type="time" class="form-control" formControlName="heureDebut" />
+          </div>
+          <div class="emploi-field">
+            <label for="emploi-fin">{{ 'emploiDuTemps.end' | translate }}</label>
+            <input id="emploi-fin" type="time" class="form-control" formControlName="heureFin" />
+          </div>
+          <div class="emploi-field">
+            <label for="emploi-matiere">{{ 'emploiDuTemps.subject' | translate }}</label>
+            <select id="emploi-matiere" class="form-select" formControlName="matiereId" (change)="onMatiereChange()">
+              @if (matieresClasse().length === 0) {
+                <option [ngValue]="null">—</option>
+              }
+              @for (matiere of matieresClasse(); track matiere.id) {
+                <option [ngValue]="matiere.id">
+                  {{ matiere.nommatiere }}
+                  @if (matiere.coefficient !== null && matiere.coefficient !== undefined) {
+                    ({{ 'emploiDuTemps.coefficientShort' | translate }} {{ matiere.coefficient }})
+                  }
+                </option>
+              }
+            </select>
+          </div>
+          <div class="emploi-field">
+            <label for="emploi-enseignant">{{ 'emploiDuTemps.teacher' | translate }}</label>
+            <select id="emploi-enseignant" class="form-select" formControlName="enseignantId">
+              <option [ngValue]="null">—</option>
+              @for (enseignant of enseignants(); track enseignant.id) {
+                <option [ngValue]="enseignant.id">{{ nomComplet(enseignant) }}</option>
+              }
+            </select>
+          </div>
+          <div class="emploi-field">
+            <label for="emploi-salle">{{ 'emploiDuTemps.room' | translate }}</label>
+            <input id="emploi-salle" type="text" class="form-control" formControlName="salle" />
+          </div>
+        </div>
+
+        @if (formError()) {
+          <p class="emploi-alert emploi-alert--error" role="alert">{{ formError() | translate }}</p>
+        }
+
+        <div class="emploi-form__actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            <fa-icon icon="save" aria-hidden="true" />
+            {{ (saving() ? 'emploiDuTemps.saving' : 'emploiDuTemps.save') | translate }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary" (click)="cancel()">
+            {{ 'emploiDuTemps.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (feedback()) {
+      <p class="emploi-alert emploi-alert--success" role="status">{{ feedback() | translate }}</p>
+    }
+
+    @if (loading()) {
+      <div class="emploi-state" role="status">
+        <span class="emploi-state__spinner" aria-hidden="true"></span>
+        <p>{{ 'emploiDuTemps.loading' | translate }}</p>
+      </div>
+    } @else if (loadError()) {
+      <div class="emploi-state emploi-state--error" role="alert">
+        <p>{{ 'emploiDuTemps.loadError' | translate }}</p>
+        <button type="button" class="btn btn-primary" (click)="load()">{{ 'emploiDuTemps.retry' | translate }}</button>
+      </div>
+    } @else if (classes().length === 0) {
+      <p class="emploi-state">{{ 'emploiDuTemps.noClasses' | translate }}</p>
+    } @else if (creneaux().length === 0) {
+      <div class="emploi-empty">
+        <fa-icon icon="calendar-alt" aria-hidden="true" />
+        <p>{{ 'emploiDuTemps.empty' | translate }}</p>
+        <button type="button" class="btn btn-primary" (click)="startCreate()">
+          <fa-icon icon="plus" aria-hidden="true" />
+          {{ 'emploiDuTemps.addFirst' | translate }}
+        </button>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="emploi-grid">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'emploiDuTemps.hours' | translate }}</th>
+              @for (jour of jours; track jour) {
+                <th scope="col">{{ 'emploiDuTemps.days.' + jour | translate }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (creneau of creneaux(); track creneau.debut + '-' + creneau.fin) {
+              <tr>
+                <th scope="row">{{ creneau.label }}</th>
+                @for (jour of jours; track jour) {
+                  <td>
+                    @for (emploi of coursPour(jour, creneau); track emploi.id) {
+                      <article class="emploi-slot">
+                        <strong>{{ emploi.matiere?.nommatiere || '—' }}</strong>
+                        @if (emploi.salle || nomEnseignant(emploi)) {
+                          <small>
+                            {{ emploi.salle }}{{ emploi.salle && nomEnseignant(emploi) ? ' · ' : '' }}{{ nomEnseignant(emploi) }}
+                          </small>
+                        }
+                        <div class="emploi-slot__actions">
+                          <button
+                            type="button"
+                            class="emploi-slot__button"
+                            (click)="startEdit(emploi)"
+                            [attr.aria-label]="('emploiDuTemps.edit' | translate) + ' ' + (emploi.matiere?.nommatiere ?? '')"
+                          >
+                            <fa-icon icon="pencil-alt" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            class="emploi-slot__button emploi-slot__button--danger"
+                            [disabled]="deletingId() === emploi.id"
+                            (click)="remove(emploi)"
+                            [attr.aria-label]="('emploiDuTemps.delete' | translate) + ' ' + (emploi.matiere?.nommatiere ?? '')"
+                          >
+                            <fa-icon icon="trash-alt" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </article>
+                    }
+                    <button type="button" class="emploi-slot__add" (click)="startCreate(jour, creneau)">
+                      <fa-icon icon="plus" aria-hidden="true" />
+                      {{ 'emploiDuTemps.add' | translate }}
+                    </button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

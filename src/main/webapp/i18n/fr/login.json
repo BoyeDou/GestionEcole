@@ -20,6 +20,14 @@
     "messages": {
       "error": {
         "authentication": "<strong>Erreur d'authentification !</strong> Veuillez vérifier vos identifiants de connexion.",
+        "authenticationTitle": "Erreur d'authentification !",
+        "authenticationMessage": "Veuillez vérifier vos identifiants de connexion.",
+        "remaining": "Mot de passe incorrect. Il vous reste {{ count }} tentatives avant la désactivation de votre compte.",
+        "remainingOne": "Mot de passe incorrect. Il vous reste 1 tentative avant la désactivation de votre compte.",
+        "deactivatedTitle": "Compte désactivé",
+        "deactivated": "Votre compte a été désactivé provisoirement. Contactez l'administrateur pour le réactiver.",
+        "cooldownTitle": "Trop de tentatives",
+        "cooldown": "Pour des raisons de sécurité, vous ne pouvez pas réessayer avant {{ time }}.",
         "server": {
           "title": "Serveur inaccessible",
           "message": "Impossible de joindre le serveur. Vérifiez que le backend est démarré, puis réessayez."

@@ -21,7 +21,7 @@ type PaiementFormGroupContent = {
   montant: FormControl<IPaiement['montant']>;
   datepaiement: FormControl<IPaiement['datepaiement']>;
   modepaiement: FormControl<IPaiement['modepaiement']>;
-  libelle: FormControl<IPaiement['libelle']>;
+  facture: FormControl<IPaiement['facture']>;
   eleve: FormControl<IPaiement['eleve']>;
 };
 
@@ -49,8 +49,8 @@ export class PaiementFormService {
         validators: [Validators.required],
       }),
       modepaiement: new FormControl(paiementRawValue.modepaiement),
-      libelle: new FormControl(paiementRawValue.libelle),
-      eleve: new FormControl(paiementRawValue.eleve),
+      facture: new FormControl(paiementRawValue.facture),
+      eleve: new FormControl(paiementRawValue.eleve, { validators: [Validators.required] }),
     });
   }
 

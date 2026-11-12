@@ -52,6 +52,50 @@
             Sélectionnez une ou plusieurs matières (Ctrl/Cmd + clic).
           </small>
         </div>
+
+        @if (editForm.controls.matiereIds.value.length > 0) {
+          <div class="mb-3">
+            <h3 class="h6 mb-3" jhiTranslate="gestionEcoleApp.classe.enseignantsParMatiere">Enseignant par matière</h3>
+
+            @for (matiereId of editForm.controls.matiereIds.value; track matiereId) {
+              @let matiere = matiereById(matiereId);
+              @if (matiere) {
+                @let enseignantsDisponibles = enseignantsPourMatiere(matiereId, matiere);
+                <div class="mb-3">
+                  <label class="form-label" [attr.for]="'field_enseignant_' + matiereId">
+                    {{ matiere.nommatiere }}
+                    @if (matiere.coefficient !== null && matiere.coefficient !== undefined) {
+                      <span class="text-muted">(coef. {{ matiere.coefficient }})</span>
+                    }
+                  </label>
+                  <select
+                    class="form-control"
+                    [id]="'field_enseignant_' + matiereId"
+                    [attr.data-cy]="'enseignantMatiere-' + matiereId"
+                    [name]="'enseignant_' + matiereId"
+                    [value]="enseignantSelection(matiereId) ?? ''"
+                    (change)="setEnseignant(matiereId, $event)"
+                  >
+                    <option value="">— Choisir un enseignant —</option>
+                    @for (enseignantOption of enseignantsDisponibles; track enseignantOption.id) {
+                      <option [value]="enseignantOption.id" [selected]="enseignantSelection(matiereId) === enseignantOption.id">
+                        {{ enseignantOption.matricule }} — {{ enseignantOption.prenom }} {{ enseignantOption.nom }}
+                        @if (estHorsSpecialite(enseignantOption, matiere)) {
+                          ({{ 'gestionEcoleApp.classe.specialiteDifferente' | translate }})
+                        }
+                      </option>
+                    }
+                  </select>
+                  @if (aucunEnseignantSpecialise(matiere)) {
+                    <small class="form-text text-warning" jhiTranslate="gestionEcoleApp.classe.aucunEnseignantSpecialite">
+                      Aucun enseignant n'a la spécialité correspondant à cette matière.
+                    </small>
+                  }
+                </div>
+              }
+            }
+          </div>
+        }
       </div>
 
       <div>

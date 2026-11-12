@@ -23,14 +23,6 @@ const bulletinRoute: Routes = [
     canActivate: [UserRouteAccessService],
   },
   {
-    path: 'new',
-    loadComponent: () => import('./update/bulletin-update').then(m => m.BulletinUpdate),
-    resolve: {
-      bulletin: BulletinResolve,
-    },
-    canActivate: [UserRouteAccessService],
-  },
-  {
     path: ':id/edit',
     loadComponent: () => import('./update/bulletin-update').then(m => m.BulletinUpdate),
     resolve: {

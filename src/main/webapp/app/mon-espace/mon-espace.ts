@@ -5,17 +5,41 @@ import { RouterLink } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 
+import { AccountService } from 'app/core/auth/account.service';
 import { Authority } from 'app/shared/jhipster/constants';
 import { TranslateDirective } from 'app/shared/language';
 
 import Bulletin from './bulletin/bulletin';
-import { BulletinInfo, ClasseDetail, EleveInfo, MonEspace as MonEspaceData, PaiementEleve } from './mon-espace.model';
+import {
+  AbsenceInfo,
+  BulletinInfo,
+  ClasseDetail,
+  CoursInfo,
+  EleveInfo,
+  MatiereInfo,
+  MonEspace as MonEspaceData,
+  PaiementEleve,
+} from './mon-espace.model';
 import { MonEspaceService } from './mon-espace.service';
 
 interface NoteFeedback {
   eleveId: number;
   type: 'success' | 'error';
 }
+
+interface AbsenceFeedback {
+  eleveId: number | null;
+  type: 'success' | 'error';
+  message: string;
+}
+
+interface Creneau {
+  debut: string;
+  fin: string;
+  label: string;
+}
+
+const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'] as const;
 
 @Component({
   selector: 'jhi-mon-espace',
@@ -24,11 +48,22 @@ interface NoteFeedback {
   imports: [TranslateDirective, TranslateModule, RouterLink, FontAwesomeModule, ReactiveFormsModule, Bulletin],
 })
 export default class MonEspace implements OnInit {
+  readonly account = inject(AccountService).account;
+
   readonly data = signal<MonEspaceData | null>(null);
   readonly loading = signal(true);
   readonly loadError = signal(false);
 
-  readonly isAdmin = computed(() => this.hasRole(Authority.ADMIN));
+  /** Prénom de l'utilisateur connecté, avec le login en repli si le prénom est absent. */
+  readonly displayName = computed(() => {
+    const firstName = this.account()?.firstName?.trim() ?? '';
+    return firstName !== '' ? firstName : (this.data()?.login ?? '');
+  });
+
+  /** L'administration et la direction partagent la vue d'ensemble de l'etablissement. */
+  readonly isAdmin = computed(() => this.hasRole(Authority.ADMIN) || this.hasRole(Authority.DIRECTION));
+  /** Seul l'administrateur gere les comptes et les parametres systeme. */
+  readonly isFullAdmin = computed(() => this.hasRole(Authority.ADMIN));
   readonly isProfesseur = computed(() => this.hasRole(Authority.PROFESSEUR));
   readonly isEleve = computed(() => this.hasRole(Authority.ELEVE));
   readonly isParent = computed(() => this.hasRole(Authority.PARENT));
@@ -47,6 +82,31 @@ export default class MonEspace implements OnInit {
   readonly classesWithData = computed<ClasseDetail[]>(() =>
     (this.data()?.classesDetail ?? []).filter(classe => classe.eleves.length > 0 || classe.cours.length > 0),
   );
+
+  /** Matieres de la classe que le professeur connecte peut reellement noter. */
+  readonly matieresEnseignant = computed<MatiereInfo[]>(() => {
+    const classe = this.selectedClasse();
+    return classe ? this.matieresPourClasse(classe) : [];
+  });
+
+  readonly jours = JOURS;
+
+  /** Creneaux horaires de la classe, tries, pour construire la grille de l'emploi du temps. */
+  readonly creneauxEmploi = computed<Creneau[]>(() => {
+    const creneaux = new Map<string, Creneau>();
+    for (const cours of this.selectedClasse()?.cours ?? []) {
+      const debut = this.normaliserHeure(cours.heureDebut);
+      const fin = this.normaliserHeure(cours.heureFin);
+      if (!debut || !fin) {
+        continue;
+      }
+      const cle = `${debut}-${fin}`;
+      if (!creneaux.has(cle)) {
+        creneaux.set(cle, { debut, fin, label: `${this.formatHeure(debut)} - ${this.formatHeure(fin)}` });
+      }
+    }
+    return [...creneaux.values()].sort((a, b) => a.debut.localeCompare(b.debut));
+  });
 
   readonly selectedBulletinEleveId = signal<number | null>(null);
   readonly selectedEnfantId = signal<number | null>(null);
@@ -96,11 +156,28 @@ export default class MonEspace implements OnInit {
     typenote: inject(FormBuilder).nonNullable.control('Devoir'),
     datenote: inject(FormBuilder).nonNullable.control(this.today()),
     semestre: inject(FormBuilder).nonNullable.control(1),
+    matiereId: inject(FormBuilder).control<number | null>(null),
   });
 
   readonly noteValues = signal<Record<number, string>>({});
   readonly savingEleveId = signal<number | null>(null);
   readonly feedback = signal<NoteFeedback | null>(null);
+
+  readonly absenceMeta = inject(FormBuilder).group({
+    dateabsence: inject(FormBuilder).nonNullable.control(this.today()),
+    motif: inject(FormBuilder).nonNullable.control(''),
+    nbrheures: inject(FormBuilder).control<number | null>(null),
+  });
+
+  readonly savingAbsenceEleveId = signal<number | null>(null);
+  readonly deletingAbsenceId = signal<number | null>(null);
+  readonly absenceFeedback = signal<AbsenceFeedback | null>(null);
+
+  /** Absences des eleves de la classe selectionnee, de la plus recente a la plus ancienne. */
+  readonly absencesClasse = computed<AbsenceInfo[]>(() => {
+    const eleveIds = new Set((this.selectedClasse()?.eleves ?? []).map(eleve => eleve.id));
+    return (this.data()?.absences ?? []).filter(absence => absence.eleveId != null && eleveIds.has(absence.eleveId));
+  });
 
   private readonly monEspaceService = inject(MonEspaceService);
 
@@ -128,8 +205,10 @@ export default class MonEspace implements OnInit {
     this.selectedClasseId.set(id);
     const classe = this.data()?.classesDetail.find(item => item.id === id);
     this.selectedBulletinEleveId.set(this.firstOrNull(classe?.eleves ?? [])?.id ?? null);
+    this.noteMeta.controls.matiereId.setValue(classe ? (this.matieresPourClasse(classe)[0]?.id ?? null) : null);
     this.noteValues.set({});
     this.feedback.set(null);
+    this.absenceFeedback.set(null);
   }
 
   selectBulletinEleve(value: string | number): void {
@@ -147,6 +226,16 @@ export default class MonEspace implements OnInit {
   openBulletin(eleveId: number): void {
     this.selectedBulletinEleveId.set(eleveId);
     document.getElementById('bulletin-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  coursPour(jour: string, creneau: Creneau): CoursInfo[] {
+    const jourNormalise = this.normaliserTexte(jour);
+    return (this.selectedClasse()?.cours ?? []).filter(
+      cours =>
+        this.normaliserTexte(cours.jour) === jourNormalise &&
+        this.normaliserHeure(cours.heureDebut) === creneau.debut &&
+        this.normaliserHeure(cours.heureFin) === creneau.fin,
+    );
   }
 
   noteValue(eleveId: number): string {
@@ -167,6 +256,10 @@ export default class MonEspace implements OnInit {
     }
 
     const meta = this.noteMeta.getRawValue();
+    if (meta.matiereId === null) {
+      this.feedback.set({ eleveId: eleve.id, type: 'error' });
+      return;
+    }
     this.savingEleveId.set(eleve.id);
     this.monEspaceService
       .createNote({
@@ -175,6 +268,7 @@ export default class MonEspace implements OnInit {
         typenote: meta.typenote,
         datenote: meta.datenote,
         semestre: meta.semestre,
+        matiereId: meta.matiereId,
       })
       .subscribe({
         next: () => {
@@ -188,6 +282,56 @@ export default class MonEspace implements OnInit {
           this.feedback.set({ eleveId: eleve.id, type: 'error' });
         },
       });
+  }
+
+  saveAbsence(eleve: EleveInfo): void {
+    this.absenceFeedback.set(null);
+    const meta = this.absenceMeta.getRawValue();
+    const nbrheures = meta.nbrheures;
+    if (!meta.dateabsence) {
+      this.absenceFeedback.set({ eleveId: eleve.id, type: 'error', message: 'monEspace.teacher.absenceDateError' });
+      return;
+    }
+    if (nbrheures !== null && (!Number.isFinite(nbrheures) || nbrheures < 1 || nbrheures > 12)) {
+      this.absenceFeedback.set({ eleveId: eleve.id, type: 'error', message: 'monEspace.teacher.absenceHoursError' });
+      return;
+    }
+
+    this.savingAbsenceEleveId.set(eleve.id);
+    this.monEspaceService
+      .createAbsence({
+        eleveId: eleve.id,
+        dateabsence: meta.dateabsence,
+        motif: meta.motif.trim() === '' ? null : meta.motif.trim(),
+        nbrheures,
+      })
+      .subscribe({
+        next: () => {
+          this.savingAbsenceEleveId.set(null);
+          this.absenceFeedback.set({ eleveId: eleve.id, type: 'success', message: 'monEspace.teacher.absenceSaved' });
+          this.refresh();
+        },
+        error: () => {
+          this.savingAbsenceEleveId.set(null);
+          this.absenceFeedback.set({ eleveId: eleve.id, type: 'error', message: 'monEspace.teacher.absenceError' });
+        },
+      });
+  }
+
+  removeAbsence(absence: AbsenceInfo): void {
+    this.absenceFeedback.set(null);
+    this.deletingAbsenceId.set(absence.id);
+    this.monEspaceService.deleteAbsence(absence.id).subscribe({
+      next: () => {
+        this.deletingAbsenceId.set(null);
+        this.absenceFeedback.set({ eleveId: null, type: 'success', message: 'monEspace.teacher.absenceDeleted' });
+        this.refresh();
+      },
+      error: () => {
+        this.deletingAbsenceId.set(null);
+        this.absenceFeedback.set({ eleveId: null, type: 'error', message: 'monEspace.teacher.absenceDeleteError' });
+      },
+    });
   }
 
   bulletinOf(eleveId?: number | null): BulletinInfo | null {
@@ -230,6 +374,9 @@ export default class MonEspace implements OnInit {
     if (!classe?.eleves.some(eleve => eleve.id === this.selectedBulletinEleveId())) {
       this.selectedBulletinEleveId.set(this.firstOrNull(classe?.eleves ?? [])?.id ?? null);
     }
+    if (!classe?.matieres.some(matiere => matiere.id === this.noteMeta.controls.matiereId.value)) {
+      this.noteMeta.controls.matiereId.setValue(classe ? (this.matieresPourClasse(classe)[0]?.id ?? null) : null);
+    }
 
     if (!data.enfants.some(enfant => enfant.id === this.selectedEnfantId())) {
       this.selectedEnfantId.set(this.firstOrNull(data.enfants)?.id ?? null);
@@ -252,6 +399,43 @@ export default class MonEspace implements OnInit {
     );
   }
 
+  /**
+   * Matieres de la classe correspondant a la specialite du professeur connecte.
+   * Un professeur ne peut saisir des notes que dans sa matiere de specialite.
+   */
+  private matieresPourClasse(classe: ClasseDetail): MatiereInfo[] {
+    const specialite = this.normaliserSpecialite(this.data()?.enseignant?.specialite);
+    if (!specialite) {
+      return [];
+    }
+    return classe.matieres.filter(matiere => this.normaliserSpecialite(matiere.nommatiere) === specialite);
+  }
+
+  private normaliserSpecialite(value?: string | null): string {
+    return (value ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase();
+  }
+
+  private normaliserTexte(value?: string | null): string {
+    return this.normaliserSpecialite(value);
+  }
+
+  private normaliserHeure(value?: string | null): string {
+    if (!value) {
+      return '';
+    }
+    const [heures, minutes = '00'] = value.trim().split(':');
+    return `${heures.padStart(2, '0')}:${minutes.padStart(2, '0')}`;
+  }
+
+  private formatHeure(value: string): string {
+    const [heures, minutes = '00'] = value.split(':');
+    return minutes === '00' ? `${Number(heures)}H` : `${Number(heures)}H${minutes}`;
+  }
+
   private firstOrNull<T>(items: readonly T[]): T | null {
     for (const item of items) {
       return item;
@@ -266,6 +450,7 @@ export default class MonEspace implements OnInit {
   private roleKey(role: string): string {
     const keys: Record<string, string> = {
       ROLE_ADMIN: 'monEspace.roles.admin',
+      ROLE_DIRECTION: 'monEspace.roles.direction',
       ROLE_PROFESSEUR: 'monEspace.roles.professeur',
       ROLE_ELEVE: 'monEspace.roles.eleve',
       ROLE_PARENT: 'monEspace.roles.parent',

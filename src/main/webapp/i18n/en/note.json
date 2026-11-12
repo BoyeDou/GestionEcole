@@ -4,9 +4,9 @@
       "home": {
         "title": "Notes",
         "refreshListLabel": "Refresh list",
-        "createLabel": "Create a new Note",
-        "createOrEditLabel": "Create or edit a Note",
-        "notFound": "No Notes found"
+        "createLabel": "Create a grade",
+        "createOrEditLabel": "Create or edit a grade",
+        "notFound": "No grades found"
       },
       "created": "A new Note is created with identifier {{ param }}",
       "updated": "A Note is updated with identifier {{ param }}",
@@ -19,10 +19,12 @@
       },
       "id": "ID",
       "valeur": "Valeur",
+      "valeurRange": "The grade must be between 0 and 20.",
       "typenote": "Typenote",
       "datenote": "Datenote",
       "semestre": "Semestre",
       "classe": "Classe",
+      "matiere": "Subject",
       "eleve": "Eleve"
     }
   }

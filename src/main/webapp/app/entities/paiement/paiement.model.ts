@@ -8,7 +8,27 @@ export interface IPaiement {
   datepaiement?: dayjs.Dayjs | null;
   modepaiement?: string | null;
   libelle?: string | null;
+  facture?: string | null;
   eleve?: IEleve | null;
+}
+
+export interface IFacture {
+  code: string;
+  libelle: string;
+  montant: number;
+  payee: boolean;
+  paiementId?: number | null;
+  datepaiement?: string | null;
+}
+
+export interface IFacturesEleve {
+  eleve: {
+    id: number;
+    matricule?: string | null;
+    prenom?: string | null;
+    nom?: string | null;
+  };
+  factures: IFacture[];
 }
 
 export type NewPaiement = Omit<IPaiement, 'id'> & { id: null };

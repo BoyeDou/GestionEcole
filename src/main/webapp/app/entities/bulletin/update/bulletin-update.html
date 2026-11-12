@@ -47,7 +47,7 @@
           <select class="form-control" id="field_eleve" data-cy="eleve" name="eleve" formControlName="eleve" [compareWith]="compareEleve">
             <option [ngValue]="null"></option>
             @for (eleveOption of elevesSharedCollection(); track $index) {
-              <option [ngValue]="eleveOption">{{ eleveOption.id }}</option>
+              <option [ngValue]="eleveOption">{{ eleveOption.matricule }} — {{ eleveOption.prenom }} {{ eleveOption.nom }}</option>
             }
           </select>
         </div>

@@ -1,6 +1,7 @@
 package com.mamadou.scolaire.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.mamadou.scolaire.security.StringCryptoConverter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serial;
@@ -37,11 +38,17 @@ public class Paiement implements Serializable {
     @Column(name = "datepaiement", nullable = false)
     private LocalDate datepaiement;
 
+    @Convert(converter = StringCryptoConverter.class)
     @Column(name = "modepaiement")
     private String modepaiement;
 
+    @Convert(converter = StringCryptoConverter.class)
     @Column(name = "libelle")
     private String libelle;
+
+    /** Code de la facture payee (INSCRIPTION, MENSUALITE_10, ...). */
+    @Column(name = "facture", length = 50)
+    private String facture;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "paiement")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
@@ -119,6 +126,19 @@ public class Paiement implements Serializable {
         this.libelle = libelle;
     }
 
+    public String getFacture() {
+        return this.facture;
+    }
+
+    public Paiement facture(String facture) {
+        this.setFacture(facture);
+        return this;
+    }
+
+    public void setFacture(String facture) {
+        this.facture = facture;
+    }
+
     public Set<AnneeScolaire> getAnneeScolaires() {
         return this.anneeScolaires;
     }
@@ -191,6 +211,7 @@ public class Paiement implements Serializable {
             ", datepaiement='" + getDatepaiement() + "'" +
             ", modepaiement='" + getModepaiement() + "'" +
             ", libelle='" + getLibelle() + "'" +
+            ", facture='" + getFacture() + "'" +
             "}";
     }
 }

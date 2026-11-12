@@ -28,24 +28,22 @@ class ClasseTest {
 
     @Test
     void matieresTest() {
-        Classe classe = getClasseRandomSampleGenerator();
+        Classe classe = getClasseSample1();
         Matiere matiereBack = getMatiereRandomSampleGenerator();
+        ClasseMatiere affectation = new ClasseMatiere(classe, matiereBack, null);
 
-        classe.addMatiere(matiereBack);
-        assertThat(classe.getMatieres()).containsOnly(matiereBack);
-        assertThat(matiereBack.getClasses()).containsOnly(classe);
+        classe.addMatiere(affectation);
+        assertThat(classe.getMatieres()).containsOnly(affectation);
+        assertThat(affectation.getClasse()).isEqualTo(classe);
 
-        classe.removeMatiere(matiereBack);
-        assertThat(classe.getMatieres()).doesNotContain(matiereBack);
-        assertThat(matiereBack.getClasses()).doesNotContain(classe);
+        classe.removeMatiere(affectation);
+        assertThat(classe.getMatieres()).doesNotContain(affectation);
 
-        classe.matieres(new HashSet<>(Set.of(matiereBack)));
-        assertThat(classe.getMatieres()).containsOnly(matiereBack);
-        assertThat(matiereBack.getClasses()).containsOnly(classe);
+        classe.matieres(new HashSet<>(Set.of(affectation)));
+        assertThat(classe.getMatieres()).containsOnly(affectation);
 
         classe.setMatieres(new HashSet<>());
-        assertThat(classe.getMatieres()).doesNotContain(matiereBack);
-        assertThat(matiereBack.getClasses()).doesNotContain(classe);
+        assertThat(classe.getMatieres()).doesNotContain(affectation);
     }
 
     @Test

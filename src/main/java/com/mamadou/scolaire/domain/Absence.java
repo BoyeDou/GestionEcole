@@ -1,6 +1,7 @@
 package com.mamadou.scolaire.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.mamadou.scolaire.security.StringCryptoConverter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serial;
@@ -33,6 +34,7 @@ public class Absence implements Serializable {
     @Column(name = "dateabsence", nullable = false)
     private LocalDate dateabsence;
 
+    @Convert(converter = StringCryptoConverter.class)
     @Column(name = "motif")
     private String motif;
 

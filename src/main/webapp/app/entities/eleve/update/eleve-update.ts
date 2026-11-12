@@ -24,6 +24,20 @@ export class EleveUpdate implements OnInit {
   readonly isSaving = signal(false);
   eleve: IEleve | null = null;
 
+  /** Empêche de sélectionner une date de naissance dans le futur. */
+  readonly maxDate = {
+    year: new Date().getFullYear(),
+    month: new Date().getMonth() + 1,
+    day: new Date().getDate(),
+  };
+
+  /** Permet de remonter jusqu'à 100 ans en arrière dans la liste des années. */
+  readonly minDate = {
+    year: new Date().getFullYear() - 100,
+    month: 1,
+    day: 1,
+  };
+
   protected eleveService = inject(EleveService);
   protected eleveFormService = inject(EleveFormService);
   protected activatedRoute = inject(ActivatedRoute);

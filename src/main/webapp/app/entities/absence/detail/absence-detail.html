@@ -31,7 +31,9 @@
           <dd>
             @if (absence()!.eleve) {
               <div>
-                <a [routerLink]="['/eleve', absence()!.eleve?.id, 'view']">{{ absenceRef.eleve?.id }}</a>
+                <a [routerLink]="['/eleve', absence()!.eleve?.id, 'view']">
+                  {{ absenceRef.eleve?.matricule }} — {{ absenceRef.eleve?.prenom }} {{ absenceRef.eleve?.nom }}
+                </a>
               </div>
             }
           </dd>

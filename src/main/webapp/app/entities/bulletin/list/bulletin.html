@@ -1,121 +1,255 @@
-<div>
-  <h2 id="page-heading" data-cy="BulletinHeading">
-    <span jhiTranslate="gestionEcoleApp.bulletin.home.title">Bulletins</span>
-
-    <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
-        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
-        <span jhiTranslate="gestionEcoleApp.bulletin.home.refreshListLabel">Actualiser la liste</span>
-      </button>
-
-      <button
-        id="jh-create-entity"
-        data-cy="entityCreateButton"
-        class="btn btn-primary jh-create-entity create-bulletin"
-        [routerLink]="['/bulletin/new']"
-      >
-        <fa-icon icon="plus" />
-        <span jhiTranslate="gestionEcoleApp.bulletin.home.createLabel">Créer un nouveau Bulletin</span>
-      </button>
+<div class="bulletin-admin">
+  <section class="bulletin-hero" aria-labelledby="bulletins-title">
+    <div>
+      <span class="bulletin-hero__eyebrow">
+        <fa-icon icon="file-alt" aria-hidden="true" />
+        <span>{{ 'bulletinAdmin.eyebrow' | translate }}</span>
+      </span>
+      <h1 id="bulletins-title">{{ 'bulletinAdmin.title' | translate }}</h1>
+      <p>{{ 'bulletinAdmin.subtitle' | translate }}</p>
     </div>
-  </h2>
+    <div class="bulletin-hero__badge">
+      <strong>{{ rows().length }}</strong>
+      <span>{{ 'bulletinAdmin.students' | translate }}</span>
+    </div>
+  </section>
 
-  <jhi-alert-error />
-
-  <jhi-alert />
-
-  @if (bulletins().length === 0) {
-    <div class="alert alert-warning" id="no-result">
-      <span jhiTranslate="gestionEcoleApp.bulletin.home.notFound">Aucun Bulletin trouvé</span>
+  @if (loading()) {
+    <div class="bulletin-state" role="status">
+      <span class="bulletin-state__spinner" aria-hidden="true"></span>
+      <p>{{ 'bulletinAdmin.loading' | translate }}</p>
+    </div>
+  } @else if (loadError()) {
+    <div class="bulletin-state bulletin-state--error" role="alert">
+      <p>{{ 'bulletinAdmin.loadError' | translate }}</p>
+      <button type="button" class="btn btn-primary" (click)="load()">{{ 'bulletinAdmin.retry' | translate }}</button>
     </div>
   } @else {
-    <div class="table-responsive table-entities" id="entities">
-      <table class="table table-striped" aria-describedby="page-heading">
-        <thead>
-          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
-            <th scope="col" jhiSortBy="id">
-              <div class="d-flex">
-                <span jhiTranslate="global.field.id">ID</span>
+    <section class="bulletin-panel">
+      <header class="bulletin-panel__header">
+        <div class="bulletin-field">
+          <label for="bulletin-classe">{{ 'bulletinAdmin.class' | translate }}</label>
+          <select
+            id="bulletin-classe"
+            class="form-select"
+            [value]="selectedClasse()?.id ?? ''"
+            (change)="selectClasse($any($event.target).value)"
+          >
+            @for (classe of classes(); track classe.id) {
+              <option [value]="classe.id" [selected]="classe.id === selectedClasse()?.id">
+                {{ classe.nomclasse }} — {{ classe.effectif ?? 0 }} {{ 'bulletinAdmin.students' | translate }}
+              </option>
+            }
+          </select>
+        </div>
+        <div class="bulletin-panel__actions">
+          <button type="button" class="btn btn-primary" (click)="printClasse()">
+            <fa-icon icon="print" aria-hidden="true" />
+            {{ 'bulletinAdmin.printClass' | translate }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary" (click)="load()">
+            <fa-icon icon="sync" aria-hidden="true" />
+            {{ 'bulletinAdmin.refresh' | translate }}
+          </button>
+        </div>
+      </header>
 
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="semestre">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.bulletin.semestre">Semestre</span>
+      <div class="bulletin-stats">
+        <article class="bulletin-stat">
+          <span>{{ 'bulletinAdmin.students' | translate }}</span>
+          <strong>{{ rows().length }}</strong>
+        </article>
+        <article class="bulletin-stat">
+          <span>{{ 'bulletinAdmin.available' | translate }}</span>
+          <strong>{{ bulletinsDisponibles() }}</strong>
+        </article>
+        <article class="bulletin-stat">
+          <span>{{ 'bulletinAdmin.classAverage' | translate }}</span>
+          <strong>{{ formatAverage(moyenneClasse()) }}<small>/20</small></strong>
+        </article>
+      </div>
 
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="moyenne">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.bulletin.moyenne">Moyenne</span>
+      @if (feedback()) {
+        <p class="bulletin-alert" role="status">{{ feedback() | translate }}</p>
+      }
 
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="rang">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.bulletin.rang">Rang</span>
+      @if (rows().length === 0) {
+        <p class="bulletin-empty">{{ 'bulletinAdmin.noStudents' | translate }}</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="bulletin-admin-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'bulletinAdmin.matricule' | translate }}</th>
+                <th scope="col">{{ 'bulletinAdmin.student' | translate }}</th>
+                <th scope="col" class="text-center">{{ 'bulletinAdmin.semestre1' | translate }}</th>
+                <th scope="col" class="text-center">{{ 'bulletinAdmin.semestre2' | translate }}</th>
+                <th scope="col" class="text-center">{{ 'bulletinAdmin.average' | translate }}</th>
+                <th scope="col" class="text-center">{{ 'bulletinAdmin.rank' | translate }}</th>
+                <th scope="col" class="text-center">{{ 'bulletinAdmin.absences' | translate }}</th>
+                <th scope="col" class="text-end">{{ 'bulletinAdmin.actions' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.eleve.id) {
+                <tr [class.is-selected]="row.eleve.id === selectedRow()?.eleve?.id">
+                  <td>
+                    <strong>{{ row.eleve.matricule || '—' }}</strong>
+                  </td>
+                  <td class="bulletin-admin-table__name">
+                    {{ row.eleve.prenom }} {{ row.eleve.nom }}
+                    @if (!row.bulletin || row.bulletin.nombreNotes === 0) {
+                      <span class="bulletin-badge bulletin-badge--muted">{{ 'bulletinAdmin.noNotesStatus' | translate }}</span>
+                    }
+                  </td>
+                  <td class="text-center">{{ formatAverage(moyenneSemestre(row, 1)) }}</td>
+                  <td class="text-center">{{ formatAverage(moyenneSemestre(row, 2)) }}</td>
+                  <td class="text-center">
+                    <strong>{{ formatAverage(row.bulletin?.moyenne) }}</strong>
+                  </td>
+                  <td class="text-center">{{ formatRank(row.bulletin?.rang) }}</td>
+                  <td class="text-center">{{ row.bulletin ? (row.bulletin.nombreAbsences ?? 0) : '—' }}</td>
+                  <td class="text-end bulletin-admin-table__actions">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="selectEleve(row)">
+                      <fa-icon icon="eye" aria-hidden="true" />
+                      {{ 'bulletinAdmin.view' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary"
+                      [disabled]="!row.bulletin || row.bulletin.nombreNotes === 0"
+                      (click)="printBulletin(row)"
+                    >
+                      <fa-icon icon="print" aria-hidden="true" />
+                      {{ 'bulletinAdmin.print' | translate }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
 
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="appreciation">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.bulletin.appreciation">Appreciation</span>
+    @if (selectedRow(); as row) {
+      <section id="bulletin-detail" class="bulletin-panel bulletin-detail" aria-labelledby="bulletin-detail-title">
+        <header class="bulletin-detail__header">
+          <div>
+            <span class="bulletin-detail__eyebrow">{{ selectedClasse()?.nomclasse }}</span>
+            <h2 id="bulletin-detail-title">{{ row.eleve.prenom }} {{ row.eleve.nom }}</h2>
+            <p>
+              {{ 'bulletinAdmin.matricule' | translate }} : <strong>{{ row.eleve.matricule || '—' }}</strong>
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="!row.bulletin || row.bulletin.nombreNotes === 0"
+            (click)="printBulletin(row)"
+          >
+            <fa-icon icon="print" aria-hidden="true" />
+            {{ 'bulletinAdmin.print' | translate }}
+          </button>
+        </header>
 
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="eleve.id">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.bulletin.eleve">Eleve</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (bulletin of bulletins(); track trackId(bulletin)) {
-            <tr data-cy="entityTable">
-              <td>
-                <a [routerLink]="['/bulletin', bulletin.id, 'view']">{{ bulletin.id }}</a>
-              </td>
-              <td>{{ bulletin.semestre }}</td>
-              <td>{{ bulletin.moyenne }}</td>
-              <td>{{ bulletin.rang }}</td>
-              <td>{{ bulletin.appreciation }}</td>
-              <td>
-                @if (bulletin.eleve) {
-                  <div>
-                    <a [routerLink]="['/eleve', bulletin.eleve.id, 'view']">{{ bulletin.eleve.id }}</a>
+        @if (!row.bulletin || row.bulletin.nombreNotes === 0) {
+          <p class="bulletin-empty">{{ 'bulletinAdmin.noBulletin' | translate }}</p>
+        } @else {
+          <div class="bulletin-detail__summary">
+            <div>
+              <span>{{ 'bulletinAdmin.generalAverage' | translate }}</span>
+              <strong>{{ formatAverage(row.bulletin.moyenne) }}<small>/20</small></strong>
+            </div>
+            <div>
+              <span>{{ 'bulletinAdmin.notesCount' | translate }}</span>
+              <strong>{{ row.bulletin.nombreNotes }}</strong>
+            </div>
+            <div>
+              <span>{{ 'bulletinAdmin.rank' | translate }}</span>
+              <strong>{{ formatRank(row.bulletin.rang) }}</strong>
+            </div>
+            <div>
+              <span>{{ 'bulletinAdmin.absences' | translate }}</span>
+              <strong>{{ row.bulletin.nombreAbsences ?? 0 }}</strong>
+            </div>
+          </div>
+
+          @for (semestre of row.bulletin.semestres; track semestre.semestre) {
+            <article class="bulletin-semester">
+              <header class="bulletin-semester__header">
+                <h3>{{ 'bulletinAdmin.semester' | translate: { number: semestre.semestre } }}</h3>
+                <div class="bulletin-semester__tools">
+                  <div class="bulletin-semester__average">
+                    <span>{{ 'bulletinAdmin.average' | translate }}</span>
+                    <strong>{{ formatAverage(semestre.moyenne) }}<small>/20</small></strong>
                   </div>
-                }
-              </td>
-              <td class="text-end">
-                <div class="btn-group">
-                  <a [routerLink]="['/bulletin', bulletin.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
-                    <fa-icon icon="eye" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Voir</span>
-                  </a>
-
-                  <a [routerLink]="['/bulletin', bulletin.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
-                    <fa-icon icon="pencil-alt" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editer</span>
-                  </a>
-
-                  <button type="submit" (click)="delete(bulletin)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
-                    <fa-icon icon="times" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Supprimer</span>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="printSemestre(row, semestre.semestre)">
+                    <fa-icon icon="print" aria-hidden="true" />
+                    {{ 'bulletinAdmin.printSemester' | translate }}
                   </button>
                 </div>
-              </td>
-            </tr>
+              </header>
+
+              <div class="bulletin-appreciation">
+                <span class="bulletin-appreciation__label">{{ 'bulletinAdmin.appreciation' | translate }}</span>
+                @if (isEditing(row, semestre)) {
+                  <input
+                    class="form-control bulletin-appreciation__input"
+                    type="text"
+                    [ngModel]="draft()"
+                    (ngModelChange)="draft.set($event)"
+                    [placeholder]="'bulletinAdmin.appreciationPlaceholder' | translate"
+                  />
+                  <button type="button" class="btn btn-sm btn-primary" [disabled]="saving()" (click)="saveAppreciation(row, semestre)">
+                    {{ (saving() ? 'bulletinAdmin.saving' : 'bulletinAdmin.save') | translate }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelEdit()">
+                    {{ 'bulletinAdmin.cancel' | translate }}
+                  </button>
+                } @else {
+                  <span class="bulletin-appreciation__value">{{ appreciationLabel(semestre.appreciation) }}</span>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="startEdit(row, semestre)">
+                    <fa-icon icon="pencil-alt" aria-hidden="true" />
+                    {{ 'bulletinAdmin.editAppreciation' | translate }}
+                  </button>
+                }
+              </div>
+
+              <div class="table-responsive">
+                <table class="bulletin-matiere-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ 'bulletinAdmin.subject' | translate }}</th>
+                      <th scope="col" class="text-center">{{ 'bulletinAdmin.coefficient' | translate }}</th>
+                      <th scope="col" class="text-end">{{ 'bulletinAdmin.devoirAverage' | translate }}</th>
+                      <th scope="col" class="text-end">{{ 'bulletinAdmin.composition' | translate }}</th>
+                      <th scope="col" class="text-end">{{ 'bulletinAdmin.subjectAverage' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (matiere of semestre.matieres; track matiere.matiereId) {
+                      <tr>
+                        <td>{{ matiere.nommatiere || '—' }}</td>
+                        <td class="text-center">{{ matiere.coefficient ?? 1 }}</td>
+                        <td class="text-end">{{ formatAverage(matiere.moyenneDevoir) }}</td>
+                        <td class="text-end">{{ formatAverage(matiere.moyenneComposition) }}</td>
+                        <td class="text-end">
+                          <strong [class.bulletin-grade--low]="(matiere.moyenne ?? 0) < 10">
+                            {{ formatAverage(matiere.moyenne) }}
+                          </strong>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </article>
           }
-        </tbody>
-      </table>
-    </div>
+
+          <p class="bulletin-detail__mention">{{ 'bulletinAdmin.autoGenerated' | translate }}</p>
+        }
+      </section>
+    }
   }
 </div>

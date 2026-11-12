@@ -146,7 +146,7 @@ public class AbsenceResource {
     @GetMapping("")
     public List<Absence> getAllAbsences() {
         LOG.debug("REST request to get all Absences");
-        return absenceRepository.findAll();
+        return absenceRepository.findAllWithEagerRelationships();
     }
 
     /**
@@ -158,7 +158,7 @@ public class AbsenceResource {
     @GetMapping("/{id}")
     public ResponseEntity<Absence> getAbsence(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Absence : {}", id);
-        Optional<Absence> absence = absenceRepository.findById(id);
+        Optional<Absence> absence = absenceRepository.findOneWithEagerRelationships(id);
         return ResponseUtil.wrapOrNotFound(absence);
     }
 

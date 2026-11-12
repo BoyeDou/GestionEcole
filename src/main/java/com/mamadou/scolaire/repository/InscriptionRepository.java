@@ -1,7 +1,10 @@
 package com.mamadou.scolaire.repository;
 
 import com.mamadou.scolaire.domain.Inscription;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -9,4 +12,12 @@ import org.springframework.stereotype.Repository;
  */
 @SuppressWarnings("unused")
 @Repository
-public interface InscriptionRepository extends JpaRepository<Inscription, Long> {}
+public interface InscriptionRepository extends JpaRepository<Inscription, Long> {
+    @EntityGraph(attributePaths = { "classe", "eleve" })
+    @Query("select inscription from Inscription inscription")
+    List<Inscription> findAllWithEagerRelationships();
+
+    @EntityGraph(attributePaths = { "classe", "eleve" })
+    @Query("select inscription from Inscription inscription where inscription.id = :id")
+    Optional<Inscription> findOneWithEagerRelationships(@Param("id") Long id);
+}

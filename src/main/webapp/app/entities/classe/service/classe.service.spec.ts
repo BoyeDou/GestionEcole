@@ -50,7 +50,7 @@ describe('Classe Service', () => {
     });
 
     it('should update a Classe', () => {
-      const classe = { ...sampleWithRequiredData };
+      const classe = { id: sampleWithRequiredData.id, nomclasse: sampleWithRequiredData.nomclasse, matieres: [] };
       const returnedFromService = { ...requireRestSample };
       const expected = { ...sampleWithRequiredData };
 
@@ -62,7 +62,7 @@ describe('Classe Service', () => {
     });
 
     it('should partial update a Classe', () => {
-      const patchObject = { ...sampleWithPartialData };
+      const patchObject = { id: sampleWithPartialData.id, nomclasse: sampleWithPartialData.nomclasse, matieres: [] };
       const returnedFromService = { ...requireRestSample };
       const expected = { ...sampleWithRequiredData };
 

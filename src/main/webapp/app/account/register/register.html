@@ -125,15 +125,26 @@
 
           <div class="mb-3">
             <label class="form-label" for="password" jhiTranslate="global.form.newpassword.label">Nouveau mot de passe</label>
-            <input
-              type="password"
-              class="form-control"
-              id="password"
-              name="password"
-              placeholder="{{ 'global.form.newpassword.placeholder' | translate }}"
-              formControlName="password"
-              data-cy="firstPassword"
-            />
+            <div class="input-group">
+              <input
+                [type]="showPassword() ? 'text' : 'password'"
+                class="form-control"
+                id="password"
+                name="password"
+                placeholder="{{ 'global.form.newpassword.placeholder' | translate }}"
+                formControlName="password"
+                data-cy="firstPassword"
+              />
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="showPassword.set(!showPassword())"
+                [attr.aria-label]="(showPassword() ? 'global.form.hidePassword' : 'global.form.showPassword') | translate"
+                [title]="(showPassword() ? 'global.form.hidePassword' : 'global.form.showPassword') | translate"
+              >
+                <fa-icon [icon]="showPassword() ? 'eye-slash' : 'eye'" aria-hidden="true" />
+              </button>
+            </div>
 
             @let passwordRef = registerForm.get('password')!;
             @if (passwordRef.invalid && (passwordRef.dirty || passwordRef.touched)) {
@@ -165,15 +176,26 @@
             <label class="form-label" for="confirmPassword" jhiTranslate="global.form.confirmpassword.label"
               >Confirmation du nouveau mot de passe</label
             >
-            <input
-              type="password"
-              class="form-control"
-              id="confirmPassword"
-              name="confirmPassword"
-              placeholder="{{ 'global.form.confirmpassword.placeholder' | translate }}"
-              formControlName="confirmPassword"
-              data-cy="secondPassword"
-            />
+            <div class="input-group">
+              <input
+                [type]="showConfirmPassword() ? 'text' : 'password'"
+                class="form-control"
+                id="confirmPassword"
+                name="confirmPassword"
+                placeholder="{{ 'global.form.confirmpassword.placeholder' | translate }}"
+                formControlName="confirmPassword"
+                data-cy="secondPassword"
+              />
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="showConfirmPassword.set(!showConfirmPassword())"
+                [attr.aria-label]="(showConfirmPassword() ? 'global.form.hidePassword' : 'global.form.showPassword') | translate"
+                [title]="(showConfirmPassword() ? 'global.form.hidePassword' : 'global.form.showPassword') | translate"
+              >
+                <fa-icon [icon]="showConfirmPassword() ? 'eye-slash' : 'eye'" aria-hidden="true" />
+              </button>
+            </div>
 
             @let confirmPasswordRef = registerForm.get('confirmPassword')!;
             @if (confirmPasswordRef.invalid && (confirmPasswordRef.dirty || confirmPasswordRef.touched)) {

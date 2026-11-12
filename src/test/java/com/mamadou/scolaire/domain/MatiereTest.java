@@ -1,7 +1,6 @@
 package com.mamadou.scolaire.domain;
 
 import static com.mamadou.scolaire.domain.ClasseTestSamples.*;
-import static com.mamadou.scolaire.domain.EnseignantTestSamples.*;
 import static com.mamadou.scolaire.domain.MatiereTestSamples.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -27,36 +26,16 @@ class MatiereTest {
     }
 
     @Test
-    void classeTest() {
+    void affectationsTest() {
         Matiere matiere = getMatiereRandomSampleGenerator();
-        Classe classeBack = getClasseRandomSampleGenerator();
+        Classe classe = getClasseRandomSampleGenerator();
+        ClasseMatiere affectation = new ClasseMatiere(classe, matiere, null);
 
-        matiere.addClasse(classeBack);
-        assertThat(matiere.getClasses()).containsOnly(classeBack);
-        assertThat(classeBack.getMatieres()).containsOnly(matiere);
+        matiere.setAffectations(new HashSet<>(Set.of(affectation)));
+        assertThat(matiere.getAffectations()).containsOnly(affectation);
+        assertThat(affectation.getMatiere()).isEqualTo(matiere);
 
-        matiere.removeClasse(classeBack);
-        assertThat(matiere.getClasses()).doesNotContain(classeBack);
-        assertThat(classeBack.getMatieres()).doesNotContain(matiere);
-
-        matiere.classes(new HashSet<>(Set.of(classeBack)));
-        assertThat(matiere.getClasses()).containsOnly(classeBack);
-        assertThat(classeBack.getMatieres()).containsOnly(matiere);
-
-        matiere.setClasses(new HashSet<>());
-        assertThat(matiere.getClasses()).doesNotContain(classeBack);
-        assertThat(classeBack.getMatieres()).doesNotContain(matiere);
-    }
-
-    @Test
-    void enseignantTest() {
-        Matiere matiere = getMatiereRandomSampleGenerator();
-        Enseignant enseignantBack = getEnseignantRandomSampleGenerator();
-
-        matiere.setEnseignant(enseignantBack);
-        assertThat(matiere.getEnseignant()).isEqualTo(enseignantBack);
-
-        matiere.enseignant(null);
-        assertThat(matiere.getEnseignant()).isNull();
+        matiere.setAffectations(new HashSet<>());
+        assertThat(matiere.getAffectations()).isEmpty();
     }
 }

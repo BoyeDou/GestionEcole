@@ -25,6 +25,7 @@ describe('Note Form Service', () => {
             datenote: expect.any(Object),
             semestre: expect.any(Object),
             eleve: expect.any(Object),
+            matiere: expect.any(Object),
           }),
         );
       });
@@ -40,6 +41,7 @@ describe('Note Form Service', () => {
             datenote: expect.any(Object),
             semestre: expect.any(Object),
             eleve: expect.any(Object),
+            matiere: expect.any(Object),
           }),
         );
       });

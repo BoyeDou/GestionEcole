@@ -1,6 +1,8 @@
 package com.mamadou.scolaire.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.mamadou.scolaire.security.StringCryptoConverter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serial;
@@ -38,10 +40,12 @@ public class Utilisateur implements Serializable {
     @Column(name = "email", nullable = false)
     private String email;
 
+    @Convert(converter = StringCryptoConverter.class)
     @Column(name = "telephone")
     private String telephone;
 
-    @NotNull
+    /** Mot de passe hache (BCrypt). Jamais expose dans les reponses JSON. */
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(name = "motdepasse", nullable = false)
     private String motdepasse;
 
@@ -170,7 +174,6 @@ public class Utilisateur implements Serializable {
             ", nom='" + getNom() + "'" +
             ", email='" + getEmail() + "'" +
             ", telephone='" + getTelephone() + "'" +
-            ", motdepasse='" + getMotdepasse() + "'" +
             "}";
     }
 }

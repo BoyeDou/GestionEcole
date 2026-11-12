@@ -72,8 +72,9 @@ describe('Note Management Component', () => {
   it('should call load all on init', async () => {
     // WHEN
     TestBed.tick();
-    const req = httpMock.expectOne({ method: 'GET' });
+    const req = httpMock.expectOne(request => request.method === 'GET' && request.url.includes('api/notes'));
     req.flush([{ id: 1015 }], { headers: { link: '<http://localhost/api/foo?page=1&size=20>; rel="next"' } });
+    httpMock.expectOne(request => request.method === 'GET' && request.url.includes('api/classes')).flush([]);
     await vitest.runAllTimersAsync();
 
     // THEN
@@ -109,7 +110,8 @@ describe('Note Management Component', () => {
   it('should calculate the sort attribute for an id', () => {
     // WHEN
     TestBed.tick();
-    httpMock.expectOne({ method: 'GET' });
+    httpMock.match(request => request.method === 'GET' && request.url.includes('api/notes')).forEach(request => request.flush([]));
+    httpMock.match(request => request.method === 'GET' && request.url.includes('api/classes')).forEach(request => request.flush([]));
 
     // THEN
     expect(service.notesParams()).toMatchObject(expect.objectContaining({ sort: ['id,desc'] }));

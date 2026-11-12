@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 
-import { MonEspace, NoteInfo, NoteRequest } from './mon-espace.model';
+import { AbsenceInfo, MonEspace, NoteInfo, NoteRequest } from './mon-espace.model';
 
 @Injectable({ providedIn: 'root' })
 export class MonEspaceService {
@@ -19,5 +19,18 @@ export class MonEspaceService {
 
   createNote(note: NoteRequest): Observable<NoteInfo> {
     return this.http.post<NoteInfo>(`${this.resourceUrl}/notes`, note);
+  }
+
+  createAbsence(absence: {
+    eleveId: number;
+    dateabsence?: string | null;
+    motif?: string | null;
+    nbrheures?: number | null;
+  }): Observable<AbsenceInfo> {
+    return this.http.post<AbsenceInfo>(`${this.resourceUrl}/absences`, absence);
+  }
+
+  deleteAbsence(id: number): Observable<undefined> {
+    return this.http.delete<undefined>(`${this.resourceUrl}/absences/${id}`);
   }
 }

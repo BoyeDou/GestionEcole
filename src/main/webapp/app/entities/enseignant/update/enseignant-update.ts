@@ -24,6 +24,20 @@ export class EnseignantUpdate implements OnInit {
   readonly isSaving = signal(false);
   enseignant: IEnseignant | null = null;
 
+  /** Empêche de sélectionner une date de naissance dans le futur. */
+  readonly maxDate = {
+    year: new Date().getFullYear(),
+    month: new Date().getMonth() + 1,
+    day: new Date().getDate(),
+  };
+
+  /** Permet de remonter jusqu'à 100 ans en arrière dans la liste des années. */
+  readonly minDate = {
+    year: new Date().getFullYear() - 100,
+    month: 1,
+    day: 1,
+  };
+
   protected enseignantService = inject(EnseignantService);
   protected enseignantFormService = inject(EnseignantFormService);
   protected activatedRoute = inject(ActivatedRoute);

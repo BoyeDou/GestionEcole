@@ -8,7 +8,7 @@ import { DATE_FORMAT } from 'app/config/input.constants';
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import { createRequestOption } from 'app/core/request/request-util';
 import { isPresent } from 'app/core/util/operators';
-import { IPaiement, NewPaiement } from '../paiement.model';
+import { IPaiement, IFacturesEleve, NewPaiement } from '../paiement.model';
 
 export type PartialUpdatePaiement = Partial<IPaiement> & Pick<IPaiement, 'id'>;
 
@@ -90,6 +90,10 @@ export class PaiementService extends PaiementsService {
 
   delete(id: number): Observable<undefined> {
     return this.http.delete<undefined>(`${this.resourceUrl}/${encodeURIComponent(id)}`);
+  }
+
+  factures(matricule: string): Observable<IFacturesEleve> {
+    return this.http.get<IFacturesEleve>(`${this.resourceUrl}/factures`, { params: { matricule } });
   }
 
   getPaiementIdentifier(paiement: Pick<IPaiement, 'id'>): number {

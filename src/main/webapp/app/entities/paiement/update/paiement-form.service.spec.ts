@@ -23,7 +23,7 @@ describe('Paiement Form Service', () => {
             montant: expect.any(Object),
             datepaiement: expect.any(Object),
             modepaiement: expect.any(Object),
-            libelle: expect.any(Object),
+            facture: expect.any(Object),
             eleve: expect.any(Object),
           }),
         );
@@ -38,7 +38,7 @@ describe('Paiement Form Service', () => {
             montant: expect.any(Object),
             datepaiement: expect.any(Object),
             modepaiement: expect.any(Object),
-            libelle: expect.any(Object),
+            facture: expect.any(Object),
             eleve: expect.any(Object),
           }),
         );

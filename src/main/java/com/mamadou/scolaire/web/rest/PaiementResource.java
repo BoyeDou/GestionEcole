@@ -1,16 +1,23 @@
 package com.mamadou.scolaire.web.rest;
 
+import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.domain.Paiement;
+import com.mamadou.scolaire.repository.EleveRepository;
 import com.mamadou.scolaire.repository.PaiementRepository;
+import com.mamadou.scolaire.service.FactureService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,8 +44,11 @@ public class PaiementResource {
 
     private final PaiementRepository paiementRepository;
 
-    public PaiementResource(PaiementRepository paiementRepository) {
+    private final EleveRepository eleveRepository;
+
+    public PaiementResource(PaiementRepository paiementRepository, EleveRepository eleveRepository) {
         this.paiementRepository = paiementRepository;
+        this.eleveRepository = eleveRepository;
     }
 
     /**
@@ -54,6 +64,8 @@ public class PaiementResource {
         if (paiement.getId() != null) {
             throw new BadRequestAlertException("A new paiement cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        appliquerFacture(paiement);
+        verifierFactureNonPayee(paiement, null);
         paiement = paiementRepository.save(paiement);
         return ResponseEntity.created(new URI("/api/paiements/" + paiement.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, paiement.getId().toString()))
@@ -87,6 +99,8 @@ public class PaiementResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        appliquerFacture(paiement);
+        verifierFactureNonPayee(paiement, id);
         paiement = paiementRepository.save(paiement);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, paiement.getId().toString()))
@@ -128,6 +142,8 @@ public class PaiementResource {
                 updateIfPresent(existingPaiement::setDatepaiement, paiement.getDatepaiement());
                 updateIfPresent(existingPaiement::setModepaiement, paiement.getModepaiement());
                 updateIfPresent(existingPaiement::setLibelle, paiement.getLibelle());
+                updateIfPresent(existingPaiement::setFacture, paiement.getFacture());
+                appliquerFacture(existingPaiement);
 
                 return existingPaiement;
             })
@@ -147,7 +163,49 @@ public class PaiementResource {
     @GetMapping("")
     public List<Paiement> getAllPaiements() {
         LOG.debug("REST request to get all Paiements");
-        return paiementRepository.findAll();
+        return paiementRepository.findAllWithEagerRelationships();
+    }
+
+    /**
+     * {@code GET  /paiements/factures?matricule=...} : liste les factures d'un eleve.
+     * Chaque facture indique si elle est deja payee.
+     */
+    @GetMapping("/factures")
+    public ResponseEntity<FacturesEleve> getFacturesEleve(@RequestParam("matricule") String matricule) {
+        LOG.debug("REST request to get factures for eleve matricule : {}", matricule);
+        if (matricule == null || matricule.isBlank()) {
+            throw new BadRequestAlertException("Le matricule est obligatoire", ENTITY_NAME, "matriculeobligatoire");
+        }
+        Optional<Eleve> eleve = eleveRepository.findFirstByMatriculeIgnoreCase(matricule.trim());
+        if (eleve.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        Eleve eleveTrouve = eleve.get();
+        List<Paiement> paiements = paiementRepository.findByEleveId(eleveTrouve.getId());
+        Map<String, Paiement> paiementsParFacture = paiements
+            .stream()
+            .filter(paiement -> paiement.getFacture() != null && !paiement.getFacture().isBlank())
+            .collect(Collectors.toMap(paiement -> paiement.getFacture().toUpperCase(), Function.identity(), (a, b) -> a));
+
+        List<FactureInfo> factures = FactureService.FACTURES.stream()
+            .map(definition -> {
+                Paiement paiement = paiementsParFacture.get(definition.code());
+                return new FactureInfo(
+                    definition.code(),
+                    definition.libelle(),
+                    definition.montant(),
+                    paiement != null,
+                    paiement == null ? null : paiement.getId(),
+                    paiement == null ? null : paiement.getDatepaiement()
+                );
+            })
+            .toList();
+
+        FacturesEleve result = new FacturesEleve(
+            new EleveInfo(eleveTrouve.getId(), eleveTrouve.getMatricule(), eleveTrouve.getPrenom(), eleveTrouve.getNom()),
+            factures
+        );
+        return ResponseEntity.ok(result);
     }
 
     /**
@@ -159,7 +217,7 @@ public class PaiementResource {
     @GetMapping("/{id}")
     public ResponseEntity<Paiement> getPaiement(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Paiement : {}", id);
-        Optional<Paiement> paiement = paiementRepository.findById(id);
+        Optional<Paiement> paiement = paiementRepository.findOneWithEagerRelationships(id);
         return ResponseUtil.wrapOrNotFound(paiement);
     }
 
@@ -183,4 +241,46 @@ public class PaiementResource {
             setter.accept(value);
         }
     }
+
+    /**
+     * Force le libelle et le montant a partir de la facture choisie.
+     */
+    private void appliquerFacture(Paiement paiement) {
+        if (paiement.getFacture() == null || paiement.getFacture().isBlank()) {
+            return;
+        }
+        FactureService.FactureDefinition definition = FactureService.trouver(paiement.getFacture()).orElseThrow(() ->
+            new BadRequestAlertException("Facture inconnue", ENTITY_NAME, "factureinconnue")
+        );
+        paiement.setFacture(definition.code());
+        paiement.setLibelle(definition.libelle());
+        paiement.setMontant(definition.montant());
+        if (paiement.getDatepaiement() == null) {
+            paiement.setDatepaiement(LocalDate.now());
+        }
+        if (paiement.getModepaiement() == null || paiement.getModepaiement().isBlank()) {
+            paiement.setModepaiement("Espèces");
+        }
+    }
+
+    /**
+     * Empeche de payer deux fois la meme facture pour un eleve.
+     */
+    private void verifierFactureNonPayee(Paiement paiement, Long idPaiement) {
+        if (paiement.getFacture() == null || paiement.getEleve() == null || paiement.getEleve().getId() == null) {
+            return;
+        }
+        paiementRepository
+            .findFirstByEleveIdAndFacture(paiement.getEleve().getId(), paiement.getFacture())
+            .filter(existant -> idPaiement == null || !idPaiement.equals(existant.getId()))
+            .ifPresent(existant -> {
+                throw new BadRequestAlertException("Cette facture est deja payee", ENTITY_NAME, "facturepayee");
+            });
+    }
+
+    public record EleveInfo(Long id, String matricule, String prenom, String nom) {}
+
+    public record FactureInfo(String code, String libelle, Double montant, boolean payee, Long paiementId, LocalDate datepaiement) {}
+
+    public record FacturesEleve(EleveInfo eleve, List<FactureInfo> factures) {}
 }

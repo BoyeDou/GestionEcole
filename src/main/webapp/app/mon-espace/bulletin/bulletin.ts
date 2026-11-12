@@ -19,6 +19,13 @@ export default class Bulletin {
     return typeof value === 'number' ? value.toFixed(2) : '—';
   }
 
+  formatRank(value?: number | null): string {
+    if (typeof value !== 'number') {
+      return '—';
+    }
+    return value === 1 ? '1er' : `${value}e`;
+  }
+
   formatDate(value?: string | null): string {
     if (!value) {
       return '—';

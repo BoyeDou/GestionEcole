@@ -39,6 +39,8 @@ export interface NoteInfo {
   semestre?: number | null;
   eleveId?: number | null;
   matricule?: string | null;
+  matiereId?: number | null;
+  matiere?: string | null;
 }
 
 export interface PaiementInfo {
@@ -71,10 +73,30 @@ export interface ClasseDetail {
   cours: CoursInfo[];
 }
 
+export interface AbsenceInfo {
+  id: number;
+  eleveId?: number | null;
+  matricule?: string | null;
+  eleve?: string | null;
+  dateabsence?: string | null;
+  motif?: string | null;
+  nbrheures?: number | null;
+}
+
 export interface PaiementEleve {
   eleve: EleveInfo;
   paiements: PaiementInfo[];
   total: number;
+}
+
+export interface BulletinMatiere {
+  matiereId: number;
+  nommatiere?: string | null;
+  coefficient?: number | null;
+  moyenneDevoir?: number | null;
+  moyenneComposition?: number | null;
+  moyenne?: number | null;
+  nombreDevoirs?: number | null;
 }
 
 export interface BulletinSemestre {
@@ -82,6 +104,7 @@ export interface BulletinSemestre {
   notes: NoteInfo[];
   moyenne?: number | null;
   appreciation?: string | null;
+  matieres: BulletinMatiere[];
 }
 
 export interface BulletinInfo {
@@ -89,6 +112,8 @@ export interface BulletinInfo {
   semestres: BulletinSemestre[];
   moyenne?: number | null;
   nombreNotes: number;
+  rang?: number | null;
+  nombreAbsences?: number | null;
 }
 
 export interface MonEspace {
@@ -102,6 +127,7 @@ export interface MonEspace {
   notes: NoteInfo[];
   paiements: PaiementInfo[];
   emploiDuTemps: CoursInfo[];
+  absences: AbsenceInfo[];
   classesDetail: ClasseDetail[];
   paiementsParEleve: PaiementEleve[];
   bulletins: BulletinInfo[];
@@ -118,4 +144,5 @@ export interface NoteRequest {
   typenote?: string;
   datenote?: string;
   semestre?: number;
+  matiereId?: number | null;
 }

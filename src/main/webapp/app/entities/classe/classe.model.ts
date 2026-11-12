@@ -23,11 +23,16 @@ export interface IClasse {
   effectif?: number | null;
 }
 
+export interface ClasseMatierePayload {
+  matiereId: number;
+  enseignantId: number | null;
+}
+
 export interface ClassePayload {
   nomclasse?: string | null;
-  matiereIds?: number[];
+  matieres?: ClasseMatierePayload[];
 }
 
 export type ClasseFormValue = ClassePayload & { id: number | null };
 
-export type NewClasse = Omit<IClasse, 'id'> & { id: null };
+export type NewClasse = ClassePayload & { id: null };

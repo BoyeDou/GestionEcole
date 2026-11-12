@@ -54,12 +54,6 @@
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
-            <th scope="col" jhiSortBy="enseignant.id">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.matiere.enseignant">Enseignant</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
             <th scope="col"></th>
           </tr>
         </thead>
@@ -71,13 +65,6 @@
               </td>
               <td>{{ matiere.nommatiere }}</td>
               <td>{{ matiere.coefficient }}</td>
-              <td>
-                @if (matiere.enseignant) {
-                  <div>
-                    <a [routerLink]="['/enseignant', matiere.enseignant.id, 'view']">{{ matiere.enseignant.id }}</a>
-                  </div>
-                }
-              </td>
               <td class="text-end">
                 <div class="btn-group">
                   <a [routerLink]="['/matiere', matiere.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">

@@ -54,6 +54,7 @@ public class NoteResource {
         if (note.getId() != null) {
             throw new BadRequestAlertException("A new note cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        note.setTypenote(normaliserTypeNote(note.getTypenote()));
         note = noteRepository.save(note);
         return ResponseEntity.created(new URI("/api/notes/" + note.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, note.getId().toString()))
@@ -85,6 +86,7 @@ public class NoteResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        note.setTypenote(normaliserTypeNote(note.getTypenote()));
         note = noteRepository.save(note);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, note.getId().toString()))
@@ -118,6 +120,9 @@ public class NoteResource {
         if (!noteRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
+        if (note.getValeur() != null && (note.getValeur() < 0 || note.getValeur() > 20)) {
+            throw new BadRequestAlertException("La note doit etre comprise entre 0 et 20", ENTITY_NAME, "valeurInvalide");
+        }
 
         Optional<Note> result = noteRepository
             .findById(note.getId())
@@ -126,6 +131,10 @@ public class NoteResource {
                 updateIfPresent(existingNote::setTypenote, note.getTypenote());
                 updateIfPresent(existingNote::setDatenote, note.getDatenote());
                 updateIfPresent(existingNote::setSemestre, note.getSemestre());
+                updateIfPresent(existingNote::setMatiere, note.getMatiere());
+                if (note.getTypenote() != null) {
+                    existingNote.setTypenote(normaliserTypeNote(note.getTypenote()));
+                }
 
                 return existingNote;
             })
@@ -145,7 +154,7 @@ public class NoteResource {
     @GetMapping("")
     public List<Note> getAllNotes() {
         LOG.debug("REST request to get all Notes");
-        return noteRepository.findAll();
+        return noteRepository.findAllWithEagerRelationships();
     }
 
     /**
@@ -157,7 +166,7 @@ public class NoteResource {
     @GetMapping("/{id}")
     public ResponseEntity<Note> getNote(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Note : {}", id);
-        Optional<Note> note = noteRepository.findById(id);
+        Optional<Note> note = noteRepository.findOneWithEagerRelationships(id);
         return ResponseUtil.wrapOrNotFound(note);
     }
 
@@ -180,5 +189,12 @@ public class NoteResource {
         if (value != null) {
             setter.accept(value);
         }
+    }
+
+    /**
+     * Deux types de notes seulement : Devoir et Composition.
+     */
+    private String normaliserTypeNote(String typenote) {
+        return typenote != null && "Composition".equalsIgnoreCase(typenote.trim()) ? "Composition" : "Devoir";
     }
 }

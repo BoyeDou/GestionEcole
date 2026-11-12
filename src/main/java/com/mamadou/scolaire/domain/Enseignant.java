@@ -1,6 +1,7 @@
 package com.mamadou.scolaire.domain;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.mamadou.scolaire.security.StringCryptoConverter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serial;
@@ -44,6 +45,7 @@ public class Enseignant implements Serializable {
     @Column(name = "datnaiss")
     private LocalDate datnaiss;
 
+    @Convert(converter = StringCryptoConverter.class)
     @Column(name = "cin")
     private String cin;
 
@@ -55,9 +57,8 @@ public class Enseignant implements Serializable {
     private String userLogin;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "enseignant")
-    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-    @JsonIgnoreProperties(value = { "classes", "enseignant" }, allowSetters = true)
-    private Set<Matiere> matieres = new HashSet<>();
+    @JsonIgnore
+    private Set<ClasseMatiere> affectations = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -165,35 +166,16 @@ public class Enseignant implements Serializable {
         this.userLogin = userLogin;
     }
 
-    public Set<Matiere> getMatieres() {
-        return this.matieres;
+    public Set<ClasseMatiere> getAffectations() {
+        return this.affectations;
     }
 
-    public void setMatieres(Set<Matiere> matieres) {
-        if (this.matieres != null) {
-            this.matieres.forEach(i -> i.setEnseignant(null));
+    public void setAffectations(Set<ClasseMatiere> affectations) {
+        if (this.affectations != null) {
+            this.affectations.forEach(affectation -> affectation.setEnseignant(null));
         }
-        if (matieres != null) {
-            matieres.forEach(i -> i.setEnseignant(this));
-        }
-        this.matieres = matieres;
-    }
-
-    public Enseignant matieres(Set<Matiere> matieres) {
-        this.setMatieres(matieres);
-        return this;
-    }
-
-    public Enseignant addMatiere(Matiere matiere) {
-        this.matieres.add(matiere);
-        matiere.setEnseignant(this);
-        return this;
-    }
-
-    public Enseignant removeMatiere(Matiere matiere) {
-        this.matieres.remove(matiere);
-        matiere.setEnseignant(null);
-        return this;
+        this.affectations = affectations == null ? new HashSet<>() : affectations;
+        this.affectations.forEach(affectation -> affectation.setEnseignant(this));
     }
 
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here

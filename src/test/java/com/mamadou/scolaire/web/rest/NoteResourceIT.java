@@ -37,8 +37,8 @@ class NoteResourceIT {
     private static final Double DEFAULT_VALEUR = 1D;
     private static final Double UPDATED_VALEUR = 2D;
 
-    private static final String DEFAULT_TYPENOTE = "AAAAAAAAAA";
-    private static final String UPDATED_TYPENOTE = "BBBBBBBBBB";
+    private static final String DEFAULT_TYPENOTE = "Devoir";
+    private static final String UPDATED_TYPENOTE = "Composition";
 
     private static final LocalDate DEFAULT_DATENOTE = LocalDate.ofEpochDay(0L);
     private static final LocalDate UPDATED_DATENOTE = LocalDate.now(ZoneId.systemDefault());

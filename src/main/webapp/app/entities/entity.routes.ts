@@ -7,6 +7,10 @@ const adminOnly = {
   authorities: [Authority.ADMIN],
 };
 
+const adminOrDirection = {
+  authorities: [Authority.ADMIN, Authority.DIRECTION],
+};
+
 const routes: Routes = [
   {
     path: 'authority',
@@ -28,63 +32,63 @@ const routes: Routes = [
   },
   {
     path: 'enseignant',
-    data: { pageTitle: 'gestionEcoleApp.enseignant.home.title', ...adminOnly },
+    data: { pageTitle: 'gestionEcoleApp.enseignant.home.title', ...adminOrDirection },
     canActivate: [UserRouteAccessService],
     loadChildren: () => import('./enseignant/enseignant.routes'),
   },
   {
     path: 'matiere',
-    data: { pageTitle: 'gestionEcoleApp.matiere.home.title', ...adminOnly },
+    data: { pageTitle: 'gestionEcoleApp.matiere.home.title', ...adminOrDirection },
     canActivate: [UserRouteAccessService],
     loadChildren: () => import('./matiere/matiere.routes'),
   },
   {
     path: 'classe',
-    data: { pageTitle: 'gestionEcoleApp.classe.home.title', ...adminOnly },
+    data: { pageTitle: 'gestionEcoleApp.classe.home.title', ...adminOrDirection },
     canActivate: [UserRouteAccessService],
     loadChildren: () => import('./classe/classe.routes'),
   },
   {
     path: 'eleve',
-    data: { pageTitle: 'gestionEcoleApp.eleve.home.title', ...adminOnly },
+    data: { pageTitle: 'gestionEcoleApp.eleve.home.title', ...adminOrDirection },
     canActivate: [UserRouteAccessService],
     loadChildren: () => import('./eleve/eleve.routes'),
   },
   {
     path: 'inscription',
-    data: { pageTitle: 'gestionEcoleApp.inscription.home.title', ...adminOnly },
+    data: { pageTitle: 'gestionEcoleApp.inscription.home.title', ...adminOrDirection },
     canActivate: [UserRouteAccessService],
     loadChildren: () => import('./inscription/inscription.routes'),
   },
   {
     path: 'note',
-    data: { pageTitle: 'gestionEcoleApp.note.home.title', ...adminOnly },
+    data: { pageTitle: 'gestionEcoleApp.note.home.title', ...adminOrDirection },
     canActivate: [UserRouteAccessService],
     loadChildren: () => import('./note/note.routes'),
   },
   {
     path: 'bulletin',
-    data: { pageTitle: 'gestionEcoleApp.bulletin.home.title', ...adminOnly },
+    data: { pageTitle: 'gestionEcoleApp.bulletin.home.title', ...adminOrDirection },
     canActivate: [UserRouteAccessService],
     loadChildren: () => import('./bulletin/bulletin.routes'),
   },
   {
     path: 'paiement',
-    data: { pageTitle: 'gestionEcoleApp.paiement.home.title', ...adminOnly },
+    data: { pageTitle: 'gestionEcoleApp.paiement.home.title', ...adminOrDirection },
     canActivate: [UserRouteAccessService],
     loadChildren: () => import('./paiement/paiement.routes'),
   },
   {
-    path: 'annee-scolaire',
-    data: { pageTitle: 'gestionEcoleApp.anneeScolaire.home.title', ...adminOnly },
-    canActivate: [UserRouteAccessService],
-    loadChildren: () => import('./annee-scolaire/annee-scolaire.routes'),
-  },
-  {
     path: 'absence',
-    data: { pageTitle: 'gestionEcoleApp.absence.home.title', ...adminOnly },
+    data: { pageTitle: 'gestionEcoleApp.absence.home.title', ...adminOrDirection },
     canActivate: [UserRouteAccessService],
     loadChildren: () => import('./absence/absence.routes'),
+  },
+  {
+    path: 'emploi-du-temps',
+    data: { pageTitle: 'gestionEcoleApp.emploiDuTemps.home.title', ...adminOrDirection },
+    canActivate: [UserRouteAccessService],
+    loadChildren: () => import('./emploi-du-temps/emploi-du-temps.routes'),
   },
   {
     path: 'user-management',

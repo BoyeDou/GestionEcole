@@ -45,5 +45,10 @@
     <!-- jhipster-needle-liquibase-add-constraints-changelog - JHipster will add liquibase constraints changelogs here -->
     <include file="config/liquibase/changelog/20261106120000_added_roles_links_and_emploi_du_temps.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261108120000_refonte_classes_enseignants_eleves.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261110150000_classe_matiere_enseignant.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261110160000_note_matiere_paiement_facture.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261111233000_user_failed_login_attempts.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261112090000_direction_user.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261112120000_encrypt_sensitive_columns.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>

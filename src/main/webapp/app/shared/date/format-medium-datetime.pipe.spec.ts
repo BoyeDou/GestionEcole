@@ -18,4 +18,8 @@ describe('FormatMediumDatePipe', () => {
   it('should format date like this D MMM YYYY', () => {
     expect(formatMediumDatetimePipe.transform(dayjs('2020-11-16').locale('fr'))).toBe('16 Nov 2020 00:00:00');
   });
+
+  it('should format an ISO string coming from the API', () => {
+    expect(formatMediumDatetimePipe.transform('2020-11-16T00:00:00')).toBe('16 Nov 2020 00:00:00');
+  });
 });

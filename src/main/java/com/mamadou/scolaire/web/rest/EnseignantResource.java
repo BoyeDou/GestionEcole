@@ -2,12 +2,15 @@ package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.Enseignant;
 import com.mamadou.scolaire.repository.EnseignantRepository;
+import com.mamadou.scolaire.security.AuthoritiesConstants;
 import com.mamadou.scolaire.service.MatriculeGenerator;
+import com.mamadou.scolaire.service.UserService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -37,8 +40,11 @@ public class EnseignantResource {
 
     private final EnseignantRepository enseignantRepository;
 
-    public EnseignantResource(EnseignantRepository enseignantRepository) {
+    private final UserService userService;
+
+    public EnseignantResource(EnseignantRepository enseignantRepository, UserService userService) {
         this.enseignantRepository = enseignantRepository;
+        this.userService = userService;
     }
 
     /**
@@ -55,6 +61,7 @@ public class EnseignantResource {
             throw new BadRequestAlertException("A new enseignant cannot already have an ID", ENTITY_NAME, "idexists");
         }
         appliquerMatricule(enseignant);
+        creerCompte(enseignant);
         enseignant = enseignantRepository.save(enseignant);
         return ResponseEntity.created(new URI("/api/enseignants/" + enseignant.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, enseignant.getId().toString()))
@@ -88,7 +95,11 @@ public class EnseignantResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        preserverLogin(enseignant);
         appliquerMatricule(enseignant);
+        if (enseignant.getUserLogin() == null) {
+            creerCompte(enseignant);
+        }
         enseignant = enseignantRepository.save(enseignant);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, enseignant.getId().toString()))
@@ -132,6 +143,9 @@ public class EnseignantResource {
                 updateIfPresent(existingEnseignant::setCin, enseignant.getCin());
                 updateIfPresent(existingEnseignant::setSpecialite, enseignant.getSpecialite());
                 appliquerMatricule(existingEnseignant);
+                if (existingEnseignant.getUserLogin() == null) {
+                    creerCompte(existingEnseignant);
+                }
 
                 return existingEnseignant;
             })
@@ -198,5 +212,35 @@ public class EnseignantResource {
             );
         }
         enseignant.setMatricule(matricule);
+    }
+
+    /**
+     * Creates the login account of the teacher when it does not exist yet.
+     * The login is the matricule and the default password can be changed by the user later.
+     */
+    private void creerCompte(Enseignant enseignant) {
+        String login = enseignant.getMatricule().toLowerCase(Locale.ROOT);
+        userService.createAccount(
+            login,
+            UserService.DEFAULT_ACCOUNT_PASSWORD,
+            enseignant.getPrenom(),
+            enseignant.getNom(),
+            login + "@douschool.local",
+            AuthoritiesConstants.PROFESSEUR
+        );
+        enseignant.setUserLogin(login);
+    }
+
+    /**
+     * Keeps the account link of the teacher when the update form does not send it.
+     */
+    private void preserverLogin(Enseignant enseignant) {
+        enseignantRepository
+            .findById(enseignant.getId())
+            .ifPresent(existing -> {
+                if (enseignant.getUserLogin() == null) {
+                    enseignant.setUserLogin(existing.getUserLogin());
+                }
+            });
     }
 }

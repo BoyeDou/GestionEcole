@@ -120,13 +120,15 @@ public class MatiereResource {
         if (!matiereRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
+        if (matiere.getCoefficient() != null && (matiere.getCoefficient() < 1 || matiere.getCoefficient() > 6)) {
+            throw new BadRequestAlertException("Le coefficient doit etre compris entre 1 et 6", ENTITY_NAME, "coefficientInvalide");
+        }
 
         Optional<Matiere> result = matiereRepository
             .findById(matiere.getId())
             .map(existingMatiere -> {
                 updateIfPresent(existingMatiere::setNommatiere, matiere.getNommatiere());
                 updateIfPresent(existingMatiere::setCoefficient, matiere.getCoefficient());
-                updateIfPresent(existingMatiere::setEnseignant, matiere.getEnseignant());
 
                 return existingMatiere;
             })

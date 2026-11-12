@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.HeaderUtil;
@@ -36,9 +37,11 @@ public class UtilisateurResource {
     private String applicationName;
 
     private final UtilisateurRepository utilisateurRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UtilisateurResource(UtilisateurRepository utilisateurRepository) {
+    public UtilisateurResource(UtilisateurRepository utilisateurRepository, PasswordEncoder passwordEncoder) {
         this.utilisateurRepository = utilisateurRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -54,6 +57,10 @@ public class UtilisateurResource {
         if (utilisateur.getId() != null) {
             throw new BadRequestAlertException("A new utilisateur cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        if (utilisateur.getMotdepasse() == null || utilisateur.getMotdepasse().isBlank()) {
+            throw new BadRequestAlertException("Le mot de passe est obligatoire", ENTITY_NAME, "motdepasseobligatoire");
+        }
+        utilisateur.setMotdepasse(passwordEncoder.encode(utilisateur.getMotdepasse()));
         utilisateur = utilisateurRepository.save(utilisateur);
         return ResponseEntity.created(new URI("/api/utilisateurs/" + utilisateur.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, utilisateur.getId().toString()))
@@ -85,6 +92,16 @@ public class UtilisateurResource {
 
         if (!utilisateurRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+
+        if (utilisateur.getMotdepasse() == null || utilisateur.getMotdepasse().isBlank()) {
+            // Le formulaire ne renvoie pas le mot de passe existant : on conserve l'ancien hash.
+            Utilisateur existing = utilisateurRepository.findById(id).orElse(null);
+            if (existing != null) {
+                utilisateur.setMotdepasse(existing.getMotdepasse());
+            }
+        } else {
+            utilisateur.setMotdepasse(passwordEncoder.encode(utilisateur.getMotdepasse()));
         }
 
         utilisateur = utilisateurRepository.save(utilisateur);
@@ -119,6 +136,14 @@ public class UtilisateurResource {
 
         if (!utilisateurRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+
+        if (utilisateur.getMotdepasse() != null) {
+            if (utilisateur.getMotdepasse().isBlank()) {
+                utilisateur.setMotdepasse(null);
+            } else {
+                utilisateur.setMotdepasse(passwordEncoder.encode(utilisateur.getMotdepasse()));
+            }
         }
 
         Optional<Utilisateur> result = utilisateurRepository

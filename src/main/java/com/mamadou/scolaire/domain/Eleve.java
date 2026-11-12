@@ -1,6 +1,7 @@
 package com.mamadou.scolaire.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.mamadou.scolaire.security.StringCryptoConverter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serial;
@@ -47,6 +48,7 @@ public class Eleve implements Serializable {
     @Column(name = "datnaiss")
     private LocalDate datnaiss;
 
+    @Convert(converter = StringCryptoConverter.class)
     @Column(name = "adresse")
     private String adresse;
 

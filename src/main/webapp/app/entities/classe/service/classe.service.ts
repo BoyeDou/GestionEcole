@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import { createRequestOption } from 'app/core/request/request-util';
 import { isPresent } from 'app/core/util/operators';
-import { ClasseFormValue, IClasse } from '../classe.model';
+import { ClasseFormValue, ClasseMatierePayload, IClasse } from '../classe.model';
 
 export type PartialUpdateClasse = Partial<ClasseFormValue> & Pick<IClasse, 'id'>;
 
@@ -88,10 +88,10 @@ export class ClasseService extends ClassesService {
     return classeCollection;
   }
 
-  private payload(classe: Partial<ClasseFormValue>): { nomclasse?: string | null; matiereIds?: number[] } {
+  private payload(classe: Partial<ClasseFormValue>): { nomclasse?: string | null; matieres?: ClasseMatierePayload[] } {
     return {
       nomclasse: classe.nomclasse,
-      matiereIds: classe.matiereIds ?? [],
+      matieres: classe.matieres ?? [],
     };
   }
 }

@@ -1,7 +1,9 @@
 package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.Bulletin;
+import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.repository.BulletinRepository;
+import com.mamadou.scolaire.repository.EleveRepository;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -34,9 +36,37 @@ public class BulletinResource {
     private String applicationName;
 
     private final BulletinRepository bulletinRepository;
+    private final EleveRepository eleveRepository;
 
-    public BulletinResource(BulletinRepository bulletinRepository) {
+    public BulletinResource(BulletinRepository bulletinRepository, EleveRepository eleveRepository) {
         this.bulletinRepository = bulletinRepository;
+        this.eleveRepository = eleveRepository;
+    }
+
+    /**
+     * Enregistre l'appreciation personnalisee d'un bulletin.
+     *
+     * <p>Les moyennes ne sont jamais saisies a la main : elles sont recalculees a partir des notes.
+     * L'administrateur peut uniquement ajuster l'appreciation du bulletin existant.</p>
+     */
+    @PostMapping("/appreciation")
+    public ResponseEntity<Bulletin> saveAppreciation(@RequestBody BulletinAppreciationRequest request) {
+        LOG.debug("REST request to save bulletin appreciation : {}", request);
+        if (request.eleveId() == null || request.semestre() == null) {
+            throw new BadRequestAlertException("L'eleve et le semestre sont obligatoires", ENTITY_NAME, "invalidappreciation");
+        }
+        Eleve eleve = eleveRepository
+            .findById(request.eleveId())
+            .orElseThrow(() -> new BadRequestAlertException("Eleve introuvable", ENTITY_NAME, "elevenotfound"));
+        Bulletin bulletin = bulletinRepository
+            .findFirstByEleveIdAndSemestreOrderByIdAsc(request.eleveId(), request.semestre())
+            .orElseGet(Bulletin::new);
+        bulletin.setEleve(eleve);
+        bulletin.setSemestre(request.semestre());
+        bulletin.setMoyenne(request.moyenne());
+        bulletin.setAppreciation(request.appreciation());
+        bulletin = bulletinRepository.save(bulletin);
+        return ResponseEntity.ok().body(bulletin);
     }
 
     /**
@@ -145,7 +175,7 @@ public class BulletinResource {
     @GetMapping("")
     public List<Bulletin> getAllBulletins() {
         LOG.debug("REST request to get all Bulletins");
-        return bulletinRepository.findAll();
+        return bulletinRepository.findAllWithEagerRelationships();
     }
 
     /**
@@ -157,7 +187,7 @@ public class BulletinResource {
     @GetMapping("/{id}")
     public ResponseEntity<Bulletin> getBulletin(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Bulletin : {}", id);
-        Optional<Bulletin> bulletin = bulletinRepository.findById(id);
+        Optional<Bulletin> bulletin = bulletinRepository.findOneWithEagerRelationships(id);
         return ResponseUtil.wrapOrNotFound(bulletin);
     }
 
@@ -181,4 +211,6 @@ public class BulletinResource {
             setter.accept(value);
         }
     }
+
+    public record BulletinAppreciationRequest(Long eleveId, Integer semestre, Double moyenne, String appreciation) {}
 }

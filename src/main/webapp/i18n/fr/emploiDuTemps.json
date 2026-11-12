@@ -1,0 +1,57 @@
+{
+  "gestionEcoleApp": {
+    "emploiDuTemps": {
+      "home": {
+        "title": "Emplois du temps"
+      }
+    }
+  },
+  "emploiDuTemps": {
+    "eyebrow": "Administration",
+    "title": "Gestion des emplois du temps",
+    "subtitle": "Créez, modifiez et supprimez les créneaux de cours de chaque classe.",
+    "class": "Classe",
+    "newSlot": "Nouveau créneau",
+    "refresh": "Actualiser",
+    "slotCount": "créneau(x)",
+    "createTitle": "Nouveau créneau",
+    "editTitle": "Modifier le créneau",
+    "day": "Jour",
+    "start": "Début",
+    "end": "Fin",
+    "subject": "Matière",
+    "teacher": "Enseignant",
+    "room": "Salle",
+    "coefficientShort": "coef.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "add": "Ajouter",
+    "addFirst": "Créer le premier créneau",
+    "empty": "Aucun créneau pour cette classe. Créez le premier créneau pour commencer.",
+    "hours": "HORAIRES",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer ce créneau de l'emploi du temps ?",
+    "saved": "Créneau enregistré.",
+    "deleted": "Créneau supprimé.",
+    "loading": "Chargement des emplois du temps…",
+    "loadError": "Impossible de charger les emplois du temps.",
+    "retry": "Réessayer",
+    "noClasses": "Aucune classe disponible. Créez d'abord une classe.",
+    "errors": {
+      "required": "Renseignez le jour, les horaires et la matière.",
+      "order": "L'heure de fin doit être postérieure à l'heure de début.",
+      "save": "Le créneau n'a pas pu être enregistré.",
+      "delete": "Le créneau n'a pas pu être supprimé."
+    },
+    "days": {
+      "lundi": "LUNDI",
+      "mardi": "MARDI",
+      "mercredi": "MERCREDI",
+      "jeudi": "JEUDI",
+      "vendredi": "VENDREDI",
+      "samedi": "SAMEDI"
+    }
+  }
+}

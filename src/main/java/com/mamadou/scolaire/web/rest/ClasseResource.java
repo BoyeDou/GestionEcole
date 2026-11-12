@@ -1,10 +1,13 @@
 package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.Classe;
+import com.mamadou.scolaire.domain.ClasseMatiere;
 import com.mamadou.scolaire.domain.Eleve;
+import com.mamadou.scolaire.domain.Enseignant;
 import com.mamadou.scolaire.domain.Inscription;
 import com.mamadou.scolaire.domain.Matiere;
 import com.mamadou.scolaire.repository.ClasseRepository;
+import com.mamadou.scolaire.repository.EnseignantRepository;
 import com.mamadou.scolaire.repository.MatiereRepository;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
@@ -12,11 +15,14 @@ import jakarta.validation.constraints.NotBlank;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Comparator;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,8 +35,8 @@ import tech.jhipster.web.util.ResponseUtil;
 /**
  * REST controller for managing {@link com.mamadou.scolaire.domain.Classe}.
  *
- * <p>Les reponses exposent un DTO complet (matieres, eleves, effectif) afin d'eviter
- * tout chargement paresseux cote serialisation.</p>
+ * <p>Les reponses exposent un DTO complet (matieres avec leur enseignant, eleves,
+ * effectif) afin d'eviter tout chargement paresseux cote serialisation.</p>
  */
 @RestController
 @RequestMapping("/api/classes")
@@ -46,10 +52,16 @@ public class ClasseResource {
 
     private final ClasseRepository classeRepository;
     private final MatiereRepository matiereRepository;
+    private final EnseignantRepository enseignantRepository;
 
-    public ClasseResource(ClasseRepository classeRepository, MatiereRepository matiereRepository) {
+    public ClasseResource(
+        ClasseRepository classeRepository,
+        MatiereRepository matiereRepository,
+        EnseignantRepository enseignantRepository
+    ) {
         this.classeRepository = classeRepository;
         this.matiereRepository = matiereRepository;
+        this.enseignantRepository = enseignantRepository;
     }
 
     /**
@@ -66,7 +78,9 @@ public class ClasseResource {
             throw new BadRequestAlertException("A new classe cannot already have an ID", ENTITY_NAME, "idexists");
         }
         Classe classe = new Classe();
-        appliquer(classe, request);
+        classe.setNomclasse(request.nomclasse());
+        classe = classeRepository.save(classe);
+        appliquerMatieres(classe, request.matieres());
         classe = classeRepository.save(classe);
         return ResponseEntity.created(new URI("/api/classes/" + classe.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, classe.getId().toString()))
@@ -91,8 +105,9 @@ public class ClasseResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        Classe classe = classeRepository.findById(id).orElseThrow();
-        appliquer(classe, request);
+        Classe classe = classeRepository.findOneWithEagerRelationships(id).orElseThrow();
+        classe.setNomclasse(request.nomclasse());
+        appliquerMatieres(classe, request.matieres());
         classe = classeRepository.save(classe);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, classe.getId().toString()))
@@ -113,13 +128,13 @@ public class ClasseResource {
         }
 
         Optional<ClasseDTO> result = classeRepository
-            .findById(id)
+            .findOneWithEagerRelationships(id)
             .map(existingClasse -> {
                 if (request.nomclasse() != null) {
                     existingClasse.setNomclasse(request.nomclasse());
                 }
-                if (request.matiereIds() != null) {
-                    existingClasse.setMatieres(resoudreMatieres(request.matiereIds()));
+                if (request.matieres() != null) {
+                    appliquerMatieres(existingClasse, request.matieres());
                 }
                 return classeRepository.save(existingClasse);
             })
@@ -139,7 +154,7 @@ public class ClasseResource {
     @GetMapping("")
     public List<ClasseDTO> getAllClasses() {
         LOG.debug("REST request to get all Classes");
-        return classeRepository.findAll().stream().map(this::toDto).toList();
+        return classeRepository.findAllWithEagerRelationships().stream().map(this::toDto).toList();
     }
 
     /**
@@ -151,7 +166,7 @@ public class ClasseResource {
     @GetMapping("/{id}")
     public ResponseEntity<ClasseDTO> getClasse(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Classe : {}", id);
-        Optional<ClasseDTO> classe = classeRepository.findById(id).map(this::toDto);
+        Optional<ClasseDTO> classe = classeRepository.findOneWithEagerRelationships(id).map(this::toDto);
         return ResponseUtil.wrapOrNotFound(classe);
     }
 
@@ -170,28 +185,73 @@ public class ClasseResource {
             .build();
     }
 
-    private void appliquer(Classe classe, ClasseRequest request) {
-        classe.setNomclasse(request.nomclasse());
-        classe.setMatieres(resoudreMatieres(request.matiereIds()));
-    }
+    /**
+     * Remplace les matieres de la classe et l'enseignant associe a chacune.
+     * Les affectations deja presentes sont mises a jour au lieu d'etre recreees,
+     * ce qui evite les conflits sur la cle composite (classe, matiere).
+     */
+    private void appliquerMatieres(Classe classe, List<MatiereSelection> selections) {
+        Map<Long, MatiereSelection> demandes = (selections == null ? List.<MatiereSelection>of() : selections).stream()
+            .filter(selection -> selection != null && selection.matiereId() != null)
+            .collect(Collectors.toMap(MatiereSelection::matiereId, Function.identity(), (a, b) -> a, LinkedHashMap::new));
 
-    private Set<Matiere> resoudreMatieres(List<Long> matiereIds) {
-        if (matiereIds == null || matiereIds.isEmpty()) {
-            return new HashSet<>();
-        }
-        List<Long> ids = matiereIds.stream().filter(Objects::nonNull).distinct().toList();
-        List<Matiere> matieres = matiereRepository.findAllById(ids);
-        if (matieres.size() != ids.size()) {
+        Set<Long> idsDemandes = demandes.keySet();
+
+        classe
+            .getMatieres()
+            .removeIf(affectation -> affectation.getMatiere() == null || !idsDemandes.contains(affectation.getMatiere().getId()));
+
+        List<Matiere> matieres = matiereRepository.findAllById(idsDemandes);
+        if (matieres.size() != idsDemandes.size()) {
             throw new BadRequestAlertException("Une matiere selectionnee est introuvable", ENTITY_NAME, "matiereinconnue");
         }
-        return new HashSet<>(matieres);
+        Map<Long, Matiere> matieresParId = matieres.stream().collect(Collectors.toMap(Matiere::getId, Function.identity()));
+
+        Set<Long> idsEnseignants = demandes
+            .values()
+            .stream()
+            .map(MatiereSelection::enseignantId)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+        Map<Long, Enseignant> enseignantsParId = enseignantRepository
+            .findAllById(idsEnseignants)
+            .stream()
+            .collect(Collectors.toMap(Enseignant::getId, Function.identity()));
+        if (enseignantsParId.size() != idsEnseignants.size()) {
+            throw new BadRequestAlertException("Un enseignant selectionne est introuvable", ENTITY_NAME, "enseignantinconnu");
+        }
+
+        Map<Long, ClasseMatiere> existantes = classe
+            .getMatieres()
+            .stream()
+            .filter(affectation -> affectation.getMatiere() != null && affectation.getMatiere().getId() != null)
+            .collect(Collectors.toMap(affectation -> affectation.getMatiere().getId(), Function.identity()));
+
+        for (MatiereSelection selection : demandes.values()) {
+            Matiere matiere = matieresParId.get(selection.matiereId());
+            if (matiere == null) {
+                throw new BadRequestAlertException("Une matiere selectionnee est introuvable", ENTITY_NAME, "matiereinconnue");
+            }
+            Enseignant enseignant = selection.enseignantId() == null ? null : enseignantsParId.get(selection.enseignantId());
+            ClasseMatiere affectation = existantes.get(matiere.getId());
+            if (affectation == null) {
+                classe.getMatieres().add(new ClasseMatiere(classe, matiere, enseignant));
+            } else {
+                affectation.setEnseignant(enseignant);
+            }
+        }
     }
 
     private ClasseDTO toDto(Classe classe) {
         List<MatiereInfo> matieres = classe
             .getMatieres()
             .stream()
-            .sorted(Comparator.comparing(Matiere::getNommatiere, Comparator.nullsLast(String::compareToIgnoreCase)))
+            .sorted(
+                Comparator.comparing(
+                    affectation -> affectation.getMatiere().getNommatiere(),
+                    Comparator.nullsLast(String::compareToIgnoreCase)
+                )
+            )
             .map(this::toMatiereInfo)
             .toList();
 
@@ -207,12 +267,11 @@ public class ClasseResource {
         return new ClasseDTO(classe.getId(), classe.getNomclasse(), matieres, eleves, eleves.size());
     }
 
-    private MatiereInfo toMatiereInfo(Matiere matiere) {
-        Long enseignantId = matiere.getEnseignant() == null ? null : matiere.getEnseignant().getId();
-        String enseignantNom = null;
-        if (matiere.getEnseignant() != null) {
-            enseignantNom = (nomComplet(matiere.getEnseignant().getPrenom(), matiere.getEnseignant().getNom()));
-        }
+    private MatiereInfo toMatiereInfo(ClasseMatiere affectation) {
+        Matiere matiere = affectation.getMatiere();
+        Enseignant enseignant = affectation.getEnseignant();
+        Long enseignantId = enseignant == null ? null : enseignant.getId();
+        String enseignantNom = enseignant == null ? null : nomComplet(enseignant.getPrenom(), enseignant.getNom());
         return new MatiereInfo(matiere.getId(), matiere.getNommatiere(), matiere.getCoefficient(), enseignantId, enseignantNom);
     }
 
@@ -236,7 +295,9 @@ public class ClasseResource {
 
     public record MatiereInfo(Long id, String nommatiere, Integer coefficient, Long enseignantId, String enseignantNom) {}
 
+    public record MatiereSelection(Long matiereId, Long enseignantId) {}
+
     public record EleveInfo(Long id, String matricule, String prenom, String nom, String sexe, String datnaiss) {}
 
-    public record ClasseRequest(Long id, @NotBlank String nomclasse, List<Long> matiereIds) {}
+    public record ClasseRequest(Long id, @NotBlank String nomclasse, List<MatiereSelection> matieres) {}
 }

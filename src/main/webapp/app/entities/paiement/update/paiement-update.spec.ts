@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vitest } from 'vitest';
-import { HttpResponse } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
@@ -7,9 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, from, of } from 'rxjs';
 
-import { IEleve } from 'app/entities/eleve/eleve.model';
-import { EleveService } from 'app/entities/eleve/service/eleve.service';
-import { IPaiement } from '../paiement.model';
+import { IFacturesEleve, IPaiement } from '../paiement.model';
 import { PaiementService } from '../service/paiement.service';
 
 import { PaiementFormService } from './paiement-form.service';
@@ -21,7 +18,6 @@ describe('Paiement Management Update Component', () => {
   let activatedRoute: ActivatedRoute;
   let paiementFormService: PaiementFormService;
   let paiementService: PaiementService;
-  let eleveService: EleveService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -41,44 +37,47 @@ describe('Paiement Management Update Component', () => {
     activatedRoute = TestBed.inject(ActivatedRoute);
     paiementFormService = TestBed.inject(PaiementFormService);
     paiementService = TestBed.inject(PaiementService);
-    eleveService = TestBed.inject(EleveService);
 
     comp = fixture.componentInstance;
   });
 
   describe('ngOnInit', () => {
-    it('should call Eleve query and add missing value', () => {
-      const paiement: IPaiement = { id: 17769 };
-      const eleve: IEleve = { id: 32765 };
-      paiement.eleve = eleve;
-
-      const eleveCollection: IEleve[] = [{ id: 32765 }];
-      vitest.spyOn(eleveService, 'query').mockReturnValue(of(new HttpResponse({ body: eleveCollection })));
-      const additionalEleves = [eleve];
-      const expectedCollection: IEleve[] = [...additionalEleves, ...eleveCollection];
-      vitest.spyOn(eleveService, 'addEleveToCollectionIfMissing').mockReturnValue(expectedCollection);
+    it('should update editForm', () => {
+      const paiement: IPaiement = { id: 17769, montant: 50000 };
 
       activatedRoute.data = of({ paiement });
       comp.ngOnInit();
 
-      expect(eleveService.query).toHaveBeenCalled();
-      expect(eleveService.addEleveToCollectionIfMissing).toHaveBeenCalledWith(
-        eleveCollection,
-        ...additionalEleves.map(i => expect.objectContaining(i) as typeof i),
-      );
-      expect(comp.elevesSharedCollection()).toEqual(expectedCollection);
+      expect(comp.paiement).toEqual(paiement);
+      expect(comp.editForm.controls.montant.value).toEqual(50000);
     });
 
-    it('should update editForm', () => {
-      const paiement: IPaiement = { id: 17769 };
-      const eleve: IEleve = { id: 32765 };
-      paiement.eleve = eleve;
-
-      activatedRoute.data = of({ paiement });
+    it('should set today as payment date for a new payment', () => {
+      activatedRoute.data = of({ paiement: null });
       comp.ngOnInit();
 
-      expect(comp.elevesSharedCollection()).toContainEqual(eleve);
-      expect(comp.paiement).toEqual(paiement);
+      expect(comp.editForm.controls.datepaiement.value).not.toBeNull();
+      expect(comp.editForm.controls.modepaiement.value).toEqual('Espèces');
+    });
+  });
+
+  describe('rechercher', () => {
+    it('should load the student invoices by matricule', () => {
+      const result: IFacturesEleve = {
+        eleve: { id: 32765, matricule: 'EDS121292', prenom: 'Doudou', nom: 'Sene' },
+        factures: [
+          { code: 'INSCRIPTION', libelle: 'Inscription', montant: 50000, payee: false },
+          { code: 'MENSUALITE_10', libelle: 'Mensualité Octobre', montant: 20000, payee: true },
+        ],
+      };
+      vitest.spyOn(paiementService, 'factures').mockReturnValue(of(result));
+      comp.rechercheMatricule.setValue('EDS121292');
+      comp.rechercher();
+
+      expect(paiementService.factures).toHaveBeenCalledWith('EDS121292');
+      expect(comp.eleveTrouve()).toEqual(result.eleve);
+      expect(comp.factures()).toEqual(result.factures);
+      expect(comp.editForm.controls.eleve.value).toEqual(expect.objectContaining({ id: 32765 }));
     });
   });
 
@@ -147,18 +146,6 @@ describe('Paiement Management Update Component', () => {
       expect(paiementService.update).toHaveBeenCalled();
       expect(comp.isSaving()).toEqual(false);
       expect(comp.previousState).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('Compare relationships', () => {
-    describe('compareEleve', () => {
-      it('should forward to eleveService', () => {
-        const entity = { id: 32765 };
-        const entity2 = { id: 8086 };
-        vitest.spyOn(eleveService, 'compareEleve');
-        comp.compareEleve(entity, entity2);
-        expect(eleveService.compareEleve).toHaveBeenCalledWith(entity, entity2);
-      });
     });
   });
 });

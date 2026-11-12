@@ -33,6 +33,8 @@ public class UserService {
 
     private static final Logger LOG = LoggerFactory.getLogger(UserService.class);
 
+    public static final String DEFAULT_ACCOUNT_PASSWORD = "Passer123";
+
     private final UserRepository userRepository;
 
     private final PasswordEncoder passwordEncoder;
@@ -60,6 +62,7 @@ public class UserService {
             .map(user -> {
                 // activate given user for the registration key.
                 user.setActivated(true);
+                user.setFailedLoginAttempts(0);
                 user.setActivationKey(null);
                 this.clearUserCaches(user);
                 LOG.debug("Activated user: {}", user);
@@ -74,6 +77,7 @@ public class UserService {
             .filter(user -> user.getResetDate().isAfter(Instant.now().minus(1, ChronoUnit.DAYS)))
             .map(user -> {
                 user.setPassword(passwordEncoder.encode(newPassword));
+                user.setFailedLoginAttempts(0);
                 user.setResetKey(null);
                 user.setResetDate(null);
                 this.clearUserCaches(user);
@@ -181,6 +185,47 @@ public class UserService {
     }
 
     /**
+     * Creates an activated account for a newly added student or teacher.
+     * If an account already exists with the given login, it is returned unchanged.
+     *
+     * @param login     login of the account (usually the matricule).
+     * @param password  clear text password to encode for the new account.
+     * @param firstName first name of the user.
+     * @param lastName  last name of the user.
+     * @param email     email of the user.
+     * @param authority authority to grant to the new account.
+     * @return the existing or newly created user.
+     */
+    public User createAccount(String login, String password, String firstName, String lastName, String email, String authority) {
+        String normalisedLogin = login.toLowerCase(Locale.ROOT);
+        return userRepository
+            .findOneByLogin(normalisedLogin)
+            .orElseGet(() -> {
+                User user = new User();
+                user.setLogin(normalisedLogin);
+                user.setPassword(passwordEncoder.encode(password));
+                user.setFirstName(firstName);
+                user.setLastName(lastName);
+                if (email != null) {
+                    user.setEmail(email.toLowerCase(Locale.ROOT));
+                }
+                user.setLangKey(Constants.DEFAULT_LANGUAGE);
+                user.setActivated(true);
+                Set<Authority> authorities = new HashSet<>();
+                authorityRepository
+                    .findById(authority)
+                    .ifPresentOrElse(authorities::add, () ->
+                        LOG.warn("Authority {} not found, account {} created without role", authority, normalisedLogin)
+                    );
+                user.setAuthorities(authorities);
+                userRepository.save(user);
+                this.clearUserCaches(user);
+                LOG.debug("Created account for {} with authority {}", normalisedLogin, authority);
+                return user;
+            });
+    }
+
+    /**
      * Update all information for a specific user, and return the modified user.
      *
      * @param userDTO user to update.
@@ -200,6 +245,10 @@ public class UserService {
                 }
                 user.setImageUrl(userDTO.getImageUrl());
                 user.setActivated(userDTO.isActivated());
+                if (userDTO.isActivated()) {
+                    // La reactivation par l'administrateur remet le compteur d'echecs a zero.
+                    user.setFailedLoginAttempts(0);
+                }
                 user.setLangKey(userDTO.getLangKey());
                 Set<Authority> managedAuthorities = user.getAuthorities();
                 managedAuthorities.clear();

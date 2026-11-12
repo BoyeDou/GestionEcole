@@ -68,13 +68,7 @@
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
-            <th scope="col" jhiSortBy="motdepasse">
-              <div class="d-flex">
-                <span jhiTranslate="gestionEcoleApp.utilisateur.motdepasse">Motdepasse</span>
 
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
             <th scope="col" jhiSortBy="role.id">
               <div class="d-flex">
                 <span jhiTranslate="gestionEcoleApp.utilisateur.role">Role</span>
@@ -94,7 +88,6 @@
               <td>{{ utilisateur.nom }}</td>
               <td>{{ utilisateur.email }}</td>
               <td>{{ utilisateur.telephone }}</td>
-              <td>{{ utilisateur.motdepasse }}</td>
               <td>
                 @if (utilisateur.role) {
                   <div>

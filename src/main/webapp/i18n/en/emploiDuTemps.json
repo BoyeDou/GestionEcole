@@ -1,0 +1,57 @@
+{
+  "gestionEcoleApp": {
+    "emploiDuTemps": {
+      "home": {
+        "title": "Timetables"
+      }
+    }
+  },
+  "emploiDuTemps": {
+    "eyebrow": "Administration",
+    "title": "Timetable management",
+    "subtitle": "Create, edit and delete the course slots of each class.",
+    "class": "Class",
+    "newSlot": "New slot",
+    "refresh": "Refresh",
+    "slotCount": "slot(s)",
+    "createTitle": "New slot",
+    "editTitle": "Edit slot",
+    "day": "Day",
+    "start": "Start",
+    "end": "End",
+    "subject": "Subject",
+    "teacher": "Teacher",
+    "room": "Room",
+    "coefficientShort": "coef.",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "add": "Add",
+    "addFirst": "Create the first slot",
+    "empty": "No slot for this class. Create the first slot to get started.",
+    "hours": "TIME",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this timetable slot?",
+    "saved": "Slot saved.",
+    "deleted": "Slot deleted.",
+    "loading": "Loading timetables…",
+    "loadError": "The timetables could not be loaded.",
+    "retry": "Retry",
+    "noClasses": "No class available. Create a class first.",
+    "errors": {
+      "required": "Fill in the day, times and subject.",
+      "order": "The end time must be after the start time.",
+      "save": "The slot could not be saved.",
+      "delete": "The slot could not be deleted."
+    },
+    "days": {
+      "lundi": "MONDAY",
+      "mardi": "TUESDAY",
+      "mercredi": "WEDNESDAY",
+      "jeudi": "THURSDAY",
+      "vendredi": "FRIDAY",
+      "samedi": "SATURDAY"
+    }
+  }
+}

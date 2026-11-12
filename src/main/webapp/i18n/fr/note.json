@@ -4,9 +4,9 @@
       "home": {
         "title": "Notes",
         "refreshListLabel": "Actualiser la liste",
-        "createLabel": "Créer un nouveau Note",
-        "createOrEditLabel": "Créer ou éditer un Note",
-        "notFound": "Aucun Note trouvé"
+        "createLabel": "Créer une note",
+        "createOrEditLabel": "Créer ou éditer une note",
+        "notFound": "Aucune note trouvée"
       },
       "created": "Un nouveau Note a été créé avec l'identifiant {{ param }}",
       "updated": "Le Note avec l'identifiant {{ param }} a été mis à jour",
@@ -19,10 +19,12 @@
       },
       "id": "ID",
       "valeur": "Valeur",
+      "valeurRange": "La note doit être comprise entre 0 et 20.",
       "typenote": "Typenote",
       "datenote": "Datenote",
       "semestre": "Semestre",
       "classe": "Classe",
+      "matiere": "Matière",
       "eleve": "Eleve"
     }
   }

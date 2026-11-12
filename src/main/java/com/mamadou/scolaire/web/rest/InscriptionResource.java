@@ -146,7 +146,7 @@ public class InscriptionResource {
     @GetMapping("")
     public List<Inscription> getAllInscriptions() {
         LOG.debug("REST request to get all Inscriptions");
-        return inscriptionRepository.findAll();
+        return inscriptionRepository.findAllWithEagerRelationships();
     }
 
     /**
@@ -158,7 +158,7 @@ public class InscriptionResource {
     @GetMapping("/{id}")
     public ResponseEntity<Inscription> getInscription(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Inscription : {}", id);
-        Optional<Inscription> inscription = inscriptionRepository.findById(id);
+        Optional<Inscription> inscription = inscriptionRepository.findOneWithEagerRelationships(id);
         return ResponseUtil.wrapOrNotFound(inscription);
     }
 

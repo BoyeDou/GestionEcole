@@ -23,14 +23,6 @@
           <dd>
             <span>{{ matiereRef.coefficient }}</span>
           </dd>
-          <dt><span jhiTranslate="gestionEcoleApp.matiere.enseignant">Enseignant</span></dt>
-          <dd>
-            @if (matiere()!.enseignant) {
-              <div>
-                <a [routerLink]="['/enseignant', matiere()!.enseignant?.id, 'view']">{{ matiereRef.enseignant?.id }}</a>
-              </div>
-            }
-          </dd>
         </dl>
 
         <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">

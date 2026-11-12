@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <!-- Les valeurs chiffrees sont plus longues que le texte clair : on agrandit les colonnes. -->
+    <changeSet id="20261112120000-1" author="dou-school">
+        <modifyDataType tableName="eleve" columnName="adresse" newDataType="varchar(1024)"/>
+        <modifyDataType tableName="enseignant" columnName="cin" newDataType="varchar(512)"/>
+        <modifyDataType tableName="absence" columnName="motif" newDataType="varchar(1024)"/>
+        <modifyDataType tableName="utilisateur" columnName="telephone" newDataType="varchar(512)"/>
+        <modifyDataType tableName="paiement" columnName="libelle" newDataType="varchar(1024)"/>
+        <modifyDataType tableName="paiement" columnName="modepaiement" newDataType="varchar(512)"/>
+        <modifyDataType tableName="bulletin" columnName="appreciation" newDataType="varchar(1024)"/>
+    </changeSet>
+</databaseChangeLog>

@@ -28,6 +28,8 @@ public class Note implements Serializable {
     private Long id;
 
     @NotNull
+    @DecimalMin(value = "0.0", message = "La note doit etre comprise entre 0 et 20")
+    @DecimalMax(value = "20.0", message = "La note doit etre comprise entre 0 et 20")
     @Column(name = "valeur", nullable = false)
     private Double valeur;
 
@@ -39,6 +41,10 @@ public class Note implements Serializable {
 
     @Column(name = "semestre")
     private Integer semestre;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIgnoreProperties(value = { "affectations" }, allowSetters = true)
+    private Matiere matiere;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnoreProperties(value = { "inscriptions", "bulletins", "paiements", "absences", "notes" }, allowSetters = true)
@@ -109,6 +115,19 @@ public class Note implements Serializable {
 
     public void setSemestre(Integer semestre) {
         this.semestre = semestre;
+    }
+
+    public Matiere getMatiere() {
+        return this.matiere;
+    }
+
+    public void setMatiere(Matiere matiere) {
+        this.matiere = matiere;
+    }
+
+    public Note matiere(Matiere matiere) {
+        this.setMatiere(matiere);
+        return this;
     }
 
     public Eleve getEleve() {

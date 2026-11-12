@@ -20,7 +20,6 @@ type MatiereFormGroupContent = {
   id: FormControl<IMatiere['id'] | NewMatiere['id']>;
   nommatiere: FormControl<IMatiere['nommatiere']>;
   coefficient: FormControl<IMatiere['coefficient']>;
-  enseignant: FormControl<IMatiere['enseignant']>;
 };
 
 export type MatiereFormGroup = FormGroup<MatiereFormGroupContent>;
@@ -43,8 +42,9 @@ export class MatiereFormService {
       nommatiere: new FormControl(matiereRawValue.nommatiere, {
         validators: [Validators.required],
       }),
-      coefficient: new FormControl(matiereRawValue.coefficient),
-      enseignant: new FormControl(matiereRawValue.enseignant),
+      coefficient: new FormControl(matiereRawValue.coefficient, {
+        validators: [Validators.required, Validators.min(1), Validators.max(6)],
+      }),
     });
   }
 

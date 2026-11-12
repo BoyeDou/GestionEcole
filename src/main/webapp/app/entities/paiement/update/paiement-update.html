@@ -1,90 +1,136 @@
 <div class="d-flex justify-content-center">
   <div class="col-8">
-    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
-      <h2 id="jhi-paiement-heading" data-cy="PaiementCreateUpdateHeading" jhiTranslate="gestionEcoleApp.paiement.home.createOrEditLabel">
-        Créer ou éditer un Paiement
-      </h2>
+    <h2 id="jhi-paiement-heading" data-cy="PaiementCreateUpdateHeading" jhiTranslate="gestionEcoleApp.paiement.home.createOrEditLabel">
+      Créer ou éditer un Paiement
+    </h2>
 
-      <div>
-        <jhi-alert-error />
-
-        @if (editForm.controls.id.value !== null) {
-          <div class="mb-3">
-            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
-            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
-          </div>
-        }
-
-        @let montantRef = editForm.get('montant')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_montant" jhiTranslate="gestionEcoleApp.paiement.montant">Montant</label>
-          <input type="number" class="form-control" name="montant" id="field_montant" data-cy="montant" formControlName="montant" />
-          @if (montantRef.invalid && (montantRef.dirty || montantRef.touched)) {
-            <div>
-              @if (editForm.get('montant')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
-              }
-              <small
-                class="form-text text-danger"
-                [hidden]="!editForm.get('montant')?.errors?.number"
-                jhiTranslate="entity.validation.number"
-                >Ce champ doit être un nombre.</small
-              >
-            </div>
-          }
-        </div>
-
-        @let datepaiementRef = editForm.get('datepaiement')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_datepaiement" jhiTranslate="gestionEcoleApp.paiement.datepaiement">Datepaiement</label>
-          <div class="input-group">
-            <input
-              id="field_datepaiement"
-              data-cy="datepaiement"
-              type="text"
-              class="form-control"
-              name="datepaiement"
-              ngbDatepicker
-              #datepaiementDp="ngbDatepicker"
-              formControlName="datepaiement"
-            />
-            <button type="button" class="btn btn-secondary" (click)="datepaiementDp.toggle()"><fa-icon icon="calendar-alt" /></button>
-          </div>
-          @if (datepaiementRef.invalid && (datepaiementRef.dirty || datepaiementRef.touched)) {
-            <div>
-              @if (editForm.get('datepaiement')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
-              }
-            </div>
-          }
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_modepaiement" jhiTranslate="gestionEcoleApp.paiement.modepaiement">Modepaiement</label>
+    <div class="card mb-4">
+      <div class="card-body">
+        <label class="form-label" for="recherche_matricule" jhiTranslate="gestionEcoleApp.paiement.rechercheMatricule">
+          Matricule de l'élève
+        </label>
+        <div class="input-group">
           <input
             type="text"
             class="form-control"
-            name="modepaiement"
-            id="field_modepaiement"
-            data-cy="modepaiement"
-            formControlName="modepaiement"
+            id="recherche_matricule"
+            data-cy="rechercheMatricule"
+            [formControl]="rechercheMatricule"
+            (keyup.enter)="rechercher()"
           />
+          <button type="button" class="btn btn-outline-primary" (click)="rechercher()" [disabled]="rechercheEnCours()">
+            <fa-icon icon="search" />&nbsp;<span jhiTranslate="gestionEcoleApp.paiement.rechercher">Rechercher</span>
+          </button>
         </div>
+        @if (rechercheError()) {
+          <div class="alert alert-danger mt-3 mb-0" jhiTranslate="gestionEcoleApp.paiement.rechercheError">
+            Aucun élève trouvé avec ce matricule.
+          </div>
+        }
+        @if (eleveTrouve(); as eleve) {
+          <div class="alert alert-info mt-3 mb-0" data-cy="eleveFactures">
+            <strong jhiTranslate="gestionEcoleApp.paiement.eleveTrouve">Élève</strong>
+            {{ eleve.matricule }} — {{ eleve.prenom }} {{ eleve.nom }}
+          </div>
+        }
+      </div>
+    </div>
 
-        <div class="mb-3">
-          <label class="form-label" for="field_libelle" jhiTranslate="gestionEcoleApp.paiement.libelle">Libelle</label>
-          <input type="text" class="form-control" name="libelle" id="field_libelle" data-cy="libelle" formControlName="libelle" />
-        </div>
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <jhi-alert-error />
 
-        <div class="mb-3">
-          <label class="form-label" for="field_eleve" jhiTranslate="gestionEcoleApp.paiement.eleve">Eleve</label>
-          <select class="form-control" id="field_eleve" data-cy="eleve" name="eleve" formControlName="eleve" [compareWith]="compareEleve">
-            <option [ngValue]="null"></option>
-            @for (eleveOption of elevesSharedCollection(); track $index) {
-              <option [ngValue]="eleveOption">{{ eleveOption.id }}</option>
-            }
-          </select>
+      <div class="mb-3">
+        <h3 class="h5" jhiTranslate="gestionEcoleApp.paiement.facturesEleve">Factures de l'élève</h3>
+        @if (!eleveTrouve()) {
+          <p class="text-muted" jhiTranslate="gestionEcoleApp.paiement.rechercheHint">
+            Recherchez un élève par matricule pour afficher ses 10 factures.
+          </p>
+        } @else if (factures().length === 0) {
+          <p class="text-muted" jhiTranslate="gestionEcoleApp.paiement.aucuneFacture">Aucune facture disponible.</p>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-sm table-striped align-middle">
+              <thead>
+                <tr>
+                  <th scope="col" jhiTranslate="gestionEcoleApp.paiement.facture">Facture</th>
+                  <th scope="col" jhiTranslate="gestionEcoleApp.paiement.montant">Montant</th>
+                  <th scope="col" jhiTranslate="gestionEcoleApp.paiement.statut">Statut</th>
+                  <th scope="col" jhiTranslate="gestionEcoleApp.paiement.datepaiement">Date de paiement</th>
+                  <th scope="col"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (facture of factures(); track facture.code) {
+                  <tr [class.table-success]="factureSelection() === facture.code" [class.text-muted]="facture.payee">
+                    <td>{{ facture.libelle }}</td>
+                    <td>{{ facture.montant }} FCFA</td>
+                    <td>
+                      @if (facture.payee) {
+                        <span class="badge bg-success" jhiTranslate="gestionEcoleApp.paiement.payee">Payée</span>
+                      } @else {
+                        <span class="badge bg-warning text-dark" jhiTranslate="gestionEcoleApp.paiement.aPayer">À payer</span>
+                      }
+                    </td>
+                    <td>{{ facture.datepaiement ?? '—' }}</td>
+                    <td class="text-end">
+                      @if (!facture.payee || factureSelection() === facture.code) {
+                        <button
+                          type="button"
+                          class="btn btn-sm"
+                          [class.btn-primary]="factureSelection() === facture.code"
+                          [class.btn-outline-primary]="factureSelection() !== facture.code"
+                          (click)="onFactureChange(facture.code)"
+                        >
+                          @if (factureSelection() === facture.code) {
+                            <span jhiTranslate="gestionEcoleApp.paiement.selectionnee">Sélectionnée</span>
+                          } @else {
+                            <span jhiTranslate="gestionEcoleApp.paiement.payer">Payer</span>
+                          }
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        @if (factureSelectionnee(); as facture) {
+          <div class="alert alert-secondary mb-0">
+            <strong jhiTranslate="gestionEcoleApp.paiement.factureSelectionnee">Facture sélectionnée</strong> : {{ facture.libelle }} —
+            {{ facture.montant }} FCFA
+          </div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="field_montant" jhiTranslate="gestionEcoleApp.paiement.montant">Montant</label>
+        <input type="number" class="form-control" name="montant" id="field_montant" data-cy="montant" formControlName="montant" readonly />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="field_datepaiement" jhiTranslate="gestionEcoleApp.paiement.datepaiement">Datepaiement</label>
+        <div class="input-group">
+          <input
+            id="field_datepaiement"
+            data-cy="datepaiement"
+            type="text"
+            class="form-control"
+            name="datepaiement"
+            ngbDatepicker
+            #datepaiementDp="ngbDatepicker"
+            formControlName="datepaiement"
+          />
+          <button type="button" class="btn btn-secondary" (click)="datepaiementDp.toggle()"><fa-icon icon="calendar-alt" /></button>
         </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="field_modepaiement" jhiTranslate="gestionEcoleApp.paiement.modepaiement">Modepaiement</label>
+        <select class="form-control" id="field_modepaiement" data-cy="modepaiement" name="modepaiement" formControlName="modepaiement">
+          <option value="Espèces" jhiTranslate="gestionEcoleApp.paiement.modeEspeces">Espèces</option>
+          <option value="Mobile Money" jhiTranslate="gestionEcoleApp.paiement.modeMobileMoney">Mobile Money</option>
+        </select>
       </div>
 
       <div>

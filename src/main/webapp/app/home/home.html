@@ -17,11 +17,11 @@
           Élèves, enseignants, classes, notes, bulletins, absences et paiements : tout est réuni dans un seul espace, clair et sécurisé.
         </p>
 
-        @if (account(); as accountRef) {
+        @if (account()) {
           <div class="home-hero__session">
             <fa-icon [icon]="faCircleCheck" aria-hidden="true" />
             <div>
-              <strong [jhiTranslate]="'home.hero.welcome'" [translateValues]="{ username: accountRef.login }">Bonjour</strong>
+              <strong [jhiTranslate]="'home.hero.welcome'" [translateValues]="{ name: displayName() }">Bienvenue</strong>
               <span jhiTranslate="home.hero.welcomeSubtitle">Que souhaitez-vous faire aujourd'hui ?</span>
             </div>
           </div>

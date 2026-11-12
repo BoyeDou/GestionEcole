@@ -54,7 +54,7 @@ export class UtilisateurFormService {
       }),
       telephone: new FormControl(utilisateurRawValue.telephone),
       motdepasse: new FormControl(utilisateurRawValue.motdepasse, {
-        validators: [Validators.required],
+        validators: utilisateurRawValue.id ? [] : [Validators.required],
       }),
       role: new FormControl(utilisateurRawValue.role),
     });

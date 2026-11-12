@@ -1,7 +1,10 @@
 package com.mamadou.scolaire.repository;
 
 import com.mamadou.scolaire.domain.Classe;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -9,4 +12,12 @@ import org.springframework.stereotype.Repository;
  */
 @SuppressWarnings("unused")
 @Repository
-public interface ClasseRepository extends JpaRepository<Classe, Long> {}
+public interface ClasseRepository extends JpaRepository<Classe, Long> {
+    @EntityGraph(attributePaths = { "matieres", "matieres.matiere", "matieres.enseignant", "inscriptions", "inscriptions.eleve" })
+    @Query("select distinct classe from Classe classe")
+    List<Classe> findAllWithEagerRelationships();
+
+    @EntityGraph(attributePaths = { "matieres", "matieres.matiere", "matieres.enseignant", "inscriptions", "inscriptions.eleve" })
+    @Query("select classe from Classe classe where classe.id = :id")
+    Optional<Classe> findOneWithEagerRelationships(@Param("id") Long id);
+}

@@ -49,10 +49,9 @@ public class CacheConfiguration {
             createCache(cm, com.mamadou.scolaire.domain.Utilisateur.class.getName());
             createCache(cm, com.mamadou.scolaire.domain.Utilisateur.class.getName() + ".enseignants");
             createCache(cm, com.mamadou.scolaire.domain.Enseignant.class.getName());
-            createCache(cm, com.mamadou.scolaire.domain.Enseignant.class.getName() + ".matieres");
             createCache(cm, com.mamadou.scolaire.domain.Matiere.class.getName());
-            createCache(cm, com.mamadou.scolaire.domain.Matiere.class.getName() + ".classes");
             createCache(cm, com.mamadou.scolaire.domain.Classe.class.getName());
+            createCache(cm, com.mamadou.scolaire.domain.Classe.class.getName() + ".matieres");
             createCache(cm, com.mamadou.scolaire.domain.Eleve.class.getName());
             createCache(cm, com.mamadou.scolaire.domain.Eleve.class.getName() + ".inscriptions");
             createCache(cm, com.mamadou.scolaire.domain.Eleve.class.getName() + ".bulletins");

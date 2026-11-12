@@ -1,6 +1,7 @@
 package com.mamadou.scolaire.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.mamadou.scolaire.security.StringCryptoConverter;
 import jakarta.persistence.*;
 import java.io.Serial;
 import java.io.Serializable;
@@ -36,6 +37,7 @@ public class Bulletin implements Serializable {
     @Column(name = "rang")
     private Integer rang;
 
+    @Convert(converter = StringCryptoConverter.class)
     @Column(name = "appreciation")
     private String appreciation;
 

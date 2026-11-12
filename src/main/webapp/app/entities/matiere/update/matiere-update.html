@@ -35,6 +35,7 @@
           }
         </div>
 
+        @let coefficientRef = editForm.get('coefficient')!;
         <div class="mb-3">
           <label class="form-label" for="field_coefficient" jhiTranslate="gestionEcoleApp.matiere.coefficient">Coefficient</label>
           <input
@@ -44,24 +45,22 @@
             id="field_coefficient"
             data-cy="coefficient"
             formControlName="coefficient"
+            min="1"
+            max="6"
+            step="1"
           />
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_enseignant" jhiTranslate="gestionEcoleApp.matiere.enseignant">Enseignant</label>
-          <select
-            class="form-control"
-            id="field_enseignant"
-            data-cy="enseignant"
-            name="enseignant"
-            formControlName="enseignant"
-            [compareWith]="compareEnseignant"
-          >
-            <option [ngValue]="null"></option>
-            @for (enseignantOption of enseignantsSharedCollection(); track $index) {
-              <option [ngValue]="enseignantOption">{{ enseignantOption.id }}</option>
-            }
-          </select>
+          @if (coefficientRef.invalid && (coefficientRef.dirty || coefficientRef.touched)) {
+            <div>
+              @if (coefficientRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+              }
+              @if (coefficientRef.errors?.min || coefficientRef.errors?.max) {
+                <small class="form-text text-danger" jhiTranslate="gestionEcoleApp.matiere.coefficientRange">
+                  Le coefficient doit être compris entre 1 et 6.
+                </small>
+              }
+            </div>
+          }
         </div>
       </div>
 

@@ -8,13 +8,6 @@
       <div>
         <jhi-alert-error />
 
-        @if (editForm.controls.id.value !== null) {
-          <div class="mb-3">
-            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
-            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
-          </div>
-        }
-
         <div class="mb-3">
           <label class="form-label" for="field_matricule" jhiTranslate="gestionEcoleApp.eleve.matricule">Matricule</label>
           <input
@@ -30,6 +23,12 @@
             Généré automatiquement à partir du prénom, du nom et de la date de naissance.
           </small>
         </div>
+
+        @if (editForm.controls.id.value === null) {
+          <div class="alert alert-info" data-cy="eleveCompteAutoInfo" jhiTranslate="gestionEcoleApp.eleve.compteAuto">
+            Un compte de connexion sera créé automatiquement : identifiant = matricule, mot de passe par défaut « Passer123 ».
+          </div>
+        }
 
         @let prenomRef = editForm.get('prenom')!;
         <div class="mb-3">
@@ -73,11 +72,17 @@
               class="form-control"
               name="datnaiss"
               ngbDatepicker
+              navigation="select"
+              [minDate]="minDate"
+              [maxDate]="maxDate"
               #datnaissDp="ngbDatepicker"
               formControlName="datnaiss"
             />
             <button type="button" class="btn btn-secondary" (click)="datnaissDp.toggle()"><fa-icon icon="calendar-alt" /></button>
           </div>
+          <small class="form-text text-muted" jhiTranslate="gestionEcoleApp.eleve.datnaissHelp">
+            Choisissez l'année directement dans la liste pour une date ancienne.
+          </small>
           @if (datnaissRef.invalid && (datnaissRef.dirty || datnaissRef.touched)) {
             <div>
               @if (datnaissRef.errors?.required) {

@@ -14,5 +14,7 @@ import org.springframework.stereotype.Repository;
 public interface EleveRepository extends JpaRepository<Eleve, Long> {
     Optional<Eleve> findFirstByUserLogin(String userLogin);
 
+    Optional<Eleve> findFirstByMatriculeIgnoreCase(String matricule);
+
     List<Eleve> findByParentLogin(String parentLogin);
 }

@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ElementRef, OnInit, inject, signal, viewChild
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 
 import PasswordStrengthBar from 'app/account/password/password-strength-bar/password-strength-bar';
@@ -11,7 +12,7 @@ import { PasswordResetFinishService } from './password-reset-finish.service';
 
 @Component({
   selector: 'jhi-password-reset-finish',
-  imports: [TranslateDirective, TranslateModule, RouterLink, ReactiveFormsModule, PasswordStrengthBar],
+  imports: [TranslateDirective, TranslateModule, RouterLink, ReactiveFormsModule, PasswordStrengthBar, FontAwesomeModule],
   templateUrl: './password-reset-finish.html',
 })
 export default class PasswordResetFinish implements OnInit, AfterViewInit {
@@ -22,6 +23,8 @@ export default class PasswordResetFinish implements OnInit, AfterViewInit {
   readonly error = signal(false);
   readonly success = signal(false);
   readonly key = signal('');
+  readonly showNewPassword = signal(false);
+  readonly showConfirmPassword = signal(false);
 
   passwordForm = new FormGroup({
     newPassword: new FormControl('', {

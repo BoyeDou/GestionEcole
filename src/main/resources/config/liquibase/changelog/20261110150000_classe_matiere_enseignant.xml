@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+    objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS"
+>
+    <!--
+        L'enseignant n'est plus porte par la matiere : il est choisi pour chaque
+        couple (classe, matiere) dans la table classe_matiere.
+    -->
+    <changeSet id="20261110150000-1" author="douschool">
+        <addColumn tableName="classe_matiere">
+            <column name="enseignant_id" type="bigint">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+        <!-- Reprend l'ancien enseignant de la matiere pour les classes existantes. -->
+        <sql>
+            UPDATE classe_matiere
+            SET enseignant_id = (
+                SELECT m.enseignant_id FROM matiere m WHERE m.id = classe_matiere.matiere_id
+            )
+            WHERE enseignant_id IS NULL;
+        </sql>
+
+        <addForeignKeyConstraint baseColumnNames="enseignant_id"
+                                 baseTableName="classe_matiere"
+                                 constraintName="fk_classe_matiere__enseignant_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="enseignant"/>
+    </changeSet>
+
+    <changeSet id="20261110150000-2" author="douschool">
+        <dropForeignKeyConstraint baseTableName="matiere" constraintName="fk_matiere__enseignant_id"/>
+        <dropColumn tableName="matiere" columnName="enseignant_id"/>
+    </changeSet>
+</databaseChangeLog>

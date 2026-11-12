@@ -19,6 +19,14 @@
           <span class="bulletin__label" jhiTranslate="monEspace.bulletin.notesCount">Notes</span>
           <strong>{{ data.nombreNotes }}</strong>
         </div>
+        <div class="bulletin__count">
+          <span class="bulletin__label" jhiTranslate="monEspace.bulletin.rank">Rang</span>
+          <strong>{{ formatRank(data.rang) }}</strong>
+        </div>
+        <div class="bulletin__count">
+          <span class="bulletin__label" jhiTranslate="monEspace.bulletin.absences">Absences</span>
+          <strong>{{ data.nombreAbsences ?? 0 }}</strong>
+        </div>
       </div>
 
       @for (semestre of data.semestres; track semestre.semestre) {
@@ -28,8 +36,10 @@
             <div class="bulletin__semester-average">
               <span jhiTranslate="monEspace.bulletin.average">Moyenne</span>
               <strong>{{ formatAverage(semestre.moyenne) }}</strong>
-              @if (semestre.appreciation) {
-                <span class="bulletin__badge">{{ appreciationKey(semestre.appreciation) | translate }}</span>
+              @if (appreciationKey(semestre.appreciation); as key) {
+                <span class="bulletin__badge">{{ key | translate }}</span>
+              } @else if (semestre.appreciation) {
+                <span class="bulletin__badge">{{ semestre.appreciation }}</span>
               }
             </div>
           </header>
@@ -37,21 +47,27 @@
             <table class="bulletin-table">
               <thead>
                 <tr>
-                  <th jhiTranslate="monEspace.bulletin.type">Type</th>
-                  <th jhiTranslate="monEspace.bulletin.date">Date</th>
-                  <th class="text-end" jhiTranslate="monEspace.bulletin.grade">Note</th>
+                  <th jhiTranslate="monEspace.bulletin.subject">Matière</th>
+                  <th class="text-center" jhiTranslate="monEspace.bulletin.coefficient">Coef.</th>
+                  <th class="text-end" jhiTranslate="monEspace.bulletin.devoirAverage">Moyenne devoirs</th>
+                  <th class="text-end" jhiTranslate="monEspace.bulletin.composition">Composition</th>
+                  <th class="text-end" jhiTranslate="monEspace.bulletin.subjectAverage">Moyenne matière</th>
                 </tr>
               </thead>
               <tbody>
-                @for (note of semestre.notes; track note.id) {
+                @for (matiere of semestre.matieres; track matiere.matiereId) {
                   <tr>
-                    <td>{{ note.typenote || '—' }}</td>
-                    <td>{{ formatDate(note.datenote) }}</td>
+                    <td>{{ matiere.nommatiere || '—' }}</td>
+                    <td class="text-center">{{ matiere.coefficient ?? 1 }}</td>
+                    <td class="text-end">{{ formatAverage(matiere.moyenneDevoir) }}</td>
+                    <td class="text-end">{{ formatAverage(matiere.moyenneComposition) }}</td>
                     <td class="text-end">
-                      <strong [class.bulletin-grade--good]="(note.valeur ?? 0) >= 10" [class.bulletin-grade--low]="(note.valeur ?? 0) < 10">
-                        {{ note.valeur ?? '—' }}
+                      <strong
+                        [class.bulletin-grade--good]="(matiere.moyenne ?? 0) >= 10"
+                        [class.bulletin-grade--low]="(matiere.moyenne ?? 0) < 10"
+                      >
+                        {{ formatAverage(matiere.moyenne) }}
                       </strong>
-                      <span class="bulletin__max">/20</span>
                     </td>
                   </tr>
                 }

@@ -11,7 +11,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mamadou.scolaire.IntegrationTest;
 import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.repository.EleveRepository;
+import com.mamadou.scolaire.repository.UserRepository;
 import com.mamadou.scolaire.service.MatriculeGenerator;
+import com.mamadou.scolaire.service.UserService;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -23,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,6 +67,12 @@ class EleveResourceIT {
 
     @Autowired
     private EleveRepository eleveRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Autowired
     private EntityManager em;
@@ -140,6 +149,30 @@ class EleveResourceIT {
         assertEleveUpdatableFieldsEquals(returnedEleve, getPersistedEleve(returnedEleve));
 
         insertedEleve = returnedEleve;
+    }
+
+    @Test
+    @Transactional
+    void createEleveCreatesLoginAccount() throws Exception {
+        var returnedEleve = om.readValue(
+            restEleveMockMvc
+                .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(eleve)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(),
+            Eleve.class
+        );
+        insertedEleve = returnedEleve;
+
+        String login = DEFAULT_MATRICULE.toLowerCase();
+        assertThat(returnedEleve.getUserLogin()).isEqualTo(login);
+
+        var account = userRepository.findOneByLogin(login).orElseThrow();
+        assertThat(account.isActivated()).isTrue();
+        assertThat(account.getEmail()).isEqualTo(login + "@douschool.local");
+        assertThat(passwordEncoder.matches(UserService.DEFAULT_ACCOUNT_PASSWORD, account.getPassword())).isTrue();
+        assertThat(account.getAuthorities()).extracting("name").containsExactly("ROLE_ELEVE");
     }
 
     @Test

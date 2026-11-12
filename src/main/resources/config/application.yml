@@ -227,4 +227,7 @@ jhipster:
 # https://www.jhipster.tech/common-application-properties/
 # ===================================================================
 
-# application:
+application:
+  # Chiffre au demarrage les donnees sensibles deja presentes en base (operation idempotente).
+  # La cle AES-256-GCM est fournie via la variable d'environnement DOU_SCHOOL_ENCRYPTION_KEY.
+  encrypt-existing-data: true

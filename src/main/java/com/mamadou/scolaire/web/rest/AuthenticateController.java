@@ -6,6 +6,9 @@ import static com.mamadou.scolaire.security.SecurityUtils.USER_ID_CLAIM;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mamadou.scolaire.security.DomainUserDetailsService.UserWithId;
+import com.mamadou.scolaire.security.UserNotActivatedException;
+import com.mamadou.scolaire.service.LoginAttemptService;
+import com.mamadou.scolaire.service.LoginAttemptService.LoginAttemptResult;
 import com.mamadou.scolaire.web.rest.vm.LoginVM;
 import jakarta.validation.Valid;
 import java.security.Principal;
@@ -18,9 +21,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -47,22 +52,75 @@ public class AuthenticateController {
     private long tokenValidityInSecondsForRememberMe;
 
     private final AuthenticationManagerBuilder authenticationManagerBuilder;
+    private final LoginAttemptService loginAttemptService;
 
-    public AuthenticateController(JwtEncoder jwtEncoder, AuthenticationManagerBuilder authenticationManagerBuilder) {
+    public AuthenticateController(
+        JwtEncoder jwtEncoder,
+        AuthenticationManagerBuilder authenticationManagerBuilder,
+        LoginAttemptService loginAttemptService
+    ) {
         this.jwtEncoder = jwtEncoder;
         this.authenticationManagerBuilder = authenticationManagerBuilder;
+        this.loginAttemptService = loginAttemptService;
     }
 
     @PostMapping("/authenticate")
-    public ResponseEntity<JWTToken> authorize(@Valid @RequestBody LoginVM loginVM) {
+    public ResponseEntity<?> authorize(@Valid @RequestBody LoginVM loginVM) {
         var authenticationToken = new UsernamePasswordAuthenticationToken(loginVM.getUsername(), loginVM.getPassword());
 
-        var authentication = authenticationManagerBuilder.getObject().authenticate(authenticationToken);
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-        String jwt = this.createToken(authentication, loginVM.isRememberMe());
-        var httpHeaders = new HttpHeaders();
-        httpHeaders.setBearerAuth(jwt);
-        return new ResponseEntity<>(new JWTToken(jwt), httpHeaders, HttpStatus.OK);
+        try {
+            var authentication = authenticationManagerBuilder.getObject().authenticate(authenticationToken);
+            loginAttemptService.resetAttempts(loginVM.getUsername());
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            String jwt = this.createToken(authentication, loginVM.isRememberMe());
+            var httpHeaders = new HttpHeaders();
+            httpHeaders.setBearerAuth(jwt);
+            return new ResponseEntity<>(new JWTToken(jwt), httpHeaders, HttpStatus.OK);
+        } catch (AuthenticationException exception) {
+            if (isAccountDeactivated(exception)) {
+                LOG.debug("Tentative de connexion sur un compte desactive : {}", loginVM.getUsername());
+                return deactivatedResponse();
+            }
+
+            LoginAttemptResult result = loginAttemptService.registerFailure(loginVM.getUsername());
+            if (result.deactivated()) {
+                return deactivatedResponse();
+            }
+            if (result.tracked()) {
+                LOG.debug(
+                    "Identifiants invalides pour {} : {} tentative(s) restante(s)",
+                    loginVM.getUsername(),
+                    result.remainingAttempts()
+                );
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                    new LoginError("BAD_CREDENTIALS", result.remainingAttempts(), 0, null)
+                );
+            }
+            LOG.debug("Identifiants invalides pour un compte inconnu : {}", loginVM.getUsername());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new LoginError("BAD_CREDENTIALS", null, 0, null));
+        }
+    }
+
+    private boolean isAccountDeactivated(Throwable exception) {
+        Throwable current = exception;
+        while (current != null) {
+            if (current instanceof UserNotActivatedException || current instanceof DisabledException) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
+    }
+
+    private ResponseEntity<LoginError> deactivatedResponse() {
+        return ResponseEntity.status(HttpStatus.LOCKED).body(
+            new LoginError(
+                "ACCOUNT_DISABLED",
+                0,
+                LoginAttemptService.RETRY_AFTER_SECONDS,
+                "Votre compte a ete desactive provisoirement. Contactez l'administrateur."
+            )
+        );
     }
 
     /**
@@ -101,6 +159,8 @@ public class AuthenticateController {
         JwsHeader jwsHeader = JwsHeader.with(JWT_ALGORITHM).build();
         return this.jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, builder.build())).getTokenValue();
     }
+
+    public record LoginError(String code, Integer remainingAttempts, long retryAfterSeconds, String message) {}
 
     /**
      * Object to return as body in JWT Authentication.

@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.mamadou.scolaire.IntegrationTest;
 import com.mamadou.scolaire.domain.Utilisateur;
 import com.mamadou.scolaire.repository.UtilisateurRepository;
@@ -117,9 +118,12 @@ class UtilisateurResourceIT {
     void createUtilisateur() throws Exception {
         long databaseSizeBeforeCreate = getRepositoryCount();
         // Create the Utilisateur
+        // Le mot de passe est write-only : il est ajoute explicitement au JSON envoye.
+        ObjectNode utilisateurJson = om.valueToTree(utilisateur);
+        utilisateurJson.put("motdepasse", DEFAULT_MOTDEPASSE);
         var returnedUtilisateur = om.readValue(
             restUtilisateurMockMvc
-                .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(utilisateur)))
+                .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(utilisateurJson)))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()
@@ -129,7 +133,9 @@ class UtilisateurResourceIT {
 
         // Validate the Utilisateur in the database
         assertIncrementedRepositoryCount(databaseSizeBeforeCreate);
-        assertUtilisateurUpdatableFieldsEquals(returnedUtilisateur, getPersistedUtilisateur(returnedUtilisateur));
+        Utilisateur persistedUtilisateur = getPersistedUtilisateur(returnedUtilisateur);
+        returnedUtilisateur.setMotdepasse(persistedUtilisateur.getMotdepasse());
+        assertUtilisateurUpdatableFieldsEquals(returnedUtilisateur, persistedUtilisateur);
 
         insertedUtilisateur = returnedUtilisateur;
     }
@@ -231,7 +237,7 @@ class UtilisateurResourceIT {
             .andExpect(jsonPath("$.[*].nom").value(hasItem(DEFAULT_NOM)))
             .andExpect(jsonPath("$.[*].email").value(hasItem(DEFAULT_EMAIL)))
             .andExpect(jsonPath("$.[*].telephone").value(hasItem(DEFAULT_TELEPHONE)))
-            .andExpect(jsonPath("$.[*].motdepasse").value(hasItem(DEFAULT_MOTDEPASSE)));
+            .andExpect(jsonPath("$.[*].motdepasse").doesNotExist());
     }
 
     @Test
@@ -250,7 +256,7 @@ class UtilisateurResourceIT {
             .andExpect(jsonPath("$.nom").value(DEFAULT_NOM))
             .andExpect(jsonPath("$.email").value(DEFAULT_EMAIL))
             .andExpect(jsonPath("$.telephone").value(DEFAULT_TELEPHONE))
-            .andExpect(jsonPath("$.motdepasse").value(DEFAULT_MOTDEPASSE));
+            .andExpect(jsonPath("$.motdepasse").doesNotExist());
     }
 
     @Test
@@ -395,18 +401,23 @@ class UtilisateurResourceIT {
             .telephone(UPDATED_TELEPHONE)
             .motdepasse(UPDATED_MOTDEPASSE);
 
+        ObjectNode patchJson = om.valueToTree(partialUpdatedUtilisateur);
+        patchJson.put("motdepasse", UPDATED_MOTDEPASSE);
+
         restUtilisateurMockMvc
             .perform(
                 patch(ENTITY_API_URL_ID, partialUpdatedUtilisateur.getId())
                     .contentType("application/merge-patch+json")
-                    .content(om.writeValueAsBytes(partialUpdatedUtilisateur))
+                    .content(om.writeValueAsBytes(patchJson))
             )
             .andExpect(status().isOk());
 
         // Validate the Utilisateur in the database
 
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
-        assertUtilisateurUpdatableFieldsEquals(partialUpdatedUtilisateur, getPersistedUtilisateur(partialUpdatedUtilisateur));
+        Utilisateur persistedUtilisateur = getPersistedUtilisateur(partialUpdatedUtilisateur);
+        partialUpdatedUtilisateur.setMotdepasse(persistedUtilisateur.getMotdepasse());
+        assertUtilisateurUpdatableFieldsEquals(partialUpdatedUtilisateur, persistedUtilisateur);
     }
 
     @Test
@@ -500,10 +511,15 @@ class UtilisateurResourceIT {
     }
 
     protected void assertPersistedUtilisateurToMatchAllProperties(Utilisateur expectedUtilisateur) {
-        assertUtilisateurAllPropertiesEquals(expectedUtilisateur, getPersistedUtilisateur(expectedUtilisateur));
+        Utilisateur persistedUtilisateur = getPersistedUtilisateur(expectedUtilisateur);
+        // Le mot de passe est hache avant persistance : on compare le hash reellement stocke.
+        expectedUtilisateur.setMotdepasse(persistedUtilisateur.getMotdepasse());
+        assertUtilisateurAllPropertiesEquals(expectedUtilisateur, persistedUtilisateur);
     }
 
     protected void assertPersistedUtilisateurToMatchUpdatableProperties(Utilisateur expectedUtilisateur) {
-        assertUtilisateurAllUpdatablePropertiesEquals(expectedUtilisateur, getPersistedUtilisateur(expectedUtilisateur));
+        Utilisateur persistedUtilisateur = getPersistedUtilisateur(expectedUtilisateur);
+        expectedUtilisateur.setMotdepasse(persistedUtilisateur.getMotdepasse());
+        assertUtilisateurAllUpdatablePropertiesEquals(expectedUtilisateur, persistedUtilisateur);
     }
 }

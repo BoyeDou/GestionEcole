@@ -1,5 +1,6 @@
 package com.mamadou.scolaire.domain;
 
+import static com.mamadou.scolaire.domain.ClasseTestSamples.*;
 import static com.mamadou.scolaire.domain.EnseignantTestSamples.*;
 import static com.mamadou.scolaire.domain.MatiereTestSamples.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,24 +27,17 @@ class EnseignantTest {
     }
 
     @Test
-    void matiereTest() {
+    void affectationsTest() {
         Enseignant enseignant = getEnseignantRandomSampleGenerator();
-        Matiere matiereBack = getMatiereRandomSampleGenerator();
+        Classe classe = getClasseRandomSampleGenerator();
+        Matiere matiere = getMatiereRandomSampleGenerator();
+        ClasseMatiere affectation = new ClasseMatiere(classe, matiere, enseignant);
 
-        enseignant.addMatiere(matiereBack);
-        assertThat(enseignant.getMatieres()).containsOnly(matiereBack);
-        assertThat(matiereBack.getEnseignant()).isEqualTo(enseignant);
+        enseignant.setAffectations(new HashSet<>(Set.of(affectation)));
+        assertThat(enseignant.getAffectations()).containsOnly(affectation);
+        assertThat(affectation.getEnseignant()).isEqualTo(enseignant);
 
-        enseignant.removeMatiere(matiereBack);
-        assertThat(enseignant.getMatieres()).doesNotContain(matiereBack);
-        assertThat(matiereBack.getEnseignant()).isNull();
-
-        enseignant.matieres(new HashSet<>(Set.of(matiereBack)));
-        assertThat(enseignant.getMatieres()).containsOnly(matiereBack);
-        assertThat(matiereBack.getEnseignant()).isEqualTo(enseignant);
-
-        enseignant.setMatieres(new HashSet<>());
-        assertThat(enseignant.getMatieres()).doesNotContain(matiereBack);
-        assertThat(matiereBack.getEnseignant()).isNull();
+        enseignant.setAffectations(new HashSet<>());
+        assertThat(enseignant.getAffectations()).isEmpty();
     }
 }

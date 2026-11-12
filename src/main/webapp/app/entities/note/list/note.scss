@@ -1,0 +1,153 @@
+/* ==========================================================================
+   Administration - Notes par classe (theme bleu nuit & or)
+   ========================================================================== */
+
+.note-admin {
+  --note-primary: #16305c;
+  --note-ink: #16213a;
+  --note-muted: #6b7890;
+  --note-line: #e3e9f3;
+  --note-soft: #f5f8fc;
+  --note-gold: #d9b45a;
+
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  color: var(--note-ink);
+}
+
+.note-admin__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+
+  h2 {
+    margin: 0.2rem 0 0.35rem;
+    color: var(--note-primary);
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--note-muted);
+  }
+}
+
+.note-admin__eyebrow {
+  color: var(--note-gold);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.note-admin__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.note-admin__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--note-line);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 18px 40px -34px rgba(13, 31, 61, 0.45);
+}
+
+.note-admin__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-width: 14rem;
+  flex: 0 1 16rem;
+
+  label {
+    color: var(--note-muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+}
+
+.note-admin__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+.note-admin__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 8rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--note-line);
+  border-radius: 0.7rem;
+  background: var(--note-soft);
+
+  span {
+    color: var(--note-muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  strong {
+    color: var(--note-primary);
+    font-size: 1.15rem;
+  }
+
+  small {
+    margin-left: 0.15rem;
+    color: var(--note-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+}
+
+.note-admin .table-entities {
+  margin-top: 0.25rem;
+}
+
+.note-admin__table {
+  th,
+  td {
+    padding: 0.55rem 0.6rem;
+    font-size: 0.88rem;
+    vertical-align: middle;
+  }
+
+  th {
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    height: auto;
+  }
+
+  .note-admin__matricule,
+  .note-admin__student {
+    white-space: nowrap;
+  }
+
+  .note-admin__matricule strong {
+    color: var(--note-primary);
+  }
+
+  .note-admin__max {
+    margin-left: 0.1rem;
+    color: var(--note-muted);
+    font-size: 0.74rem;
+  }
+}

@@ -35,7 +35,9 @@
           <dd>
             @if (bulletin()!.eleve) {
               <div>
-                <a [routerLink]="['/eleve', bulletin()!.eleve?.id, 'view']">{{ bulletinRef.eleve?.id }}</a>
+                <a [routerLink]="['/eleve', bulletin()!.eleve?.id, 'view']">
+                  {{ bulletinRef.eleve?.matricule }} — {{ bulletinRef.eleve?.prenom }} {{ bulletinRef.eleve?.nom }}
+                </a>
               </div>
             }
           </dd>

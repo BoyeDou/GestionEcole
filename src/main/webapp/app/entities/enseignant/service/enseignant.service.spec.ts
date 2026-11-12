@@ -37,6 +37,17 @@ describe('Enseignant Service', () => {
       expect(expectedResult).toMatchObject(expected);
     });
 
+    it('should find an element and convert its date from the server', () => {
+      const returnedFromService = { ...requireRestSample, datnaiss: '1985-04-10' };
+      const expected = { ...sampleWithRequiredData };
+
+      service.find(123).subscribe(resp => (expectedResult = resp));
+
+      const req = httpMock.expectOne({ method: 'GET' });
+      req.flush(returnedFromService);
+      expect(expectedResult).toMatchObject(expected);
+    });
+
     it('should create a Enseignant', () => {
       const enseignant = { ...sampleWithNewData };
       const returnedFromService = { ...requireRestSample };

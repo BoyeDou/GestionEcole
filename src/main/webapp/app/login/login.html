@@ -47,9 +47,29 @@
             Impossible de joindre le serveur. Vérifiez que le backend est démarré, puis réessayez.
           </span>
         </div>
+      }
+
+      @if (cooldownRemaining() > 0) {
+        <div class="alert alert-warning" data-cy="loginCooldown">
+          <strong>{{ 'login.messages.error.cooldownTitle' | translate }}</strong>
+          {{ 'login.messages.error.cooldown' | translate: { time: cooldownLabel() } }}
+        </div>
+      }
+
+      @if (accountDeactivated()) {
+        <div class="alert alert-danger" data-cy="loginDeactivated">
+          <strong>{{ 'login.messages.error.deactivatedTitle' | translate }}</strong>
+          {{ 'login.messages.error.deactivated' | translate }}
+        </div>
+      } @else if (attemptsRemaining(); as remaining) {
+        <div class="alert alert-warning" data-cy="loginAttemptsWarning">
+          <strong>{{ 'login.messages.error.authenticationTitle' | translate }}</strong>
+          {{ (remaining === 1 ? 'login.messages.error.remainingOne' : 'login.messages.error.remaining') | translate: { count: remaining } }}
+        </div>
       } @else if (authenticationError()) {
-        <div class="alert alert-danger" data-cy="loginError" jhiTranslate="login.messages.error.authentication">
-          <strong>Erreur d&apos;authentification !</strong> Veuillez vérifier vos identifiants de connexion.
+        <div class="alert alert-danger" data-cy="loginError">
+          <strong>{{ 'login.messages.error.authenticationTitle' | translate }}</strong>
+          {{ 'login.messages.error.authenticationMessage' | translate }}
         </div>
       }
 
@@ -70,16 +90,27 @@
 
         <div class="mb-3">
           <label class="form-label" for="password" jhiTranslate="login.form.password">Mot de passe</label>
-          <input
-            type="password"
-            class="form-control"
-            name="password"
-            id="password"
-            autocomplete="current-password"
-            placeholder="{{ 'login.form.password.placeholder' | translate }}"
-            formControlName="password"
-            data-cy="password"
-          />
+          <div class="input-group">
+            <input
+              [type]="showPassword() ? 'text' : 'password'"
+              class="form-control"
+              name="password"
+              id="password"
+              autocomplete="current-password"
+              placeholder="{{ 'login.form.password.placeholder' | translate }}"
+              formControlName="password"
+              data-cy="password"
+            />
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="showPassword.set(!showPassword())"
+              [attr.aria-label]="(showPassword() ? 'global.form.hidePassword' : 'global.form.showPassword') | translate"
+              [title]="(showPassword() ? 'global.form.hidePassword' : 'global.form.showPassword') | translate"
+            >
+              <fa-icon [icon]="showPassword() ? 'eye-slash' : 'eye'" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <div class="form-check mb-4">
@@ -87,7 +118,7 @@
           <label class="form-check-label" for="rememberMe" jhiTranslate="login.form.rememberme">Garder la session ouverte</label>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-lg w-100 login-submit" data-cy="submit">
+        <button type="submit" class="btn btn-primary btn-lg w-100 login-submit" data-cy="submit" [disabled]="cooldownRemaining() > 0">
           <span jhiTranslate="login.form.button">Connexion</span>
         </button>
       </form>

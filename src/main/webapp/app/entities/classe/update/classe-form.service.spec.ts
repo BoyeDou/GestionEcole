@@ -22,6 +22,7 @@ describe('Classe Form Service', () => {
             id: expect.any(Object),
             nomclasse: expect.any(Object),
             matiereIds: expect.any(Object),
+            enseignants: expect.any(Object),
           }),
         );
       });
@@ -34,6 +35,7 @@ describe('Classe Form Service', () => {
             id: expect.any(Object),
             nomclasse: expect.any(Object),
             matiereIds: expect.any(Object),
+            enseignants: expect.any(Object),
           }),
         );
       });

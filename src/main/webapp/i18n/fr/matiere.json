@@ -20,8 +20,8 @@
       "id": "ID",
       "nommatiere": "Nommatiere",
       "coefficient": "Coefficient",
-      "classe": "Classe",
-      "enseignant": "Enseignant"
+      "coefficientRange": "Le coefficient doit être compris entre 1 et 6.",
+      "classe": "Classe"
     }
   }
 }

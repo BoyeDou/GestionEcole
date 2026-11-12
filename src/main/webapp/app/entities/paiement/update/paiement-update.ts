@@ -1,19 +1,18 @@
-import { HttpResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
 import { TranslateModule } from '@ngx-translate/core';
+import dayjs from 'dayjs/esm';
 import { Observable } from 'rxjs';
-import { finalize, map } from 'rxjs/operators';
+import { finalize } from 'rxjs/operators';
 
 import { IEleve } from 'app/entities/eleve/eleve.model';
-import { EleveService } from 'app/entities/eleve/service/eleve.service';
 import { AlertError } from 'app/shared/alert/alert-error';
 import { TranslateDirective } from 'app/shared/language';
-import { IPaiement } from '../paiement.model';
+import { IFacture, IFacturesEleve, IPaiement } from '../paiement.model';
 import { PaiementService } from '../service/paiement.service';
 
 import { PaiementFormGroup, PaiementFormService } from './paiement-form.service';
@@ -27,31 +26,96 @@ export class PaiementUpdate implements OnInit {
   readonly isSaving = signal(false);
   paiement: IPaiement | null = null;
 
-  elevesSharedCollection = signal<IEleve[]>([]);
+  readonly rechercheMatricule = new FormControl('', { nonNullable: true });
+  readonly factures = signal<IFacture[]>([]);
+  readonly eleveTrouve = signal<IFacturesEleve['eleve'] | null>(null);
+  readonly rechercheError = signal(false);
+  readonly rechercheEnCours = signal(false);
 
   protected paiementService = inject(PaiementService);
   protected paiementFormService = inject(PaiementFormService);
-  protected eleveService = inject(EleveService);
   protected activatedRoute = inject(ActivatedRoute);
 
   // eslint-disable-next-line @typescript-eslint/member-ordering
   editForm: PaiementFormGroup = this.paiementFormService.createPaiementFormGroup();
-
-  compareEleve = (o1: IEleve | null, o2: IEleve | null): boolean => this.eleveService.compareEleve(o1, o2);
 
   ngOnInit(): void {
     this.activatedRoute.data.subscribe(({ paiement }) => {
       this.paiement = paiement;
       if (paiement) {
         this.updateForm(paiement);
+        if (paiement.eleve?.matricule) {
+          this.rechercheMatricule.setValue(paiement.eleve.matricule);
+          this.rechercher();
+        }
+      } else {
+        this.editForm.controls.datepaiement.setValue(dayjs());
+        this.editForm.controls.modepaiement.setValue('Espèces');
       }
-
-      this.loadRelationshipsOptions();
     });
   }
 
   previousState(): void {
     globalThis.history.back();
+  }
+
+  rechercher(): void {
+    const matricule = this.rechercheMatricule.value.trim();
+    if (!matricule) {
+      return;
+    }
+    this.rechercheEnCours.set(true);
+    this.rechercheError.set(false);
+    this.paiementService.factures(matricule).subscribe({
+      next: result => {
+        this.rechercheEnCours.set(false);
+        this.eleveTrouve.set(result.eleve);
+        this.factures.set(result.factures);
+        this.editForm.controls.eleve.setValue({
+          id: result.eleve.id,
+          matricule: result.eleve.matricule,
+          prenom: result.eleve.prenom,
+          nom: result.eleve.nom,
+        } as IEleve);
+        const factureCourante = this.editForm.controls.facture.value;
+        const selection = result.factures.find(facture => facture.code === factureCourante);
+        if (selection) {
+          this.editForm.controls.montant.setValue(selection.montant);
+        } else if (this.paiement?.facture == null && this.paiement?.montant != null) {
+          // Ancien paiement sans code de facture : on conserve son montant.
+        } else {
+          this.editForm.controls.facture.setValue(null);
+          this.editForm.controls.montant.setValue(null);
+        }
+      },
+      error: () => {
+        this.rechercheEnCours.set(false);
+        this.rechercheError.set(true);
+        this.eleveTrouve.set(null);
+        this.factures.set([]);
+        this.editForm.controls.eleve.setValue(null);
+      },
+    });
+  }
+
+  onFactureChange(code: string): void {
+    const facture = this.factures().find(item => item.code === code);
+    if (!facture) {
+      this.editForm.controls.facture.setValue(null);
+      this.editForm.controls.montant.setValue(null);
+      return;
+    }
+    this.editForm.controls.facture.setValue(facture.code);
+    this.editForm.controls.montant.setValue(facture.montant);
+  }
+
+  factureSelection(): string | null {
+    return this.editForm.controls.facture.value ?? null;
+  }
+
+  factureSelectionnee(): IFacture | null {
+    const code = this.factureSelection();
+    return code ? (this.factures().find(facture => facture.code === code) ?? null) : null;
   }
 
   save(): void {
@@ -86,15 +150,5 @@ export class PaiementUpdate implements OnInit {
   protected updateForm(paiement: IPaiement): void {
     this.paiement = paiement;
     this.paiementFormService.resetForm(this.editForm, paiement);
-
-    this.elevesSharedCollection.update(eleves => this.eleveService.addEleveToCollectionIfMissing<IEleve>(eleves, paiement.eleve));
-  }
-
-  protected loadRelationshipsOptions(): void {
-    this.eleveService
-      .query()
-      .pipe(map((res: HttpResponse<IEleve[]>) => res.body ?? []))
-      .pipe(map((eleves: IEleve[]) => this.eleveService.addEleveToCollectionIfMissing<IEleve>(eleves, this.paiement?.eleve)))
-      .subscribe((eleves: IEleve[]) => this.elevesSharedCollection.set(eleves));
   }
 }

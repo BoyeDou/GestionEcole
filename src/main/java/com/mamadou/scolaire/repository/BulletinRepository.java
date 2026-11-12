@@ -1,7 +1,10 @@
 package com.mamadou.scolaire.repository;
 
 import com.mamadou.scolaire.domain.Bulletin;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -9,4 +12,14 @@ import org.springframework.stereotype.Repository;
  */
 @SuppressWarnings("unused")
 @Repository
-public interface BulletinRepository extends JpaRepository<Bulletin, Long> {}
+public interface BulletinRepository extends JpaRepository<Bulletin, Long> {
+    @EntityGraph(attributePaths = { "eleve" })
+    @Query("select bulletin from Bulletin bulletin")
+    List<Bulletin> findAllWithEagerRelationships();
+
+    @EntityGraph(attributePaths = { "eleve" })
+    @Query("select bulletin from Bulletin bulletin where bulletin.id = :id")
+    Optional<Bulletin> findOneWithEagerRelationships(@Param("id") Long id);
+
+    Optional<Bulletin> findFirstByEleveIdAndSemestreOrderByIdAsc(Long eleveId, Integer semestre);
+}

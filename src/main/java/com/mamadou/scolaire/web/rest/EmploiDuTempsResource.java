@@ -1,6 +1,9 @@
 package com.mamadou.scolaire.web.rest;
 
+import com.mamadou.scolaire.domain.Classe;
 import com.mamadou.scolaire.domain.EmploiDuTemps;
+import com.mamadou.scolaire.domain.Enseignant;
+import com.mamadou.scolaire.domain.Matiere;
 import com.mamadou.scolaire.repository.EmploiDuTempsRepository;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
@@ -44,7 +47,7 @@ public class EmploiDuTempsResource {
     }
 
     @PostMapping("")
-    public ResponseEntity<EmploiDuTemps> createEmploiDuTemps(@Valid @RequestBody EmploiDuTemps emploiDuTemps) throws URISyntaxException {
+    public ResponseEntity<EmploiDuTempsDTO> createEmploiDuTemps(@Valid @RequestBody EmploiDuTemps emploiDuTemps) throws URISyntaxException {
         LOG.debug("REST request to save EmploiDuTemps : {}", emploiDuTemps);
         if (emploiDuTemps.getId() != null) {
             throw new BadRequestAlertException("A new emploiDuTemps cannot already have an ID", ENTITY_NAME, "idexists");
@@ -52,11 +55,11 @@ public class EmploiDuTempsResource {
         emploiDuTemps = emploiDuTempsRepository.save(emploiDuTemps);
         return ResponseEntity.created(new URI("/api/emploi-du-temps/" + emploiDuTemps.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, emploiDuTemps.getId().toString()))
-            .body(emploiDuTemps);
+            .body(toDto(emploiDuTemps));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<EmploiDuTemps> updateEmploiDuTemps(
+    public ResponseEntity<EmploiDuTempsDTO> updateEmploiDuTemps(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody EmploiDuTemps emploiDuTemps
     ) throws URISyntaxException {
@@ -73,11 +76,11 @@ public class EmploiDuTempsResource {
         emploiDuTemps = emploiDuTempsRepository.save(emploiDuTemps);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, emploiDuTemps.getId().toString()))
-            .body(emploiDuTemps);
+            .body(toDto(emploiDuTemps));
     }
 
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
-    public ResponseEntity<EmploiDuTemps> partialUpdateEmploiDuTemps(
+    public ResponseEntity<EmploiDuTempsDTO> partialUpdateEmploiDuTemps(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody EmploiDuTemps emploiDuTemps
     ) throws URISyntaxException {
@@ -91,7 +94,7 @@ public class EmploiDuTempsResource {
         if (!emploiDuTempsRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
-        Optional<EmploiDuTemps> result = emploiDuTempsRepository
+        Optional<EmploiDuTempsDTO> result = emploiDuTempsRepository
             .findById(emploiDuTemps.getId())
             .map(existing -> {
                 updateIfPresent(existing::setJour, emploiDuTemps.getJour());
@@ -103,7 +106,8 @@ public class EmploiDuTempsResource {
                 updateIfPresent(existing::setEnseignant, emploiDuTemps.getEnseignant());
                 return existing;
             })
-            .map(emploiDuTempsRepository::save);
+            .map(emploiDuTempsRepository::save)
+            .map(this::toDto);
         return ResponseUtil.wrapOrNotFound(
             result,
             HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, emploiDuTemps.getId().toString())
@@ -111,15 +115,15 @@ public class EmploiDuTempsResource {
     }
 
     @GetMapping("")
-    public List<EmploiDuTemps> getAllEmploiDuTemps() {
+    public List<EmploiDuTempsDTO> getAllEmploiDuTemps() {
         LOG.debug("REST request to get all EmploiDuTemps");
-        return emploiDuTempsRepository.findAllByOrderByJourAscHeureDebutAsc();
+        return emploiDuTempsRepository.findAllByOrderByJourAscHeureDebutAsc().stream().map(this::toDto).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<EmploiDuTemps> getEmploiDuTemps(@PathVariable("id") Long id) {
+    public ResponseEntity<EmploiDuTempsDTO> getEmploiDuTemps(@PathVariable("id") Long id) {
         LOG.debug("REST request to get EmploiDuTemps : {}", id);
-        return ResponseUtil.wrapOrNotFound(emploiDuTempsRepository.findById(id));
+        return ResponseUtil.wrapOrNotFound(emploiDuTempsRepository.findById(id).map(this::toDto));
     }
 
     @DeleteMapping("/{id}")
@@ -136,4 +140,41 @@ public class EmploiDuTempsResource {
             setter.accept(value);
         }
     }
+
+    /**
+     * Convertit un creneau en DTO avec les libelles de la matiere, de la classe
+     * et de l'enseignant, afin que l'interface n'ait pas a recharger ces entites.
+     */
+    private EmploiDuTempsDTO toDto(EmploiDuTemps emploiDuTemps) {
+        Matiere matiere = emploiDuTemps.getMatiere();
+        Classe classe = emploiDuTemps.getClasse();
+        Enseignant enseignant = emploiDuTemps.getEnseignant();
+        return new EmploiDuTempsDTO(
+            emploiDuTemps.getId(),
+            emploiDuTemps.getJour(),
+            emploiDuTemps.getHeureDebut(),
+            emploiDuTemps.getHeureFin(),
+            emploiDuTemps.getSalle(),
+            matiere == null ? null : new MatiereInfo(matiere.getId(), matiere.getNommatiere()),
+            classe == null ? null : new ClasseInfo(classe.getId(), classe.getNomclasse()),
+            enseignant == null ? null : new EnseignantInfo(enseignant.getId(), enseignant.getPrenom(), enseignant.getNom())
+        );
+    }
+
+    public record EmploiDuTempsDTO(
+        Long id,
+        String jour,
+        String heureDebut,
+        String heureFin,
+        String salle,
+        MatiereInfo matiere,
+        ClasseInfo classe,
+        EnseignantInfo enseignant
+    ) {}
+
+    public record MatiereInfo(Long id, String nommatiere) {}
+
+    public record ClasseInfo(Long id, String nomclasse) {}
+
+    public record EnseignantInfo(Long id, String prenom, String nom) {}
 }

@@ -1,0 +1,403 @@
+/* ==========================================================================
+   Administration - Emplois du temps (theme bleu nuit & or)
+   ========================================================================== */
+
+.emploi-admin {
+  --emploi-ink: #16213a;
+  --emploi-muted: #6b7890;
+  --emploi-primary: #16305c;
+  --emploi-primary-dark: #0d1f3d;
+  --emploi-gold: #d9b45a;
+  --emploi-line: #e3e9f3;
+  --emploi-soft: #f5f8fc;
+
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  color: var(--emploi-ink);
+}
+
+/* Hero ------------------------------------------------------------------ */
+
+.emploi-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(217, 180, 90, 0.24), transparent 42%),
+    linear-gradient(135deg, var(--emploi-primary-dark) 0%, var(--emploi-primary) 55%, #1c3d73 100%);
+  color: #fff;
+  box-shadow: 0 30px 60px -34px rgba(13, 31, 61, 0.75);
+}
+
+.emploi-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.85rem;
+  margin-bottom: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.emploi-hero h1 {
+  margin-bottom: 0.5rem;
+  color: #fff;
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  font-weight: 700;
+}
+
+.emploi-hero p {
+  max-width: 42rem;
+  margin-bottom: 0;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.emploi-hero__badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 7.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(217, 180, 90, 0.55);
+  border-radius: 1rem;
+  background: rgba(217, 180, 90, 0.16);
+  text-align: center;
+
+  strong {
+    color: #f6e2ad;
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  span {
+    margin-top: 0.35rem;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+}
+
+/* Panel ----------------------------------------------------------------- */
+
+.emploi-panel {
+  padding: clamp(1.1rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--emploi-line);
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 22px 45px -32px rgba(13, 31, 61, 0.4);
+}
+
+.emploi-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.emploi-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.emploi-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  label {
+    color: var(--emploi-muted);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+}
+
+.emploi-field--class {
+  min-width: 16rem;
+  max-width: 22rem;
+  flex: 1 1 16rem;
+}
+
+/* Form ------------------------------------------------------------------ */
+
+.emploi-form {
+  margin-bottom: 1.35rem;
+  padding: 1.1rem;
+  border: 1px solid #d8e2f0;
+  border-left: 4px solid var(--emploi-gold);
+  border-radius: 0.9rem;
+  background: var(--emploi-soft);
+}
+
+.emploi-form__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+
+  h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--emploi-primary);
+  }
+}
+
+.emploi-form__class {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--emploi-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid #d8e2f0;
+}
+
+.emploi-form__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.85rem;
+}
+
+.emploi-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+/* Alerts and states ----------------------------------------------------- */
+
+.emploi-alert {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.7rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.emploi-alert--error {
+  border: 1px solid #f5c2c7;
+  background: #fdf2f3;
+  color: #842029;
+}
+
+.emploi-alert--success {
+  border: 1px solid #badbcc;
+  background: #f0f9f4;
+  color: #0f5132;
+}
+
+.emploi-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 2.25rem 1rem;
+  border: 1px dashed var(--emploi-line);
+  border-radius: 1rem;
+  background: var(--emploi-soft);
+  text-align: center;
+  color: var(--emploi-muted);
+
+  p {
+    margin: 0;
+  }
+}
+
+.emploi-state--error {
+  border-color: #f5c2c7;
+  background: #fdf2f3;
+  color: #842029;
+}
+
+.emploi-state__spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid #d8e2f0;
+  border-top-color: var(--emploi-primary);
+  border-radius: 50%;
+  animation: emploi-spin 0.8s linear infinite;
+}
+
+@keyframes emploi-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.emploi-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--emploi-line);
+  border-radius: 1rem;
+  background: var(--emploi-soft);
+  text-align: center;
+  color: var(--emploi-muted);
+
+  fa-icon {
+    font-size: 1.8rem;
+    color: var(--emploi-gold);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+/* Grid ------------------------------------------------------------------ */
+
+.emploi-grid {
+  width: 100%;
+  min-width: 60rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th,
+  td {
+    border: 1px solid var(--emploi-line);
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  thead th {
+    padding: 0.6rem 0.4rem;
+    background: #f5f7fb;
+    color: var(--emploi-primary);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  tbody th {
+    width: 8.5rem;
+    padding: 0.6rem 0.5rem;
+    background: #f5f7fb;
+    color: var(--emploi-ink);
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  td {
+    min-width: 7rem;
+    height: 4.5rem;
+    padding: 0.4rem;
+    vertical-align: top;
+  }
+}
+
+.emploi-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  margin-bottom: 0.3rem;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid rgba(22, 48, 92, 0.16);
+  border-left: 3px solid var(--emploi-gold);
+  border-radius: 0.5rem;
+  background: #fff;
+  text-align: left;
+
+  strong {
+    color: var(--emploi-primary);
+    font-size: 0.86rem;
+    line-height: 1.2;
+  }
+
+  small {
+    color: var(--emploi-muted);
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+}
+
+.emploi-slot__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  margin-top: 0.1rem;
+}
+
+.emploi-slot__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: #5b6b86;
+  font-size: 0.68rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--emploi-soft);
+    color: var(--emploi-primary);
+  }
+
+  &--danger:hover {
+    background: #fdf2f3;
+    color: #b02a37;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.emploi-slot__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.3rem;
+  border: 1px dashed transparent;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: #93a1b8;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    border-color: rgba(22, 48, 92, 0.28);
+    background: var(--emploi-soft);
+    color: var(--emploi-primary);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .emploi-grid {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}

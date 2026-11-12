@@ -61,7 +61,7 @@
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
-            <th scope="col" jhiSortBy="eleve.id">
+            <th scope="col" jhiSortBy="eleve.matricule">
               <div class="d-flex">
                 <span jhiTranslate="gestionEcoleApp.absence.eleve">Eleve</span>
                 <fa-icon class="p-1" icon="sort" />
@@ -82,7 +82,9 @@
               <td>
                 @if (absence.eleve) {
                   <div>
-                    <a [routerLink]="['/eleve', absence.eleve.id, 'view']">{{ absence.eleve.id }}</a>
+                    <a [routerLink]="['/eleve', absence.eleve.id, 'view']">
+                      {{ absence.eleve.matricule }} — {{ absence.eleve.prenom }} {{ absence.eleve.nom }}
+                    </a>
                   </div>
                 }
               </td>

@@ -31,11 +31,21 @@
           <dd>
             <span>{{ noteRef.semestre }}</span>
           </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.note.matiere">Matière</span></dt>
+          <dd>
+            @if (noteRef.matiere) {
+              <div>
+                <a [routerLink]="['/matiere', noteRef.matiere.id, 'view']">{{ noteRef.matiere.nommatiere }}</a>
+              </div>
+            }
+          </dd>
           <dt><span jhiTranslate="gestionEcoleApp.note.eleve">Eleve</span></dt>
           <dd>
             @if (note()!.eleve) {
               <div>
-                <a [routerLink]="['/eleve', note()!.eleve?.id, 'view']">{{ noteRef.eleve?.id }}</a>
+                <a [routerLink]="['/eleve', note()!.eleve?.id, 'view']">
+                  {{ noteRef.eleve?.matricule }} — {{ noteRef.eleve?.prenom }} {{ noteRef.eleve?.nom }}
+                </a>
               </div>
             }
           </dd>

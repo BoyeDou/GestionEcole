@@ -38,7 +38,7 @@ const routes: Routes = [
     loadComponent: () => import('./mon-espace/mon-espace'),
     title: 'monEspace.title',
     data: {
-      authorities: [Authority.ADMIN, Authority.PROFESSEUR, Authority.ELEVE, Authority.PARENT],
+      authorities: [Authority.ADMIN, Authority.DIRECTION, Authority.PROFESSEUR, Authority.ELEVE, Authority.PARENT],
     },
     canActivate: [UserRouteAccessService],
   },

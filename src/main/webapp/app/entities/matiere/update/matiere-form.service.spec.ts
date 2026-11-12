@@ -22,7 +22,6 @@ describe('Matiere Form Service', () => {
             id: expect.any(Object),
             nommatiere: expect.any(Object),
             coefficient: expect.any(Object),
-            enseignant: expect.any(Object),
           }),
         );
       });
@@ -35,7 +34,6 @@ describe('Matiere Form Service', () => {
             id: expect.any(Object),
             nommatiere: expect.any(Object),
             coefficient: expect.any(Object),
-            enseignant: expect.any(Object),
           }),
         );
       });

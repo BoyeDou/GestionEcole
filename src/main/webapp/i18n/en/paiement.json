@@ -18,12 +18,29 @@
         "title": "Paiement"
       },
       "id": "ID",
-      "montant": "Montant",
-      "datepaiement": "Datepaiement",
-      "modepaiement": "Modepaiement",
-      "libelle": "Libelle",
-      "anneeScolaire": "Annee Scolaire",
-      "eleve": "Eleve"
+      "montant": "Amount",
+      "datepaiement": "Payment date",
+      "modepaiement": "Payment method",
+      "libelle": "Invoice",
+      "rechercheMatricule": "Student ID",
+      "rechercher": "Search",
+      "rechercheError": "No student found with this ID.",
+      "eleveTrouve": "Student",
+      "facture": "Invoice to pay",
+      "facturesEleve": "Student invoices",
+      "statut": "Status",
+      "aPayer": "To pay",
+      "payer": "Pay",
+      "selectionnee": "Selected",
+      "factureSelectionnee": "Selected invoice",
+      "rechercheHint": "Search a student by ID to display their 10 invoices.",
+      "choisirFacture": "— Choose the invoice to pay —",
+      "payee": "Paid",
+      "aucuneFacture": "No invoice available.",
+      "modeEspeces": "Cash",
+      "modeMobileMoney": "Mobile Money",
+      "anneeScolaire": "School year",
+      "eleve": "Student"
     }
   }
 }

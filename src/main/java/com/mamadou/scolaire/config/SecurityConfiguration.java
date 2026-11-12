@@ -76,23 +76,34 @@ public class SecurityConfiguration {
                     .requestMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.ADMIN)
                     // Chaque utilisateur connecte gere son propre compte (profil, mot de passe).
                     .requestMatchers("/api/account/**").authenticated()
-                    // Le professeur (et l'admin) peut saisir une note depuis son espace.
+                    // Le professeur, l'admin et la direction peuvent saisir une note depuis leur espace.
                     .requestMatchers(HttpMethod.POST, "/api/mon-espace/notes")
-                        .hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.PROFESSEUR)
+                        .hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.DIRECTION, AuthoritiesConstants.PROFESSEUR)
+                    // Le professeur, l'admin et la direction peuvent saisir ou supprimer une absence.
+                    .requestMatchers(HttpMethod.POST, "/api/mon-espace/absences")
+                        .hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.DIRECTION, AuthoritiesConstants.PROFESSEUR)
+                    .requestMatchers(HttpMethod.DELETE, "/api/mon-espace/absences/**")
+                        .hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.DIRECTION, AuthoritiesConstants.PROFESSEUR)
                     .requestMatchers("/api/mon-espace/**")
                         .hasAnyAuthority(
                             AuthoritiesConstants.ADMIN,
+                            AuthoritiesConstants.DIRECTION,
                             AuthoritiesConstants.PROFESSEUR,
                             AuthoritiesConstants.ELEVE,
                             AuthoritiesConstants.PARENT
                         )
-                    // Toutes les autres lectures et ecritures sont reservees a l'administrateur.
+                    // Gestion scolaire : l'administrateur et la direction.
                     // Les eleves, parents et professeurs passent par /api/mon-espace qui filtre les donnees.
-                    .requestMatchers(HttpMethod.GET, "/api/**").hasAuthority(AuthoritiesConstants.ADMIN)
-                    .requestMatchers(HttpMethod.POST, "/api/**").hasAuthority(AuthoritiesConstants.ADMIN)
-                    .requestMatchers(HttpMethod.PUT, "/api/**").hasAuthority(AuthoritiesConstants.ADMIN)
-                    .requestMatchers(HttpMethod.PATCH, "/api/**").hasAuthority(AuthoritiesConstants.ADMIN)
-                    .requestMatchers(HttpMethod.DELETE, "/api/**").hasAuthority(AuthoritiesConstants.ADMIN)
+                    .requestMatchers(HttpMethod.GET, "/api/**")
+                        .hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.DIRECTION)
+                    .requestMatchers(HttpMethod.POST, "/api/**")
+                        .hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.DIRECTION)
+                    .requestMatchers(HttpMethod.PUT, "/api/**")
+                        .hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.DIRECTION)
+                    .requestMatchers(HttpMethod.PATCH, "/api/**")
+                        .hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.DIRECTION)
+                    .requestMatchers(HttpMethod.DELETE, "/api/**")
+                        .hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.DIRECTION)
                     .requestMatchers("/api/**").authenticated()
                     .requestMatchers("/v3/api-docs/**").hasAuthority(AuthoritiesConstants.ADMIN)
                     .requestMatchers("/management/health").permitAll()
