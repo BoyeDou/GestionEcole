@@ -956,7 +956,7 @@ Les champs sensibles sont chiffrés avec AES-256-GCM : adresse des élèves, CIN
 
 ### 2.6.5. Menaces et parades
 
-Le tableau 16 présente les principales menaces et les mesures adoptées.
+Les menaces recensées par l'OWASP [OWA21] et les exigences de l'ASVS [OWA21b] ont guidé l'analyse. Le tableau 16 présente les principales menaces et les mesures adoptées.
 
 **Tableau 16 — Menaces et parades**
 
@@ -974,11 +974,11 @@ Le tableau 16 présente les principales menaces et les mesures adoptées.
 
 ### 2.6.6. Politique de mot de passe et récupération
 
-Le mot de passe initial attribué lors de la création d'un compte est `Passer123`. Il est stocké sous forme de hachage BCrypt et n'est jamais renvoyé par l'API. L'utilisateur est invité à le remplacer dès sa première connexion.
+Le mot de passe initial attribué lors de la création d'un compte est `Passer123`. Il est stocké sous forme de hachage BCrypt et n'est jamais renvoyé par l'API. L'utilisateur est invité à le remplacer dès sa première connexion. La politique de mot de passe s'inspire des recommandations de la NIST [NIS17] : contrôle de la longueur à la saisie, absence d'exposition du mot de passe et procédure de récupération distincte de l'identifiant.
 
 Lors du changement de mot de passe, le formulaire impose la saisie d'une **adresse de récupération** valide, distincte de l'identifiant de connexion. Cette adresse est enregistrée sur le compte et peut être modifiée à chaque changement de mot de passe ; elle est préremplie lorsqu'elle existe déjà.
 
-En cas d'oubli, l'utilisateur saisit son adresse de récupération sur la page prévue. Le serveur recherche le compte correspondant, génère une clé aléatoire, l'associe à une échéance de vingt-quatre heures et envoie un lien de réinitialisation à l'adresse de récupération par l'intermédiaire d'un serveur SMTP. La réponse de l'API reste identique, que le compte existe ou non, afin d'éviter la divulgation d'informations. Le lien reçu permet de définir un nouveau mot de passe ; la clé est ensuite invalidée. Les accès sont journalisés et l'envoi d'e-mails est paramétré hors du code source, par variables d'environnement.
+En cas d'oubli, l'utilisateur saisit son adresse de récupération sur la page prévue. Le serveur recherche le compte correspondant, génère une clé aléatoire, l'associe à une échéance de vingt-quatre heures et envoie un lien de réinitialisation à l'adresse de récupération par l'intermédiaire d'un serveur SMTP [KLE08]. La réponse de l'API reste identique, que le compte existe ou non, afin d'éviter la divulgation d'informations. Le lien reçu permet de définir un nouveau mot de passe ; la clé est ensuite invalidée. Les accès sont journalisés et l'envoi d'e-mails est paramétré hors du code source, par variables d'environnement.
 
 {{PAGEBREAK}}
 
@@ -1016,6 +1016,8 @@ Le tableau 17 récapitule les technologies utilisées.
 | Tests | JUnit 5, MockMvc, Vitest | Backend et frontend |
 | Versioning | Git, GitHub | Traçabilité |
 | Générateur | JHipster 9 | Structure initiale du projet |
+
+Les choix techniques s'appuient sur la documentation officielle d'Angular [ANG26], de Spring Boot [SPR26], de JHipster [JHI26], de Liquibase [LIQ26] et de PostgreSQL [PGS26] ; la modélisation UML a été réalisée avec StarUML [STA26].
 
 ### 3.1.2. Outils de développement
 
@@ -1478,30 +1480,28 @@ Ce mémoire avait pour objet la conception et la mise en œuvre de **Dou School*
 
 # BIBLIOGRAPHIE
 
-Les références sont présentées par ordre de première utilisation. Les mentions entre crochets dans le corps du mémoire renvoient aux notices suivantes :
+Les références sont classées par ordre alphabétique d'auteur. Les mentions entre crochets dans le corps du mémoire, de la forme [AuteurAnnée], renvoient aux notices suivantes ; les documentations techniques en ligne sont datées de l'année de consultation.
 
-- [SOM16] SOMMERVILLE, Ian. *Software Engineering*. 10e édition. Pearson, 2016.
-- [PRE20] PRESSMAN, Roger S. et MAXIM, Bruce R. *Software Engineering: A Practitioner's Approach*. 9e édition. McGraw-Hill, 2020.
-- [ISO11] ISO/IEC. *ISO/IEC 25010 — Systems and software Quality Requirements and Evaluation (SQuaRE)*. 2011.
-- [FOW03] FOWLER, Martin. *UML Distilled: A Brief Guide to the Standard Object Modeling Language*. 3e édition. Addison-Wesley, 2003.
-- [OMG17] OBJECT MANAGEMENT GROUP. *Unified Modeling Language (UML), version 2.5.1*. 2017.
-- [BEC01] BECK, Kent et al. *Manifesto for Agile Software Development*. 2001.
-- [SCH20] SCHWABER, Ken et SUTHERLAND, Jeff. *The Scrum Guide*. 2020.
-- [OWA21] OWASP Foundation. *OWASP Top 10 — The Ten Most Critical Web Application Security Risks*. 2021.
+- [ANG26] ANGULAR TEAM. *Angular Documentation*. Disponible sur https://angular.dev (consulté en 2026).
+- [BEC01] BECK, Kent et al. *Manifesto for Agile Software Development*. 2001. Disponible sur https://agilemanifesto.org.
+- [DWO07] DWORKIN, Morris. *Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC — NIST SP 800-38D*. Gaithersburg : National Institute of Standards and Technology, 2007.
+- [FOW03] FOWLER, Martin. *UML Distilled: A Brief Guide to the Standard Object Modeling Language*. 3e édition. Boston : Addison-Wesley, 2003.
+- [ISO11] ISO/IEC. *ISO/IEC 25010:2011 — Systems and software Quality Requirements and Evaluation (SQuaRE)*. Genève : Organisation internationale de normalisation, 2011.
+- [JHI26] JHIPSTER. *JHipster Documentation*. Disponible sur https://www.jhipster.tech/documentation-archive/ (consulté en 2026).
+- [KLE08] KLENSIN, John. *Simple Mail Transfer Protocol — RFC 5321*. IETF, 2008.
+- [LIQ26] LIQUIBASE. *Liquibase Documentation*. Disponible sur https://docs.liquibase.com (consulté en 2026).
+- [NIS17] GRASSI, Paul A. et al. *Digital Identity Guidelines — NIST SP 800-63B*. Gaithersburg : National Institute of Standards and Technology, 2017.
+- [OMG17] OBJECT MANAGEMENT GROUP. *Unified Modeling Language (UML), version 2.5.1*. OMG, 2017.
+- [OWA21] OWASP FOUNDATION. *OWASP Top 10 — The Ten Most Critical Web Application Security Risks*. 2021. Disponible sur https://owasp.org/Top10/.
+- [OWA21b] OWASP FOUNDATION. *Application Security Verification Standard (ASVS)*. 2021. Disponible sur https://owasp.org/www-project-application-security-verification-standard/.
+- [PGS26] POSTGRESQL GLOBAL DEVELOPMENT GROUP. *PostgreSQL Documentation*. Disponible sur https://www.postgresql.org/docs/ (consulté en 2026).
+- [PRE20] PRESSMAN, Roger S. et MAXIM, Bruce R. *Software Engineering: A Practitioner's Approach*. 9e édition. New York : McGraw-Hill, 2020.
+- [PRO99] PROVOS, Niels et MAZIÈRES, David. *A Future-Adaptable Password Scheme*. Berkeley : USENIX Association, 1999.
 - [RFC15] JONES, Michael, BRADLEY, John et SAKIMURA, Nat. *JSON Web Token (JWT) — RFC 7519*. IETF, 2015.
-- [DWO07] DWORKIN, Morris. *Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC — NIST SP 800-38D*. 2007.
-- [PRO99] PROVOS, Niels et MAZIÈRES, David. *A Future-Adaptable Password Scheme*. USENIX, 1999.
-
-## Références techniques complémentaires
-
-- ANGULAR TEAM. *Angular Documentation*. Disponible sur https://angular.dev (consulté en 2026).
-- SPRING TEAM. *Spring Boot Reference Documentation*. Disponible sur https://docs.spring.io/spring-boot/ (consulté en 2026).
-- POSTGRESQL GLOBAL DEVELOPMENT GROUP. *PostgreSQL Documentation*. Disponible sur https://www.postgresql.org/docs/ (consulté en 2026).
-- LIQUIBASE. *Liquibase Documentation*. Disponible sur https://docs.liquibase.com (consulté en 2026).
-- JHIPSTER. *JHipster Documentation*. Disponible sur https://www.jhipster.tech/documentation-archive/ (consulté en 2026).
-- STARUML. *StarUML Documentation*. Disponible sur https://docs.staruml.io (consulté en 2026).
-- NIST. *Digital Identity Guidelines — SP 800-63B*. 2017.
-- OWASP Foundation. *Application Security Verification Standard (ASVS)*. 2021.
+- [SCH20] SCHWABER, Ken et SUTHERLAND, Jeff. *The Scrum Guide*. 2020. Disponible sur https://scrumguides.org.
+- [SOM16] SOMMERVILLE, Ian. *Software Engineering*. 10e édition. Boston : Pearson, 2016.
+- [SPR26] SPRING TEAM. *Spring Boot Reference Documentation*. Disponible sur https://docs.spring.io/spring-boot/ (consulté en 2026).
+- [STA26] STARUML. *StarUML Documentation*. Disponible sur https://docs.staruml.io (consulté en 2026).
 
 {{PAGEBREAK}}
 
