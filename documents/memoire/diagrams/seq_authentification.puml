@@ -1,0 +1,36 @@
+@startuml
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+actor "Utilisateur" as U
+participant "SPA Angular" as SPA
+participant "API REST\nAuthenticateController" as API
+participant "UserService" as US
+participant "LoginAttemptService" as LAS
+database "Base de données" as DB
+
+U -> SPA : saisit identifiant et mot de passe
+SPA -> API : POST /api/authenticate
+API -> US : charger l'utilisateur
+US -> DB : rechercher par login
+DB --> US : utilisateur
+US --> API : utilisateur + hash BCrypt
+API -> LAS : vérifier l'état du compte
+LAS --> API : tentatives / statut
+alt Authentification réussie
+  API -> US : vérifier le mot de passe (BCrypt)
+  US --> API : valide
+  API -> LAS : réinitialiser les tentatives
+  API --> SPA : 200 OK + jeton JWT
+  SPA -> U : redirection vers l'espace du rôle
+else Mot de passe incorrect
+  API -> LAS : incrémenter le compteur
+  alt 5e échec
+    API -> US : désactiver le compte
+    API --> SPA : 423 compte désactivé + délai
+    SPA -> U : message de blocage
+  else Tentatives restantes
+    API --> SPA : 401 + avertissement (3, 2 ou 1)
+    SPA -> U : message d'erreur
+  end
+end
+@enduml

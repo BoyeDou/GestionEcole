@@ -1,0 +1,20 @@
+@startuml
+skinparam shadowing false
+
+node "Poste utilisateur" {
+  [Navigateur web] as BROWSER
+}
+
+node "Serveur d'application" {
+  [Angular SPA\n(statique ou serveur de développement)] as FRONT
+  [Spring Boot\nTomcat embarqué] as BACK
+}
+
+node "Serveur de base de données" {
+  database "PostgreSQL" as DB
+}
+
+BROWSER --> FRONT : HTTPS
+FRONT --> BACK : API REST / JSON
+BACK --> DB : JDBC
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+skinparam shadowing false
+actor "Administrateur / Direction" as A
+participant "SPA Angular" as SPA
+participant "API Bulletins" as API
+participant "Service de calcul" as CALC
+participant "NoteRepository" as NR
+participant "BulletinRepository" as BR
+database "Base de données" as DB
+
+A -> SPA : sélectionne un élève ou une classe
+SPA -> API : GET /api/bulletins?eleve=...
+API -> NR : charger les notes
+NR -> DB : select notes
+API -> CALC : calculer les moyennes,\nle rang et les absences
+CALC -> BR : charger / mettre à jour l'appréciation
+CALC --> API : bulletin consolidé
+API --> SPA : bulletin (S1 et S2)
+A -> SPA : modifie l'appréciation
+SPA -> API : POST /api/bulletins/appreciation
+API -> BR : enregistrer l'appréciation
+A -> SPA : demande d'impression
+SPA -> A : impression du semestre choisi
+@enduml

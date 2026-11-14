@@ -1,0 +1,25 @@
+@startuml
+skinparam shadowing false
+start
+:S'authentifier;
+:Choisir une classe;
+:Choisir la matière de spécialité;
+:Choisir le semestre, le type et la date;
+:Afficher les élèves de la classe;
+:Saisir les notes;
+if (Note comprise entre 0 et 20 ?) then (non)
+  :Afficher un message d'erreur;
+  stop
+else (oui)
+  if (Professeur autorisé pour\ncette classe et cette matière ?) then (non)
+    :Refuser la saisie;
+    stop
+  else (oui)
+    :Enregistrer les notes;
+    :Recalculer les moyennes;
+    :Mettre à jour le bulletin;
+    :Afficher une confirmation;
+  end
+end
+stop
+@enduml

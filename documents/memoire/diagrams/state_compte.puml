@@ -1,0 +1,12 @@
+@startuml
+skinparam shadowing false
+[*] --> Actif : création du compte
+Actif --> Actif : connexion réussie\n(compteur remis à 0)
+Actif --> Avertissement : 3e, 2e ou 1re\ntentative restante
+Avertissement --> Actif : connexion réussie
+Avertissement --> Desactive : 5e échec
+Actif --> Desactive : 5 échecs consécutifs
+Desactive --> Blocage : blocage de l'appareil\n(10 minutes)
+Blocage --> Desactive : fin du délai
+Desactive --> Actif : réactivation par l'administrateur
+@enduml

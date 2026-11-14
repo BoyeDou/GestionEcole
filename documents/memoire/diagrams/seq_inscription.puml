@@ -1,0 +1,27 @@
+@startuml
+skinparam shadowing false
+actor "Administrateur / Direction" as A
+participant "SPA Angular" as SPA
+participant "InscriptionResource" as IR
+participant "MatriculeGenerator" as MG
+participant "UserService" as US
+participant "EleveRepository" as ER
+participant "InscriptionRepository" as INR
+database "Base de données" as DB
+
+A -> SPA : choisit un élève, une classe,\nune date et une année scolaire
+SPA -> IR : POST /api/inscriptions
+IR -> IR : valider les données
+alt Nouvel élève
+  IR -> MG : générer le matricule
+  MG --> IR : matricule (E + initiales + date)
+  IR -> US : créer le compte utilisateur\n(login = matricule, mot de passe initial)
+  US -> DB : enregistrer l'utilisateur
+  IR -> ER : enregistrer l'élève
+end
+IR -> INR : enregistrer l'inscription
+INR -> DB : insert inscription
+DB --> INR : confirmation
+IR --> SPA : 201 Created
+SPA -> A : confirmation et affichage
+@enduml

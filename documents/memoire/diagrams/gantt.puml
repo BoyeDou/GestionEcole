@@ -1,0 +1,22 @@
+@startgantt
+skinparam shadowing false
+Project starts 2026-01-05
+[Analyse des besoins] lasts 10 days
+[Étude de l'état de l'art] lasts 8 days
+[Modélisation UML] lasts 12 days
+[Conception de la base] lasts 8 days
+[Développement des référentiels] lasts 15 days
+[Développement des notes et bulletins] lasts 15 days
+[Développement des paiements] lasts 10 days
+[Développement de Mon espace] lasts 10 days
+[Sécurité et tests] lasts 15 days
+[Rédaction du mémoire] lasts 30 days
+[Analyse des besoins] -> [Modélisation UML]
+[Modélisation UML] -> [Conception de la base]
+[Conception de la base] -> [Développement des référentiels]
+[Développement des référentiels] -> [Développement des notes et bulletins]
+[Développement des notes et bulletins] -> [Développement des paiements]
+[Développement des paiements] -> [Développement de Mon espace]
+[Développement de Mon espace] -> [Sécurité et tests]
+[Étude de l'état de l'art] -> [Rédaction du mémoire]
+@endgantt

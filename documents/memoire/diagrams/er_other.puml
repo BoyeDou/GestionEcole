@@ -1,0 +1,74 @@
+@startuml
+!pragma layout smetana
+hide circle
+skinparam shadowing false
+skinparam entityFontSize 10
+skinparam entity {
+  BackgroundColor #F8FAFC
+  BorderColor #16305C
+}
+
+entity "eleve" as eleve {
+  * id : bigint <<PK>>
+  --
+  * matricule : varchar(255)
+}
+entity "absence" as absence {
+  * id : bigint <<PK>>
+  --
+  dateabsence : date
+  motif : varchar(1024)
+  nbrheures : int
+  eleve_id : bigint <<FK>>
+}
+entity "paiement" as paiement {
+  * id : bigint <<PK>>
+  --
+  * montant : double
+  * datepaiement : date
+  modepaiement : varchar(512)
+  libelle : varchar(1024)
+  facture : varchar(50)
+  eleve_id : bigint <<FK>>
+}
+entity "classe" as classe {
+  * id : bigint <<PK>>
+  --
+  * nomclasse : varchar(255)
+}
+entity "matiere" as matiere {
+  * id : bigint <<PK>>
+  --
+  * nommatiere : varchar(255)
+}
+entity "enseignant" as enseignant {
+  * id : bigint <<PK>>
+  --
+  matricule : varchar(255)
+  specialite : varchar(255)
+}
+entity "bulletin_publication" as publication {
+  * id : bigint <<PK>>
+  --
+  * semestre : int
+  * publie : boolean
+  date_publication : timestamp
+}
+entity "emploi_du_temps" as edt {
+  * id : bigint <<PK>>
+  --
+  jour : varchar(255)
+  heure_debut : varchar(255)
+  heure_fin : varchar(255)
+  salle : varchar(255)
+  classe_id : bigint <<FK>>
+  matiere_id : bigint <<FK>>
+  enseignant_id : bigint <<FK>>
+}
+
+eleve ||--o{ absence
+eleve ||--o{ paiement
+classe ||--o{ edt
+matiere ||--o{ edt
+enseignant ||--o{ edt
+@enduml

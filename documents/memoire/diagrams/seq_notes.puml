@@ -1,0 +1,26 @@
+@startuml
+skinparam shadowing false
+actor "Professeur" as P
+participant "SPA Angular" as SPA
+participant "NoteResource" as NR
+participant "Contrôle d'accès" as SEC
+participant "NoteRepository" as REP
+participant "Service bulletin" as BUL
+database "Base de données" as DB
+
+P -> SPA : choisit classe, matière,\nsemestre, type et date
+SPA -> NR : POST /api/notes
+NR -> SEC : vérifier le rôle et l'affectation\n(classe + spécialité)
+SEC --> NR : autorisé / refusé
+alt Autorisé et note valide (0 à 20)
+  NR -> REP : enregistrer la note
+  REP -> DB : insert note
+  NR -> BUL : recalculer les moyennes
+  BUL -> DB : mettre à jour le bulletin
+  NR --> SPA : 201 Created
+  SPA -> P : confirmation
+else Note invalide ou non autorisé
+  NR --> SPA : 400 / 403
+  SPA -> P : message d'erreur
+end
+@enduml

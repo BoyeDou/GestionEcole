@@ -1,0 +1,20 @@
+@startuml
+skinparam shadowing false
+start
+:Rechercher ou créer l'élève;
+:Saisir la date d'inscription;
+:Saisir ou confirmer l'année scolaire;
+:Choisir la classe;
+if (Élève déjà inscrit dans cette classe\npour cette année ?) then (oui)
+  :Afficher un message d'erreur;
+  stop
+else (non)
+  if (Élève nouveau ?) then (oui)
+    :Générer le matricule;
+    :Créer le compte utilisateur;
+  end
+  :Enregistrer l'inscription;
+  :Afficher la confirmation;
+end
+stop
+@enduml

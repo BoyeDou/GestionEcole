@@ -1,0 +1,50 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+skinparam usecaseFontSize 11
+
+actor "Administrateur" as ADMIN
+actor "Direction" as DIR
+
+rectangle "Plateforme Dou School" {
+  usecase "S'authentifier" as UC_AUTH
+  usecase "Gérer les comptes" as UC_COMPTES
+  usecase "Gérer les référentiels\n(élèves, enseignants,\nclasses, matières)" as UC_REF
+  usecase "Gérer les inscriptions" as UC_INSCR
+  usecase "Gérer l'emploi du temps" as UC_EDT
+  usecase "Saisir et consulter\nles notes" as UC_NOTES
+  usecase "Gérer et publier\nles bulletins" as UC_BULL
+  usecase "Gérer les absences" as UC_ABS
+  usecase "Gérer les paiements" as UC_PAY
+  usecase "Consulter Mon espace" as UC_ESPACE
+}
+
+ADMIN --> UC_AUTH
+ADMIN --> UC_COMPTES
+ADMIN --> UC_REF
+ADMIN --> UC_INSCR
+ADMIN --> UC_EDT
+ADMIN --> UC_NOTES
+ADMIN --> UC_BULL
+ADMIN --> UC_ABS
+ADMIN --> UC_PAY
+ADMIN --> UC_ESPACE
+
+DIR --> UC_AUTH
+DIR --> UC_REF
+DIR --> UC_INSCR
+DIR --> UC_EDT
+DIR --> UC_NOTES
+DIR --> UC_BULL
+DIR --> UC_ABS
+DIR --> UC_PAY
+DIR --> UC_ESPACE
+
+note bottom of DIR
+  La Direction ne dispose pas
+  des menus Administration et Entités.
+end note
+@enduml

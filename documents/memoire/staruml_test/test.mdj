@@ -1,0 +1,123 @@
+{
+  "_type": "Project",
+  "_id": "P1",
+  "name": "Test",
+  "ownedElements": [
+    {
+      "_type": "UMLModel",
+      "_id": "M1",
+      "_parent": {
+        "$ref": "P1"
+      },
+      "name": "Model",
+      "ownedElements": [
+        {
+          "_type": "UMLActor",
+          "_id": "A1",
+          "_parent": {
+            "$ref": "M1"
+          },
+          "name": "Admin",
+          "visibility": "public"
+        },
+        {
+          "_type": "UMLUseCase",
+          "_id": "U1",
+          "_parent": {
+            "$ref": "M1"
+          },
+          "name": "Gerer les eleves",
+          "visibility": "public"
+        },
+        {
+          "_type": "UMLUseCaseDiagram",
+          "_id": "D1",
+          "_parent": {
+            "$ref": "M1"
+          },
+          "name": "Cas utilisation",
+          "ownedViews": [
+            {
+              "_type": "UMLActorView",
+              "_id": "V1",
+              "_parent": {
+                "$ref": "D1"
+              },
+              "model": {
+                "$ref": "A1"
+              },
+              "x": 40,
+              "y": 150,
+              "width": 80,
+              "height": 120,
+              "left": 40,
+              "top": 150
+            },
+            {
+              "_type": "UMLUseCaseView",
+              "_id": "V2",
+              "_parent": {
+                "$ref": "D1"
+              },
+              "model": {
+                "$ref": "U1"
+              },
+              "x": 280,
+              "y": 170,
+              "width": 200,
+              "height": 70,
+              "left": 280,
+              "top": 170
+            },
+            {
+              "_type": "UMLAssociationView",
+              "_id": "V3",
+              "_parent": {
+                "$ref": "D1"
+              },
+              "model": {
+                "$ref": "AS1"
+              },
+              "tail": {
+                "$ref": "V1"
+              },
+              "head": {
+                "$ref": "V2"
+              },
+              "points": "80:210;280:205"
+            }
+          ]
+        },
+        {
+          "_type": "UMLAssociation",
+          "_id": "AS1",
+          "_parent": {
+            "$ref": "M1"
+          },
+          "end1": {
+            "_type": "UMLAssociationEnd",
+            "_id": "E1",
+            "_parent": {
+              "$ref": "AS1"
+            },
+            "reference": {
+              "$ref": "A1"
+            },
+            "navigable": "navigable"
+          },
+          "end2": {
+            "_type": "UMLAssociationEnd",
+            "_id": "E2",
+            "_parent": {
+              "$ref": "AS1"
+            },
+            "reference": {
+              "$ref": "U1"
+            },
+            "navigable": "navigable"
+          }
+        }
+      ]
+    }
+  ]
+}

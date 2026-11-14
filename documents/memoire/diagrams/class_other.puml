@@ -1,0 +1,78 @@
+@startuml
+!pragma layout elk
+hide methods
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam classFontSize 11
+skinparam shadowing false
+
+class User {
+  - id : Long
+  - login : String
+  - password : String
+  - firstName : String
+  - lastName : String
+  - email : String
+  - activated : boolean
+  - failedLoginAttempts : int
+}
+class Role {
+  - id : Long
+  - name : String
+}
+class Eleve {
+  - id : Long
+  - matricule : String
+  - userLogin : String
+  - parentLogin : String
+}
+class Enseignant {
+  - id : Long
+  - matricule : String
+  - userLogin : String
+}
+class Classe {
+  - id : Long
+  - nomclasse : String
+}
+class Matiere {
+  - id : Long
+  - nommatiere : String
+}
+class Paiement {
+  - id : Long
+  - montant : Double
+  - datepaiement : LocalDate
+  - modepaiement : String
+  - libelle : String
+  - facture : String
+}
+class Absence {
+  - id : Long
+  - dateabsence : LocalDate
+  - motif : String
+  - nbrheures : Integer
+}
+class BulletinPublication {
+  - id : Long
+  - semestre : Integer
+  - publie : Boolean
+  - datePublication : LocalDateTime
+}
+class EmploiDuTemps {
+  - id : Long
+  - jour : String
+  - heureDebut : String
+  - heureFin : String
+  - salle : String
+}
+
+User "1" -- "0..*" Role : possede
+Eleve "1" -- "0..*" Paiement : effectue
+Eleve "1" -- "0..*" Absence : cumule
+Classe "1" -- "0..*" EmploiDuTemps : planifie
+Matiere "1" -- "0..*" EmploiDuTemps : programme
+Enseignant "1" -- "0..*" EmploiDuTemps : assure
+Eleve ..> User : userLogin
+Enseignant ..> User : userLogin
+@enduml

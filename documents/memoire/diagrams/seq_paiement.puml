@@ -1,0 +1,24 @@
+@startuml
+skinparam shadowing false
+actor "Administrateur / Direction" as A
+participant "SPA Angular" as SPA
+participant "PaiementResource" as PR
+participant "FactureService" as FS
+participant "PaiementRepository" as REP
+database "Base de données" as DB
+
+A -> SPA : recherche un élève par matricule
+SPA -> PR : GET /api/paiements/eleve/{matricule}
+PR -> FS : charger les 10 factures
+FS --> PR : inscription + 9 mensualités
+PR -> REP : vérifier les paiements existants
+REP -> DB : select paiements
+PR --> SPA : factures et statuts
+A -> SPA : sélectionne une facture non payée
+SPA -> PR : POST /api/paiements
+PR -> FS : recalculer montant et libellé
+PR -> REP : enregistrer le paiement
+REP -> DB : insert paiement
+PR --> SPA : 201 Created
+SPA -> A : confirmation et nouveau total
+@enduml

@@ -1,0 +1,199 @@
+{
+  "_type": "Project",
+  "_id": "P2",
+  "name": "Test",
+  "ownedElements": [
+    {
+      "_type": "UMLModel",
+      "_id": "M2",
+      "_parent": {
+        "$ref": "P2"
+      },
+      "name": "Model",
+      "ownedElements": [
+        {
+          "_type": "UMLClass",
+          "_id": "C2",
+          "_parent": {
+            "$ref": "M2"
+          },
+          "name": "System",
+          "ownedElements": [
+            {
+              "_type": "UMLInteraction",
+              "_id": "I2",
+              "_parent": {
+                "$ref": "C2"
+              },
+              "name": "Auth",
+              "ownedElements": [
+                {
+                  "_type": "UMLSequenceDiagram",
+                  "_id": "D2",
+                  "_parent": {
+                    "$ref": "I2"
+                  },
+                  "name": "Auth Sequence",
+                  "ownedViews": [
+                    {
+                      "_type": "UMLFrameView",
+                      "_id": "FR",
+                      "_parent": {
+                        "$ref": "D2"
+                      },
+                      "model": {
+                        "$ref": "D2"
+                      },
+                      "width": 692,
+                      "height": 592,
+                      "left": 8,
+                      "top": 8
+                    },
+                    {
+                      "_type": "UMLSeqLifelineView",
+                      "_id": "LV1",
+                      "_parent": {
+                        "$ref": "D2"
+                      },
+                      "model": {
+                        "$ref": "L1"
+                      },
+                      "width": 170,
+                      "height": 480,
+                      "subViews": [
+                        {
+                          "_type": "UMLLinePartView",
+                          "_id": "LP1",
+                          "_parent": {
+                            "$ref": "LV1"
+                          },
+                          "width": 1,
+                          "height": 420,
+                          "left": 135,
+                          "top": 120
+                        }
+                      ],
+                      "left": 50,
+                      "top": 60
+                    },
+                    {
+                      "_type": "UMLSeqLifelineView",
+                      "_id": "LV2",
+                      "_parent": {
+                        "$ref": "D2"
+                      },
+                      "model": {
+                        "$ref": "L2"
+                      },
+                      "width": 170,
+                      "height": 480,
+                      "subViews": [
+                        {
+                          "_type": "UMLLinePartView",
+                          "_id": "LP2",
+                          "_parent": {
+                            "$ref": "LV2"
+                          },
+                          "width": 1,
+                          "height": 420,
+                          "left": 435,
+                          "top": 120
+                        }
+                      ],
+                      "left": 350,
+                      "top": 60
+                    },
+                    {
+                      "_type": "UMLSeqMessageView",
+                      "_id": "MV1",
+                      "_parent": {
+                        "$ref": "D2"
+                      },
+                      "model": {
+                        "$ref": "MSG1"
+                      },
+                      "tail": {
+                        "$ref": "LP1"
+                      },
+                      "head": {
+                        "$ref": "LP2"
+                      },
+                      "points": "135:160;435:160"
+                    },
+                    {
+                      "_type": "UMLSeqMessageView",
+                      "_id": "MV2",
+                      "_parent": {
+                        "$ref": "D2"
+                      },
+                      "model": {
+                        "$ref": "MSG2"
+                      },
+                      "tail": {
+                        "$ref": "LP2"
+                      },
+                      "head": {
+                        "$ref": "LP1"
+                      },
+                      "points": "435:230;135:230"
+                    }
+                  ]
+                }
+              ],
+              "participants": [
+                {
+                  "_type": "UMLLifeline",
+                  "_id": "L1",
+                  "_parent": {
+                    "$ref": "I2"
+                  },
+                  "name": "Utilisateur"
+                },
+                {
+                  "_type": "UMLLifeline",
+                  "_id": "L2",
+                  "_parent": {
+                    "$ref": "I2"
+                  },
+                  "name": "Systeme"
+                }
+              ],
+              "messages": [
+                {
+                  "_type": "UMLMessage",
+                  "_id": "MSG1",
+                  "_parent": {
+                    "$ref": "I2"
+                  },
+                  "name": "login, mot de passe",
+                  "source": {
+                    "$ref": "L1"
+                  },
+                  "target": {
+                    "$ref": "L2"
+                  },
+                  "messageSort": "synchCall"
+                },
+                {
+                  "_type": "UMLMessage",
+                  "_id": "MSG2",
+                  "_parent": {
+                    "$ref": "I2"
+                  },
+                  "name": "jeton JWT",
+                  "source": {
+                    "$ref": "L2"
+                  },
+                  "target": {
+                    "$ref": "L1"
+                  },
+                  "messageSort": "reply"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

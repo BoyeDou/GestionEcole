@@ -1,0 +1,71 @@
+@startuml
+!pragma layout elk
+hide methods
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam classFontSize 11
+skinparam shadowing false
+
+class Eleve {
+  - id : Long
+  - matricule : String
+  - prenom : String
+  - nom : String
+  - sexe : String
+  - datnaiss : LocalDate
+  - adresse : String
+  - userLogin : String
+  - parentLogin : String
+}
+class Enseignant {
+  - id : Long
+  - matricule : String
+  - prenom : String
+  - nom : String
+  - specialite : String
+  - cin : String
+  - datnaiss : LocalDate
+  - userLogin : String
+}
+class Classe {
+  - id : Long
+  - nomclasse : String
+}
+class Matiere {
+  - id : Long
+  - nommatiere : String
+  - coefficient : Integer
+}
+class ClasseMatiere {
+  - classeId : Long
+  - matiereId : Long
+}
+class Inscription {
+  - id : Long
+  - dateinscription : LocalDate
+  - anneeScolaire : String
+}
+class Note {
+  - id : Long
+  - valeur : Double
+  - typenote : String
+  - datenote : LocalDate
+  - semestre : Integer
+}
+class Bulletin {
+  - id : Long
+  - semestre : Integer
+  - moyenne : Double
+  - rang : Integer
+  - appreciation : String
+}
+
+Eleve "1" -- "0..*" Inscription : est inscrit
+Classe "1" -- "0..*" Inscription : accueille
+Classe "1" -- "0..*" ClasseMatiere : propose
+Matiere "1" -- "0..*" ClasseMatiere : est affectee
+Enseignant "1" -- "0..*" ClasseMatiere : enseigne
+Eleve "1" -- "0..*" Note : obtient
+Matiere "1" -- "0..*" Note : concerne
+Eleve "1" -- "0..*" Bulletin : possede
+@enduml

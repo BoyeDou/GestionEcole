@@ -1,0 +1,30 @@
+@startuml
+!pragma layout smetana
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+package "Navigateur" {
+  [SPA Angular] as SPA
+}
+
+package "Backend Spring Boot" {
+  [Filtre de sécurité JWT] as SEC
+  [Contrôleurs REST] as CTRL
+  [Services métier] as SVC
+  [Repositories JPA] as REPO
+  [Convertisseur de chiffrement] as CRYPTO
+  [Liquibase] as LIQ
+}
+
+database "PostgreSQL / H2" as DB
+cloud "Variables d'environnement" as ENV
+
+SPA --> SEC : HTTPS / JSON
+SEC --> CTRL
+CTRL --> SVC
+SVC --> REPO
+REPO --> CRYPTO
+REPO --> DB
+LIQ --> DB
+ENV --> CRYPTO : clé AES
+@enduml

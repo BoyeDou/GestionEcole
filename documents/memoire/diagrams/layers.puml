@@ -1,0 +1,41 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+package "Couche présentation" {
+  [Composants Angular]
+  [Services Angular]
+  [Garde de routes]
+}
+
+package "Couche sécurité" {
+  [Filtre JWT]
+  [RBAC]
+}
+
+package "Couche REST" {
+  [Contrôleurs REST]
+  [Gestion des erreurs]
+}
+
+package "Couche métier" {
+  [Services métier]
+  [Règles de gestion]
+  [Calcul des bulletins]
+}
+
+package "Couche accès aux données" {
+  [Repositories JPA]
+  [Entités]
+  [Convertisseur AES]
+}
+
+database "Base de données" as DB
+
+[Composants Angular] --> [Filtre JWT]
+[Filtre JWT] --> [Contrôleurs REST]
+[Contrôleurs REST] --> [Services métier]
+[Services métier] --> [Repositories JPA]
+[Repositories JPA] --> DB
+@enduml

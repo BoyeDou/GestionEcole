@@ -1,0 +1,39 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+skinparam usecaseFontSize 11
+
+actor "Professeur" as PROF
+actor "Élève" as ELEVE
+actor "Parent" as PARENT
+
+rectangle "Plateforme Dou School" {
+  usecase "S'authentifier" as UC_AUTH
+  usecase "Consulter Mon espace" as UC_ESPACE
+  usecase "Saisir les notes" as UC_SAISIE
+  usecase "Consulter les notes" as UC_NOTES
+  usecase "Gérer les absences" as UC_ABS
+  usecase "Consulter les bulletins" as UC_BULL
+  usecase "Consulter les paiements" as UC_PAY
+}
+
+PROF --> UC_AUTH
+PROF --> UC_SAISIE
+PROF --> UC_NOTES
+PROF --> UC_ABS
+PROF --> UC_ESPACE
+
+ELEVE --> UC_AUTH
+ELEVE --> UC_NOTES
+ELEVE --> UC_BULL
+ELEVE --> UC_ESPACE
+
+PARENT --> UC_AUTH
+PARENT --> UC_NOTES
+PARENT --> UC_BULL
+PARENT --> UC_PAY
+PARENT --> UC_ESPACE
+@enduml

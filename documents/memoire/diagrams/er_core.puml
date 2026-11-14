@@ -1,0 +1,98 @@
+@startuml
+!pragma layout smetana
+hide circle
+skinparam shadowing false
+skinparam entityFontSize 10
+skinparam entity {
+  BackgroundColor #F8FAFC
+  BorderColor #16305C
+}
+
+entity "jhi_user" as user {
+  * id : bigint <<PK>>
+  --
+  * login : varchar(50)
+  * password : varchar(60)
+  first_name : varchar(50)
+  last_name : varchar(50)
+  activated : boolean
+  failed_login_attempts : int
+}
+entity "eleve" as eleve {
+  * id : bigint <<PK>>
+  --
+  * matricule : varchar(255)
+  prenom : varchar(255)
+  nom : varchar(255)
+  sexe : varchar(255)
+  datnaiss : date
+  adresse : varchar(1024)
+  user_login : varchar(50) <<FK>>
+  parent_login : varchar(50) <<FK>>
+}
+entity "enseignant" as enseignant {
+  * id : bigint <<PK>>
+  --
+  matricule : varchar(255)
+  prenom : varchar(255)
+  nom : varchar(255)
+  specialite : varchar(255)
+  cin : varchar(512)
+  datnaiss : date
+  user_login : varchar(50) <<FK>>
+}
+entity "classe" as classe {
+  * id : bigint <<PK>>
+  --
+  * nomclasse : varchar(255)
+}
+entity "matiere" as matiere {
+  * id : bigint <<PK>>
+  --
+  * nommatiere : varchar(255)
+  * coefficient : int
+}
+entity "classe_matiere" as cm {
+  * classe_id : bigint <<PK,FK>>
+  * matiere_id : bigint <<PK,FK>>
+  enseignant_id : bigint <<FK>>
+}
+entity "inscription" as inscription {
+  * id : bigint <<PK>>
+  --
+  * dateinscription : date
+  annee_scolaire : varchar(20)
+  eleve_id : bigint <<FK>>
+  classe_id : bigint <<FK>>
+}
+entity "note" as note {
+  * id : bigint <<PK>>
+  --
+  * valeur : double
+  typenote : varchar(255)
+  datenote : date
+  semestre : int
+  eleve_id : bigint <<FK>>
+  matiere_id : bigint <<FK>>
+}
+entity "bulletin" as bulletin {
+  * id : bigint <<PK>>
+  --
+  semestre : int
+  moyenne : double
+  rang : int
+  appreciation : varchar(1024)
+  eleve_id : bigint <<FK>>
+}
+
+user ||--o{ eleve
+user ||--o{ enseignant
+eleve ||--o{ inscription
+classe ||--o{ inscription
+classe ||--o{ cm
+matiere ||--o{ cm
+enseignant ||--o{ cm
+eleve ||--o{ note
+matiere ||--o{ note
+eleve ||--o{ bulletin
+@enduml
