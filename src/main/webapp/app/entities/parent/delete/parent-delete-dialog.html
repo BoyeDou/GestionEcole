@@ -1,0 +1,37 @@
+@if (parent) {
+  <form name="deleteForm" (ngSubmit)="confirmDelete(parent.id)">
+    <div class="modal-header">
+      <h4 class="modal-title" data-cy="parentDeleteDialogHeading" jhiTranslate="entity.delete.title">Confirmation de suppression</h4>
+    </div>
+
+    <div class="modal-body">
+      <div class="alert alert-warning" role="alert">
+        <strong>{{ 'gestionEcoleApp.parent.delete.warningTitle' | translate }} :</strong>
+        {{ 'gestionEcoleApp.parent.delete.warning' | translate }}
+      </div>
+      <p
+        id="jhi-delete-parent-heading"
+        jhiTranslate="gestionEcoleApp.parent.delete.question"
+        [translateValues]="{ nom: parent.prenom + ' ' + parent.nom }"
+      >
+        Êtes-vous certain de vouloir supprimer le parent {{ parent.prenom }} {{ parent.nom }} ?
+      </p>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-dismiss="modal" (click)="cancel()">
+        <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Annuler</span>
+      </button>
+
+      <button
+        id="jhi-confirm-delete-parent"
+        data-cy="entityConfirmDeleteButton"
+        type="submit"
+        class="btn btn-danger"
+        [disabled]="isDeleting()"
+      >
+        <fa-icon icon="times" />&nbsp;<span jhiTranslate="entity.action.delete">Supprimer</span>
+      </button>
+    </div>
+  </form>
+}

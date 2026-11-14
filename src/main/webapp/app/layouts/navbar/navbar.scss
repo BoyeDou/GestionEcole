@@ -80,6 +80,7 @@ Liens de navigation
 .ds-navbar .navbar-nav {
   align-items: stretch;
   gap: 0.15rem;
+  flex-wrap: wrap;
 }
 
 .ds-navbar .nav-link {
@@ -190,7 +191,7 @@ Responsive
   box-shadow: 0 0 0 0.2rem rgba(227, 189, 99, 0.35);
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 991.98px) {
   .ds-navbar .navbar-collapse {
     margin-top: 0.65rem;
     padding: 0.65rem 0 0.25rem;

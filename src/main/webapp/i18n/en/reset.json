@@ -3,10 +3,11 @@
     "request": {
       "title": "Reset your password",
       "form": {
-        "button": "Reset password"
+        "button": "Reset password",
+        "emailLabel": "Recovery email address"
       },
       "messages": {
-        "info": "Enter the email address you used to register",
+        "info": "Enter your recovery email address",
         "success": "Check your email for details on how to reset your password."
       }
     },

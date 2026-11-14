@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <!-- Annee scolaire portee par l'inscription (ex. 2025-2026). -->
+    <changeSet id="20261112190000-1" author="dou-school">
+        <addColumn tableName="inscription">
+            <column name="annee_scolaire" type="varchar(20)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- Reprend l'annee scolaire des inscriptions existantes depuis leur date. -->
+    <changeSet id="20261112190000-2" author="dou-school">
+        <sql>
+            UPDATE inscription
+            SET annee_scolaire = CASE
+                WHEN EXTRACT(MONTH FROM dateinscription) &gt;= 8 THEN
+                    CONCAT(
+                        CAST(CAST(EXTRACT(YEAR FROM dateinscription) AS INT) AS VARCHAR),
+                        '-',
+                        CAST(CAST(EXTRACT(YEAR FROM dateinscription) AS INT) + 1 AS VARCHAR)
+                    )
+                ELSE
+                    CONCAT(
+                        CAST(CAST(EXTRACT(YEAR FROM dateinscription) AS INT) - 1 AS VARCHAR),
+                        '-',
+                        CAST(CAST(EXTRACT(YEAR FROM dateinscription) AS INT) AS VARCHAR)
+                    )
+            END
+            WHERE annee_scolaire IS NULL;
+        </sql>
+    </changeSet>
+</databaseChangeLog>

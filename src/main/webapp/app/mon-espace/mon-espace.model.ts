@@ -116,6 +116,22 @@ export interface BulletinInfo {
   nombreAbsences?: number | null;
 }
 
+export interface PublicationSemestre {
+  semestre: number;
+  publie: boolean;
+  datePublication?: string | null;
+}
+
+export interface NotificationInfo {
+  id: number;
+  titre: string;
+  message?: string | null;
+  type?: string | null;
+  dateCreation?: string | null;
+  lue: boolean;
+  lien?: string | null;
+}
+
 export interface MonEspace {
   login: string;
   roles: string[];
@@ -136,6 +152,7 @@ export interface MonEspace {
   totalClasses?: number | null;
   totalNotes?: number | null;
   totalPaiements?: number | null;
+  publications: PublicationSemestre[];
 }
 
 export interface NoteRequest {

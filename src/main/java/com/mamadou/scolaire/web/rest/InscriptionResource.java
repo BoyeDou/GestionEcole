@@ -125,6 +125,7 @@ public class InscriptionResource {
             .findById(inscription.getId())
             .map(existingInscription -> {
                 updateIfPresent(existingInscription::setDateinscription, inscription.getDateinscription());
+                updateIfPresent(existingInscription::setAnneeScolaire, inscription.getAnneeScolaire());
                 updateIfPresent(existingInscription::setClasse, inscription.getClasse());
                 updateIfPresent(existingInscription::setEleve, inscription.getEleve());
 

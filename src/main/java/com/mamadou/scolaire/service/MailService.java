@@ -8,6 +8,8 @@ import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -39,16 +41,20 @@ public class MailService {
 
     private final SpringTemplateEngine templateEngine;
 
+    private final Environment environment;
+
     public MailService(
         JHipsterProperties jHipsterProperties,
         JavaMailSender javaMailSender,
         MessageSource messageSource,
-        SpringTemplateEngine templateEngine
+        SpringTemplateEngine templateEngine,
+        Environment environment
     ) {
         this.jHipsterProperties = jHipsterProperties;
         this.javaMailSender = javaMailSender;
         this.messageSource = messageSource;
         this.templateEngine = templateEngine;
+        this.environment = environment;
     }
 
     @Async
@@ -78,6 +84,11 @@ public class MailService {
             LOG.debug("Sent email to User '{}'", to);
         } catch (MailException | MessagingException e) {
             LOG.warn("Email could not be sent to user '{}'", to, e);
+            if (environment.acceptsProfiles(Profiles.of("dev"))) {
+                // En developpement sans serveur SMTP : on trace le contenu pour pouvoir
+                // recuperer le lien de reinitialisation.
+                LOG.info("[DEV] Email destine a '{}' (SMTP indisponible) :\n{}", to, content);
+            }
         }
     }
 
@@ -87,7 +98,11 @@ public class MailService {
     }
 
     private void sendEmailFromTemplateSync(User user, String templateName, String titleKey) {
-        if (user.getEmail() == null) {
+        sendEmailFromTemplateSync(user, user.getEmail(), templateName, titleKey);
+    }
+
+    private void sendEmailFromTemplateSync(User user, String to, String templateName, String titleKey) {
+        if (to == null || to.isBlank()) {
             LOG.debug("Email doesn't exist for user '{}'", user.getLogin());
             return;
         }
@@ -97,7 +112,7 @@ public class MailService {
         context.setVariable(BASE_URL, jHipsterProperties.getMail().getBaseUrl());
         String content = templateEngine.process(templateName, context);
         String subject = messageSource.getMessage(titleKey, null, locale);
-        sendEmailSync(user.getEmail(), subject, content, false, true);
+        sendEmailSync(to, subject, content, false, true);
     }
 
     @Async
@@ -114,7 +129,8 @@ public class MailService {
 
     @Async
     public void sendPasswordResetMail(User user) {
-        LOG.debug("Sending password reset email to '{}'", user.getEmail());
-        sendEmailFromTemplateSync(user, "mail/passwordResetEmail", "email.reset.title");
+        String to = user.getRecoveryEmail() != null && !user.getRecoveryEmail().isBlank() ? user.getRecoveryEmail() : user.getEmail();
+        LOG.debug("Sending password reset email to '{}'", to);
+        sendEmailFromTemplateSync(user, to, "mail/passwordResetEmail", "email.reset.title");
     }
 }

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -33,18 +33,33 @@ export default class Password {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(4), Validators.maxLength(50)],
     }),
+    recoveryEmail: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email, Validators.maxLength(254)],
+    }),
   });
 
   private readonly passwordService = inject(PasswordService);
+
+  constructor() {
+    // Pre-remplit l'adresse de recuperation deja enregistree.
+    effect(() => {
+      const recoveryEmail = this.account()?.recoveryEmail ?? '';
+      const control = this.passwordForm.controls.recoveryEmail;
+      if (recoveryEmail && !control.dirty) {
+        control.setValue(recoveryEmail);
+      }
+    });
+  }
 
   changePassword(): void {
     this.error.set(false);
     this.success.set(false);
     this.doNotMatch.set(false);
 
-    const { newPassword, confirmPassword, currentPassword } = this.passwordForm.getRawValue();
+    const { newPassword, confirmPassword, currentPassword, recoveryEmail } = this.passwordForm.getRawValue();
     if (newPassword === confirmPassword) {
-      this.passwordService.save(newPassword, currentPassword).subscribe({
+      this.passwordService.save(newPassword, currentPassword, recoveryEmail).subscribe({
         next: () => this.success.set(true),
         error: () => this.error.set(true),
       });

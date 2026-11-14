@@ -493,3 +493,72 @@
   font-size: 0.8rem;
   font-style: italic;
 }
+
+/* Publication des bulletins ------------------------------------------------ */
+
+.bulletin-publication {
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--bulletin-line);
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.bulletin-publication__header h2 {
+  margin: 0;
+  color: var(--bulletin-primary);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.bulletin-publication__header p {
+  margin: 0.25rem 0 0;
+  color: var(--bulletin-muted);
+  font-size: 0.85rem;
+}
+
+.bulletin-publication__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.bulletin-publication__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--bulletin-line);
+  border-radius: 0.75rem;
+  background: var(--bulletin-soft);
+}
+
+.bulletin-publication__item.is-published {
+  border-color: rgba(25, 135, 84, 0.35);
+  background: rgba(25, 135, 84, 0.06);
+}
+
+.bulletin-publication__status {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.bulletin-publication__status strong {
+  color: var(--bulletin-primary);
+  font-size: 0.9rem;
+}
+
+.bulletin-publication__status span {
+  color: var(--bulletin-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.bulletin-publication__hint {
+  margin: 0.75rem 0 0;
+  color: var(--bulletin-muted);
+  font-size: 0.78rem;
+  font-style: italic;
+}

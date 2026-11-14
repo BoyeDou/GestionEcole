@@ -68,14 +68,21 @@ public class SecurityConfiguration {
                     .requestMatchers("/swagger-ui/**").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/authenticate").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/authenticate").permitAll()
-                    // Les comptes sont crees uniquement par un administrateur.
-                    .requestMatchers("/api/register").hasAuthority(AuthoritiesConstants.ADMIN)
+                    // Les comptes sont crees uniquement par un administrateur ou la direction.
+                    .requestMatchers("/api/register")
+                        .hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.DIRECTION)
                     .requestMatchers("/api/activate").permitAll()
                     .requestMatchers("/api/account/reset-password/init").permitAll()
                     .requestMatchers("/api/account/reset-password/finish").permitAll()
+                    // Gestion des comptes : ouverte a l'administrateur et a la direction
+                    // (la direction ne peut ni gerer les comptes admin ni attribuer ce role).
+                    .requestMatchers("/api/admin/users/**")
+                        .hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.DIRECTION)
                     .requestMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.ADMIN)
                     // Chaque utilisateur connecte gere son propre compte (profil, mot de passe).
                     .requestMatchers("/api/account/**").authenticated()
+                    // Les notifications internes sont accessibles a tout utilisateur authentifie.
+                    .requestMatchers("/api/notifications/**").authenticated()
                     // Le professeur, l'admin et la direction peuvent saisir une note depuis leur espace.
                     .requestMatchers(HttpMethod.POST, "/api/mon-espace/notes")
                         .hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.DIRECTION, AuthoritiesConstants.PROFESSEUR)

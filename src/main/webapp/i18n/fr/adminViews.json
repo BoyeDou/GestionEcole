@@ -3,6 +3,18 @@
     "eyebrow": "Administration",
     "title": "Bulletins scolaires",
     "subtitle": "Les bulletins sont générés automatiquement à partir des notes. Consultez-les, ajustez l'appréciation et imprimez-les en un clic.",
+    "publication": {
+      "title": "Publication des bulletins",
+      "subtitle": "Les élèves et les parents ne voient un bulletin qu'après publication du semestre.",
+      "publishedStatus": "Publié — visible par les élèves et les parents",
+      "pendingStatus": "Non publié — visible uniquement par l'administration",
+      "publish": "Publier",
+      "unpublish": "Dépublier",
+      "published": "Le semestre a été publié.",
+      "unpublished": "Le semestre a été dépublié.",
+      "error": "La publication n'a pas pu être modifiée.",
+      "hint": "La publication rend tous les bulletins du semestre visibles pour les élèves et les parents."
+    },
     "class": "Classe",
     "students": "élève(s)",
     "refresh": "Actualiser",

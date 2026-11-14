@@ -57,7 +57,13 @@ public class AccountResource {
      */
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAuthority(\"" + com.mamadou.scolaire.security.AuthoritiesConstants.ADMIN + "\")")
+    @PreAuthorize(
+        "hasAnyAuthority(\"" +
+            com.mamadou.scolaire.security.AuthoritiesConstants.ADMIN +
+            "\",\"" +
+            com.mamadou.scolaire.security.AuthoritiesConstants.DIRECTION +
+            "\")"
+    )
     public void registerAccount(@Valid @RequestBody ManagedUserVM managedUserVM) {
         if (isPasswordLengthInvalid(managedUserVM.getPassword())) {
             throw new InvalidPasswordException();
@@ -130,11 +136,15 @@ public class AccountResource {
      * @throws InvalidPasswordException {@code 400 (Bad Request)} if the new password is incorrect.
      */
     @PostMapping(path = "/account/change-password")
-    public void changePassword(@RequestBody PasswordChangeDTO passwordChangeDto) {
+    public void changePassword(@Valid @RequestBody PasswordChangeDTO passwordChangeDto) {
         if (isPasswordLengthInvalid(passwordChangeDto.getNewPassword())) {
             throw new InvalidPasswordException();
         }
-        userService.changePassword(passwordChangeDto.getCurrentPassword(), passwordChangeDto.getNewPassword());
+        userService.changePassword(
+            passwordChangeDto.getCurrentPassword(),
+            passwordChangeDto.getNewPassword(),
+            passwordChangeDto.getRecoveryEmail()
+        );
     }
 
     /**

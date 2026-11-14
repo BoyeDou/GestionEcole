@@ -12,7 +12,9 @@
       "updated": "La classe avec l'identifiant {{ param }} a été mise à jour",
       "deleted": "La classe avec l'identifiant {{ param }} a été supprimée",
       "delete": {
-        "question": "Êtes-vous certain de vouloir supprimer la classe {{ id }} ?"
+        "question": "Êtes-vous certain de vouloir supprimer la classe {{ id }} ?",
+        "warningTitle": "Attention",
+        "warning": "Les inscriptions et les cours de l'emploi du temps liés à cette classe seront également supprimés. Cette action est irréversible."
       },
       "detail": {
         "title": "Classe"

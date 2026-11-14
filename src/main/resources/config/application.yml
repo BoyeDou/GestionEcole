@@ -199,7 +199,8 @@ jhipster:
   #   allow-credentials: true
   #   max-age: 1800
   mail:
-    from: GestionEcole@localhost
+    from: ${MAIL_FROM:GestionEcole@localhost}
+    base-url: ${MAIL_BASE_URL:http://localhost:8080}
   api-docs:
     default-include-pattern: /api/**
     management-include-pattern: /management/**

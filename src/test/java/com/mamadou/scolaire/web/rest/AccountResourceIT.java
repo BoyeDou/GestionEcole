@@ -570,14 +570,21 @@ class AccountResourceIT {
             .perform(
                 post("/api/account/change-password")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content(om.writeValueAsBytes(new PasswordChangeDTO(currentPassword, "new password")))
+                    .content(om.writeValueAsBytes(passwordChange(currentPassword, "new password")))
             )
             .andExpect(status().isOk());
 
         User updatedUser = userRepository.findOneByLogin("change-password").orElse(null);
         assertThat(passwordEncoder.matches("new password", updatedUser.getPassword())).isTrue();
+        assertThat(updatedUser.getRecoveryEmail()).isEqualTo("change-password-recovery@example.com");
 
         userService.deleteUser("change-password");
+    }
+
+    private PasswordChangeDTO passwordChange(String currentPassword, String newPassword) {
+        PasswordChangeDTO dto = new PasswordChangeDTO(currentPassword, newPassword);
+        dto.setRecoveryEmail("change-password-recovery@example.com");
+        return dto;
     }
 
     @Test

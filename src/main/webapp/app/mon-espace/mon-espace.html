@@ -35,6 +35,45 @@
       <button type="button" class="btn btn-primary" (click)="load()" jhiTranslate="monEspace.retry">Réessayer</button>
     </div>
   } @else if (data(); as espace) {
+    @if (notifications().length > 0) {
+      <section class="espace-section" aria-labelledby="notifications-title">
+        <header class="espace-section__header">
+          <div>
+            <h2 id="notifications-title" jhiTranslate="monEspace.notifications.title">Notifications</h2>
+            <p jhiTranslate="monEspace.notifications.subtitle">Vos alertes et informations récentes.</p>
+          </div>
+          @if (unreadNotifications() > 0) {
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="markAllNotificationsRead()">
+              <fa-icon icon="check" aria-hidden="true" />
+              {{ 'monEspace.notifications.markAll' | translate }}
+            </button>
+          }
+        </header>
+        <div class="espace-notifications">
+          @for (notification of notifications(); track notification.id) {
+            <article class="espace-notification" [class.is-unread]="!notification.lue">
+              <div class="espace-notification__body">
+                <strong>{{ notification.titre }}</strong>
+                <p>{{ notification.message }}</p>
+                <small>{{ formatDateTime(notification.dateCreation) }}</small>
+              </div>
+              @if (!notification.lue) {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  (click)="markNotificationRead(notification)"
+                  [attr.aria-label]="'monEspace.notifications.markRead' | translate"
+                  [title]="'monEspace.notifications.markRead' | translate"
+                >
+                  <fa-icon icon="check" aria-hidden="true" />
+                </button>
+              }
+            </article>
+          }
+        </div>
+      </section>
+    }
+
     @if (isAdmin()) {
       <section class="espace-section" aria-labelledby="admin-title">
         <header class="espace-section__header">
@@ -85,6 +124,10 @@
             <fa-icon icon="users" aria-hidden="true" />
             <span jhiTranslate="monEspace.admin.students">Élèves</span>
           </a>
+          <a class="espace-action" routerLink="/parent">
+            <fa-icon icon="user-friends" aria-hidden="true" />
+            <span jhiTranslate="monEspace.admin.parents">Parents</span>
+          </a>
           <a class="espace-action" routerLink="/enseignant">
             <fa-icon icon="user" aria-hidden="true" />
             <span jhiTranslate="monEspace.admin.teachers">Enseignants</span>
@@ -92,6 +135,10 @@
           <a class="espace-action" routerLink="/classe">
             <fa-icon icon="th-list" aria-hidden="true" />
             <span jhiTranslate="monEspace.admin.classes">Classes</span>
+          </a>
+          <a class="espace-action" routerLink="/matiere">
+            <fa-icon icon="list" aria-hidden="true" />
+            <span jhiTranslate="monEspace.admin.matieres">Matières</span>
           </a>
           <a class="espace-action" routerLink="/inscription">
             <fa-icon icon="tasks" aria-hidden="true" />
@@ -104,6 +151,10 @@
           <a class="espace-action" routerLink="/note">
             <fa-icon icon="book" aria-hidden="true" />
             <span jhiTranslate="monEspace.admin.notes">Notes</span>
+          </a>
+          <a class="espace-action" routerLink="/bulletin">
+            <fa-icon icon="book" aria-hidden="true" />
+            <span jhiTranslate="monEspace.admin.bulletins">Bulletins</span>
           </a>
           <a class="espace-action" routerLink="/paiement">
             <fa-icon icon="tachometer-alt" aria-hidden="true" />
@@ -186,6 +237,77 @@
             <jhi-bulletin [bulletin]="adminBulletin()" />
           </article>
         </div>
+
+        <article class="espace-card espace-card--full">
+          <header class="espace-card__header">
+            <h3 jhiTranslate="monEspace.notes.title">Notes et résultats</h3>
+            <span class="espace-count">{{ adminNotes().length }}</span>
+          </header>
+          @if (!adminNotes().length) {
+            <p class="espace-empty" jhiTranslate="monEspace.bulletin.empty">Aucune note disponible pour cet élève.</p>
+          } @else {
+            <div class="table-responsive">
+              <table class="espace-table">
+                <thead>
+                  <tr>
+                    <th jhiTranslate="monEspace.bulletin.subject">Matière</th>
+                    <th jhiTranslate="monEspace.bulletin.type">Type</th>
+                    <th jhiTranslate="monEspace.bulletin.date">Date</th>
+                    <th jhiTranslate="monEspace.notes.semester">Semestre</th>
+                    <th class="text-end" jhiTranslate="monEspace.notes.value">Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (note of adminNotes(); track note.id) {
+                    <tr>
+                      <td>{{ note.matiere || '—' }}</td>
+                      <td>{{ note.typenote || '—' }}</td>
+                      <td>{{ formatDate(note.datenote) }}</td>
+                      <td>{{ note.semestre ?? '—' }}</td>
+                      <td class="text-end">
+                        <strong>{{ note.valeur ?? '—' }}</strong>
+                        @if (note.valeur !== null && note.valeur !== undefined) {
+                          <span>/20</span>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </article>
+
+        <article class="espace-card espace-card--full">
+          <header class="espace-card__header">
+            <h3 jhiTranslate="monEspace.admin.absences">Absences</h3>
+            <span class="espace-count">{{ adminAbsences().length }}</span>
+          </header>
+          @if (!adminAbsences().length) {
+            <p class="espace-empty" jhiTranslate="monEspace.admin.noAbsences">Aucune absence enregistrée pour cet élève.</p>
+          } @else {
+            <div class="table-responsive">
+              <table class="espace-table">
+                <thead>
+                  <tr>
+                    <th jhiTranslate="monEspace.teacher.absenceDate">Date</th>
+                    <th jhiTranslate="monEspace.teacher.absenceMotif">Motif</th>
+                    <th class="text-end" jhiTranslate="monEspace.teacher.absenceHours">Nombre d'heures</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (absence of adminAbsences(); track absence.id) {
+                    <tr>
+                      <td>{{ formatDate(absence.dateabsence) }}</td>
+                      <td>{{ absence.motif || '—' }}</td>
+                      <td class="text-end">{{ absence.nbrheures ?? '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </article>
       </section>
     }
 
@@ -375,7 +497,7 @@
                         <strong>{{ eleve.matricule || '—' }}</strong>
                       </td>
                       <td>{{ eleve.prenom }} {{ eleve.nom }}</td>
-                      <td>{{ eleve.sexe || '—' }}</td>
+                      <td>{{ sexeLabel(eleve.sexe) }}</td>
                       <td>{{ formatDate(eleve.datnaiss) }}</td>
                       <td>{{ eleve.adresse || '—' }}</td>
                       <td>
@@ -406,14 +528,6 @@
                           (click)="saveNote(eleve)"
                         >
                           {{ (savingEleveId() === eleve.id ? 'monEspace.teacher.saving' : 'monEspace.teacher.saveShort') | translate }}
-                        </button>
-                        <button
-                          type="button"
-                          class="btn btn-sm btn-outline-secondary"
-                          (click)="openBulletin(eleve.id)"
-                          jhiTranslate="monEspace.bulletin.open"
-                        >
-                          Bulletin
                         </button>
                       </td>
                     </tr>
@@ -474,7 +588,7 @@
                       <strong>{{ eleve.matricule || '—' }}</strong>
                     </td>
                     <td>{{ eleve.prenom }} {{ eleve.nom }}</td>
-                    <td>{{ eleve.sexe || '—' }}</td>
+                    <td>{{ sexeLabel(eleve.sexe) }}</td>
                     <td>{{ formatDate(eleve.datnaiss) }}</td>
                     <td>{{ eleve.adresse || '—' }}</td>
                     <td class="text-end espace-table__actions">
@@ -553,29 +667,6 @@
           }
         }
       </section>
-
-      <section class="espace-section" aria-labelledby="bulletin-title">
-        <header class="espace-section__header">
-          <div>
-            <h2 id="bulletin-title" jhiTranslate="monEspace.bulletin.title">Bulletins</h2>
-            <p jhiTranslate="monEspace.bulletin.subtitle">Sélectionnez un élève pour générer son bulletin.</p>
-          </div>
-          <div class="espace-select">
-            <label for="bulletin-eleve" jhiTranslate="monEspace.bulletin.student">Élève</label>
-            <select
-              id="bulletin-eleve"
-              class="form-select"
-              [value]="teacherBulletin()?.eleve?.id ?? ''"
-              (change)="selectBulletinEleve($any($event.target).value)"
-            >
-              @for (eleve of selectedClasse()?.eleves ?? []; track eleve.id) {
-                <option [value]="eleve.id">{{ eleve.matricule }} — {{ eleve.prenom }} {{ eleve.nom }}</option>
-              }
-            </select>
-          </div>
-        </header>
-        <jhi-bulletin [bulletin]="teacherBulletin()" />
-      </section>
     }
 
     @if (isEleve()) {
@@ -607,7 +698,7 @@
               </div>
               <div>
                 <dt jhiTranslate="monEspace.teacher.sexe">Sexe</dt>
-                <dd>{{ espace.eleve?.sexe || '—' }}</dd>
+                <dd>{{ sexeLabel(espace.eleve?.sexe) }}</dd>
               </div>
               <div>
                 <dt jhiTranslate="monEspace.teacher.birthdate">Naissance</dt>
@@ -647,7 +738,19 @@
             <p jhiTranslate="monEspace.student.bulletinSubtitle">Toutes vos notes et votre moyenne générale.</p>
           </div>
         </header>
-        <jhi-bulletin [bulletin]="ownBulletin()" />
+        @if (ownBulletin(); as bulletin) {
+          @if (bulletin.semestres.length === 0) {
+            @if (bulletin.nombreNotes > 0) {
+              <p class="bulletin-empty" jhiTranslate="monEspace.bulletin.notPublished">Bulletin pas encore disponible.</p>
+            } @else {
+              <p class="bulletin-empty" jhiTranslate="monEspace.bulletin.empty">Aucune note disponible pour cet élève.</p>
+            }
+          } @else {
+            <jhi-bulletin [bulletin]="bulletin" />
+          }
+        } @else {
+          <p class="bulletin-empty" jhiTranslate="monEspace.bulletin.empty">Aucune note disponible pour cet élève.</p>
+        }
       </section>
     }
 
@@ -692,7 +795,7 @@
               </div>
               <div>
                 <dt jhiTranslate="monEspace.teacher.sexe">Sexe</dt>
-                <dd>{{ enfant.sexe || '—' }}</dd>
+                <dd>{{ sexeLabel(enfant.sexe) }}</dd>
               </div>
               <div>
                 <dt jhiTranslate="monEspace.teacher.birthdate">Naissance</dt>
@@ -730,7 +833,19 @@
             <span class="espace-count">{{ enfant.matricule }}</span>
           }
         </header>
-        <jhi-bulletin [bulletin]="enfantBulletin()" />
+        @if (enfantBulletin(); as bulletin) {
+          @if (bulletin.semestres.length === 0) {
+            @if (bulletin.nombreNotes > 0) {
+              <p class="bulletin-empty" jhiTranslate="monEspace.bulletin.notPublished">Bulletin pas encore disponible.</p>
+            } @else {
+              <p class="bulletin-empty" jhiTranslate="monEspace.bulletin.empty">Aucune note disponible pour cet élève.</p>
+            }
+          } @else {
+            <jhi-bulletin [bulletin]="bulletin" />
+          }
+        } @else {
+          <p class="bulletin-empty" jhiTranslate="monEspace.bulletin.empty">Aucune note disponible pour cet élève.</p>
+        }
       </section>
 
       <section class="espace-section" aria-labelledby="paiement-title">

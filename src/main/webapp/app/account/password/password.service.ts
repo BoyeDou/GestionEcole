@@ -10,7 +10,11 @@ export class PasswordService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
-  save(newPassword: string, currentPassword: string): Observable<{}> {
-    return this.http.post(this.applicationConfigService.getEndpointFor('api/account/change-password'), { currentPassword, newPassword });
+  save(newPassword: string, currentPassword: string, recoveryEmail: string): Observable<{}> {
+    return this.http.post(this.applicationConfigService.getEndpointFor('api/account/change-password'), {
+      currentPassword,
+      newPassword,
+      recoveryEmail,
+    });
   }
 }

@@ -51,14 +51,19 @@
               <td>{{ userManagement.email }}</td>
               <td>
                 @if (!userManagement.activated) {
-                  <button class="btn btn-danger btn-sm" (click)="setActive(userManagement, true)" jhiTranslate="userManagement.deactivated">
+                  <button
+                    class="btn btn-danger btn-sm"
+                    (click)="setActive(userManagement, true)"
+                    [disabled]="!canManage(userManagement)"
+                    jhiTranslate="userManagement.deactivated"
+                  >
                     Désactivé
                   </button>
                 } @else {
                   <button
                     class="btn btn-success btn-sm"
                     (click)="setActive(userManagement, false)"
-                    [disabled]="!currentAccount() || currentAccount()?.login === userManagement.login"
+                    [disabled]="!currentAccount() || currentAccount()?.login === userManagement.login || !canManage(userManagement)"
                     jhiTranslate="userManagement.activated"
                   >
                     Activé
@@ -94,6 +99,7 @@
                     queryParamsHandling="merge"
                     class="btn btn-primary btn-sm"
                     data-cy="entityEditButton"
+                    [disabled]="!canManage(userManagement)"
                   >
                     <fa-icon icon="pencil-alt" />
                     <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editer</span>
@@ -104,7 +110,7 @@
                     (click)="deleteUser(userManagement)"
                     class="btn btn-danger btn-sm"
                     data-cy="entityDeleteButton"
-                    [disabled]="!currentAccount() || currentAccount()?.login === userManagement.login"
+                    [disabled]="!currentAccount() || currentAccount()?.login === userManagement.login || !canManage(userManagement)"
                   >
                     <fa-icon icon="times" />
                     <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Supprimer</span>

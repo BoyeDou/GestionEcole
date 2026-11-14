@@ -10,6 +10,8 @@ import { finalize } from 'rxjs/operators';
 
 import { AlertError } from 'app/shared/alert/alert-error';
 import { TranslateDirective } from 'app/shared/language';
+import { IParent } from 'app/entities/parent/parent.model';
+import { ParentService } from 'app/entities/parent/service/parent.service';
 import { IEleve } from '../eleve.model';
 import { EleveService } from '../service/eleve.service';
 
@@ -38,14 +40,20 @@ export class EleveUpdate implements OnInit {
     day: 1,
   };
 
+  readonly parents = signal<IParent[]>([]);
+
   protected eleveService = inject(EleveService);
   protected eleveFormService = inject(EleveFormService);
   protected activatedRoute = inject(ActivatedRoute);
+  private readonly parentService = inject(ParentService);
 
   // eslint-disable-next-line @typescript-eslint/member-ordering
   editForm: EleveFormGroup = this.eleveFormService.createEleveFormGroup();
 
   ngOnInit(): void {
+    this.parentService.query().subscribe({
+      next: parents => this.parents.set(parents),
+    });
     this.activatedRoute.data.subscribe(({ eleve }) => {
       this.eleve = eleve;
       if (eleve) {

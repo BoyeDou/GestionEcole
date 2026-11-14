@@ -46,6 +46,38 @@
           }
         </div>
 
+        @let anneeScolaireRef = editForm.get('anneeScolaire')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_anneeScolaire" jhiTranslate="gestionEcoleApp.inscription.anneeScolaire"
+            >Année scolaire</label
+          >
+          <input
+            id="field_anneeScolaire"
+            data-cy="anneeScolaire"
+            type="text"
+            class="form-control"
+            name="anneeScolaire"
+            formControlName="anneeScolaire"
+            placeholder="2025-2026"
+            maxlength="20"
+          />
+          @if (anneeScolaireRef.invalid && (anneeScolaireRef.dirty || anneeScolaireRef.touched)) {
+            <div>
+              @if (editForm.get('anneeScolaire')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+              }
+              @if (editForm.get('anneeScolaire')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: 20 }">
+                  Ce champ ne peut pas dépasser 20 caractères.
+                </small>
+              }
+            </div>
+          }
+          <small class="form-text text-muted" jhiTranslate="gestionEcoleApp.inscription.anneeScolaireHint">
+            L'année scolaire va d'octobre à juillet (ex. 2025-2026).
+          </small>
+        </div>
+
         <div class="mb-3">
           <label class="form-label" for="field_classe" jhiTranslate="gestionEcoleApp.inscription.classe">Classe</label>
           <select

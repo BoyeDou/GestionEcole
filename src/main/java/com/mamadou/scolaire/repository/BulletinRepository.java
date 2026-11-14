@@ -22,4 +22,8 @@ public interface BulletinRepository extends JpaRepository<Bulletin, Long> {
     Optional<Bulletin> findOneWithEagerRelationships(@Param("id") Long id);
 
     Optional<Bulletin> findFirstByEleveIdAndSemestreOrderByIdAsc(Long eleveId, Integer semestre);
+
+    @Modifying
+    @Query("delete from Bulletin bulletin where bulletin.eleve.id = :eleveId")
+    int deleteByEleveId(@Param("eleveId") Long eleveId);
 }

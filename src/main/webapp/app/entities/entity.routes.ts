@@ -55,6 +55,12 @@ const routes: Routes = [
     loadChildren: () => import('./eleve/eleve.routes'),
   },
   {
+    path: 'parent',
+    data: { pageTitle: 'gestionEcoleApp.parent.home.title', ...adminOrDirection },
+    canActivate: [UserRouteAccessService],
+    loadChildren: () => import('./parent/parent.routes'),
+  },
+  {
     path: 'inscription',
     data: { pageTitle: 'gestionEcoleApp.inscription.home.title', ...adminOrDirection },
     canActivate: [UserRouteAccessService],
@@ -92,7 +98,7 @@ const routes: Routes = [
   },
   {
     path: 'user-management',
-    data: { pageTitle: 'userManagement.home.title', ...adminOnly },
+    data: { pageTitle: 'userManagement.home.title', ...adminOrDirection },
     canActivate: [UserRouteAccessService],
     loadChildren: () => import('./admin/user-management/user-management.routes'),
   },

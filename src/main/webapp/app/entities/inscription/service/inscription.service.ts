@@ -8,6 +8,8 @@ import { DATE_FORMAT } from 'app/config/input.constants';
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import { createRequestOption } from 'app/core/request/request-util';
 import { isPresent } from 'app/core/util/operators';
+import { IClasse } from 'app/entities/classe/classe.model';
+import { IEleve } from 'app/entities/eleve/eleve.model';
 import { IInscription, NewInscription } from '../inscription.model';
 
 export type PartialUpdateInscription = Partial<IInscription> & Pick<IInscription, 'id'>;
@@ -124,7 +126,11 @@ export class InscriptionService extends InscriptionsService {
     return {
       ...inscription,
       dateinscription: inscription.dateinscription?.format(DATE_FORMAT) ?? null,
-    };
+      // La liste des classes renvoie une vue enrichie (matieres, eleves, effectif) qui ne
+      // correspond pas a l'entite JPA : on ne transmet que l'identifiant des relations.
+      classe: inscription.classe ? ({ id: inscription.classe.id } as IClasse) : inscription.classe,
+      eleve: inscription.eleve ? ({ id: inscription.eleve.id } as IEleve) : inscription.eleve,
+    } as RestOf<T>;
   }
 
   protected convertResponseFromServer(res: RestInscription): IInscription {

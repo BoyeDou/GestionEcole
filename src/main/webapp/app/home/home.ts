@@ -50,6 +50,7 @@ const ADMIN_MODULES: HomeModule[] = [
   { key: 'bulletin', route: '/bulletin', icon: faFileLines, tone: 'indigo' },
   { key: 'absence', route: '/absence', icon: faCalendarCheck, tone: 'orange' },
   { key: 'paiement', route: '/paiement', icon: faMoneyBillWave, tone: 'green' },
+  { key: 'comptes', route: '/user-management', icon: faUsers, tone: 'violet' },
 ];
 
 @Component({

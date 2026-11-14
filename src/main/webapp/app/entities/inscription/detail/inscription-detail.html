@@ -19,6 +19,10 @@
           <dd>
             <span>{{ inscriptionRef.dateinscription | formatMediumDate }}</span>
           </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.inscription.anneeScolaire">Année scolaire</span></dt>
+          <dd>
+            <span>{{ inscriptionRef.anneeScolaire || '—' }}</span>
+          </dd>
           <dt><span jhiTranslate="gestionEcoleApp.inscription.classe">Classe</span></dt>
           <dd>
             @if (inscription()!.classe) {

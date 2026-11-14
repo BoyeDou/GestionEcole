@@ -2,6 +2,8 @@ package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.Authority;
 import com.mamadou.scolaire.repository.AuthorityRepository;
+import com.mamadou.scolaire.security.AuthoritiesConstants;
+import com.mamadou.scolaire.security.SecurityUtils;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -65,10 +67,19 @@ public class AuthorityResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Authorities in body.
      */
     @GetMapping("")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('" + AuthoritiesConstants.ADMIN + "','" + AuthoritiesConstants.DIRECTION + "')")
     public List<Authority> getAllAuthorities() {
         LOG.debug("REST request to get all Authorities");
-        return authorityRepository.findAll();
+        List<Authority> authorities = authorityRepository.findAll();
+        // Le role administrateur n'est propose qu'aux administrateurs : la direction ne peut
+        // ni l'attribuer ni le retirer.
+        if (!SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
+            return authorities
+                .stream()
+                .filter(authority -> !AuthoritiesConstants.ADMIN.equals(authority.getName()))
+                .toList();
+        }
+        return authorities;
     }
 
     /**

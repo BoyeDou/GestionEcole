@@ -9,7 +9,7 @@ const emploiDuTempsRoute: Routes = [
     loadComponent: () => import('./manage/emploi-du-temps'),
     data: {
       pageTitle: 'gestionEcoleApp.emploiDuTemps.home.title',
-      authorities: [Authority.ADMIN],
+      authorities: [Authority.ADMIN, Authority.DIRECTION],
     },
     canActivate: [UserRouteAccessService],
   },

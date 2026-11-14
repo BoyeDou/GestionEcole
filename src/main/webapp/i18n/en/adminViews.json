@@ -3,6 +3,18 @@
     "eyebrow": "Administration",
     "title": "School reports",
     "subtitle": "Reports are generated automatically from grades. View them, adjust the comment and print them in one click.",
+    "publication": {
+      "title": "Report card publication",
+      "subtitle": "Students and parents only see a report card after the term has been published.",
+      "publishedStatus": "Published — visible to students and parents",
+      "pendingStatus": "Not published — visible to administration only",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "published": "The term has been published.",
+      "unpublished": "The term has been unpublished.",
+      "error": "The publication status could not be changed.",
+      "hint": "Publishing makes all report cards of the term visible to students and parents."
+    },
     "class": "Class",
     "students": "student(s)",
     "refresh": "Refresh",

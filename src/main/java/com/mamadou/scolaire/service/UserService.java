@@ -86,8 +86,7 @@ public class UserService {
     }
 
     public Optional<User> requestPasswordReset(String mail) {
-        return userRepository
-            .findOneByEmailIgnoreCase(mail)
+        return findUserForPasswordReset(mail)
             .filter(User::isActivated)
             .map(user -> {
                 user.setResetKey(RandomUtil.generateResetKey());
@@ -95,6 +94,26 @@ public class UserService {
                 this.clearUserCaches(user);
                 return user;
             });
+    }
+
+    /**
+     * Retrouve le compte a reinitialiser a partir de son adresse de recuperation,
+     * puis de son e-mail de compte et enfin de son login.
+     */
+    private Optional<User> findUserForPasswordReset(String identifier) {
+        if (identifier == null || identifier.isBlank()) {
+            return Optional.empty();
+        }
+        String value = identifier.trim();
+        Optional<User> byRecoveryEmail = userRepository.findFirstByRecoveryEmailIgnoreCase(value);
+        if (byRecoveryEmail.isPresent()) {
+            return byRecoveryEmail;
+        }
+        Optional<User> byEmail = userRepository.findOneByEmailIgnoreCase(value);
+        if (byEmail.isPresent()) {
+            return byEmail;
+        }
+        return userRepository.findOneByLogin(value.toLowerCase(Locale.ROOT));
     }
 
     public User registerUser(AdminUserDTO userDTO, String password) {
@@ -163,10 +182,10 @@ public class UserService {
         } else {
             user.setLangKey(userDTO.getLangKey());
         }
-        String encryptedPassword = passwordEncoder.encode(RandomUtil.generatePassword());
+        // Comptes crees par l'administrateur ou la direction : le login est le matricule
+        // et le mot de passe par defaut est Passer123 (modifiable par l'utilisateur ensuite).
+        String encryptedPassword = passwordEncoder.encode(DEFAULT_ACCOUNT_PASSWORD);
         user.setPassword(encryptedPassword);
-        user.setResetKey(RandomUtil.generateResetKey());
-        user.setResetDate(Instant.now());
         user.setActivated(true);
         if (userDTO.getAuthorities() != null) {
             Set<Authority> authorities = userDTO
@@ -221,6 +240,32 @@ public class UserService {
                 userRepository.save(user);
                 this.clearUserCaches(user);
                 LOG.debug("Created account for {} with authority {}", normalisedLogin, authority);
+                return user;
+            });
+    }
+
+    /**
+     * Renames the login of an existing account (used when a parent changes phone number).
+     *
+     * @param currentLogin current login of the account.
+     * @param newLogin     new login, usually the new phone number.
+     * @param firstName    updated first name.
+     * @param lastName     updated last name.
+     * @return the updated user when found.
+     */
+    public Optional<User> renameAccount(String currentLogin, String newLogin, String firstName, String lastName) {
+        String normalisedCurrent = currentLogin.toLowerCase(Locale.ROOT);
+        String normalisedNew = newLogin.toLowerCase(Locale.ROOT);
+        return userRepository
+            .findOneByLogin(normalisedCurrent)
+            .map(user -> {
+                this.clearUserCaches(user);
+                user.setLogin(normalisedNew);
+                user.setEmail(normalisedNew + "@douschool.local");
+                user.setFirstName(firstName);
+                user.setLastName(lastName);
+                this.clearUserCaches(user);
+                LOG.debug("Renamed account {} to {}", normalisedCurrent, normalisedNew);
                 return user;
             });
     }
@@ -304,7 +349,7 @@ public class UserService {
     }
 
     @Transactional
-    public void changePassword(String currentClearTextPassword, String newPassword) {
+    public void changePassword(String currentClearTextPassword, String newPassword, String recoveryEmail) {
         SecurityUtils.getCurrentUserLogin()
             .flatMap(userRepository::findOneByLogin)
             .ifPresent(user -> {
@@ -314,6 +359,9 @@ public class UserService {
                 }
                 String encryptedPassword = passwordEncoder.encode(newPassword);
                 user.setPassword(encryptedPassword);
+                if (recoveryEmail != null && !recoveryEmail.isBlank()) {
+                    user.setRecoveryEmail(recoveryEmail.trim().toLowerCase(Locale.ROOT));
+                }
                 this.clearUserCaches(user);
                 LOG.debug("Changed password for User: {}", user);
             });

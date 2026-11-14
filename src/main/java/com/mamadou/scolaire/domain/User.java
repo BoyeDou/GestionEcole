@@ -60,6 +60,10 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
     @Column(name = "email", length = 254, unique = true)
     private String email;
 
+    @Size(max = 254)
+    @Column(name = "recovery_email", length = 254)
+    private String recoveryEmail;
+
     @NotNull
     @Column(name = "activated", nullable = false)
     private boolean activated = false;
@@ -147,6 +151,14 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getRecoveryEmail() {
+        return recoveryEmail;
+    }
+
+    public void setRecoveryEmail(String recoveryEmail) {
+        this.recoveryEmail = recoveryEmail;
     }
 
     public String getImageUrl() {

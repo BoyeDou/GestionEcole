@@ -18,9 +18,12 @@ import {
   EleveInfo,
   MatiereInfo,
   MonEspace as MonEspaceData,
+  NoteInfo,
+  NotificationInfo,
   PaiementEleve,
 } from './mon-espace.model';
 import { MonEspaceService } from './mon-espace.service';
+import { NotificationService } from 'app/core/notification/notification.service';
 
 interface NoteFeedback {
   eleveId: number;
@@ -53,6 +56,8 @@ export default class MonEspace implements OnInit {
   readonly data = signal<MonEspaceData | null>(null);
   readonly loading = signal(true);
   readonly loadError = signal(false);
+  readonly notifications = signal<NotificationInfo[]>([]);
+  readonly unreadNotifications = computed(() => this.notifications().filter(notification => !notification.lue).length);
 
   /** Prénom de l'utilisateur connecté, avec le login en repli si le prénom est absent. */
   readonly displayName = computed(() => {
@@ -108,7 +113,6 @@ export default class MonEspace implements OnInit {
     return [...creneaux.values()].sort((a, b) => a.debut.localeCompare(b.debut));
   });
 
-  readonly selectedBulletinEleveId = signal<number | null>(null);
   readonly selectedEnfantId = signal<number | null>(null);
   readonly selectedAdminEleveId = signal<number | null>(null);
 
@@ -122,12 +126,6 @@ export default class MonEspace implements OnInit {
     const eleves = this.data()?.eleves ?? [];
     const selected = eleves.find(eleve => eleve.id === this.selectedAdminEleveId());
     return selected ?? this.firstOrNull(eleves);
-  });
-
-  readonly teacherBulletin = computed<BulletinInfo | null>(() => {
-    const eleves = this.selectedClasse()?.eleves ?? [];
-    const eleve = eleves.find(item => item.id === this.selectedBulletinEleveId()) ?? this.firstOrNull(eleves);
-    return this.bulletinOf(eleve?.id);
   });
 
   readonly ownClasses = computed<ClasseDetail[]>(() => {
@@ -151,6 +149,17 @@ export default class MonEspace implements OnInit {
   readonly enfantPaiements = computed<PaiementEleve | null>(() => this.paiementsOf(this.selectedEnfant()?.id));
   readonly adminBulletin = computed<BulletinInfo | null>(() => this.bulletinOf(this.adminEleve()?.id));
   readonly adminPaiements = computed<PaiementEleve | null>(() => this.paiementsOf(this.adminEleve()?.id));
+  /** Notes individuelles de l'eleve selectionne dans le suivi administrateur/direction. */
+  readonly adminNotes = computed<NoteInfo[]>(() => {
+    const eleve = this.adminEleve();
+    return eleve ? (this.data()?.notes ?? []).filter(note => note.eleveId === eleve.id) : [];
+  });
+
+  /** Absences de l'eleve selectionne dans le suivi administrateur/direction. */
+  readonly adminAbsences = computed<AbsenceInfo[]>(() => {
+    const eleve = this.adminEleve();
+    return eleve ? (this.data()?.absences ?? []).filter(absence => absence.eleveId === eleve.id) : [];
+  });
 
   readonly noteMeta = inject(FormBuilder).group({
     typenote: inject(FormBuilder).nonNullable.control('Devoir'),
@@ -180,9 +189,48 @@ export default class MonEspace implements OnInit {
   });
 
   private readonly monEspaceService = inject(MonEspaceService);
+  private readonly notificationService = inject(NotificationService);
 
   ngOnInit(): void {
     this.load();
+    this.loadNotifications();
+  }
+
+  loadNotifications(): void {
+    this.notificationService.getAll().subscribe({
+      next: notifications => this.notifications.set(notifications),
+      error: () => this.notifications.set([]),
+    });
+  }
+
+  markNotificationRead(notification: NotificationInfo): void {
+    this.notificationService.markRead(notification.id).subscribe({
+      next: () => this.loadNotifications(),
+    });
+  }
+
+  markAllNotificationsRead(): void {
+    this.notificationService.markAllRead().subscribe({
+      next: () => this.loadNotifications(),
+    });
+  }
+
+  formatDateTime(value?: string | null): string {
+    if (!value) {
+      return '—';
+    }
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  sexeLabel(sexe?: string | null): string {
+    if (sexe === 'M' || sexe === 'MASCULIN') {
+      return 'Masculin';
+    }
+    if (sexe === 'F' || sexe === 'FEMININ') {
+      return 'Féminin';
+    }
+    return sexe && sexe.trim() !== '' ? sexe : '—';
   }
 
   load(): void {
@@ -204,15 +252,10 @@ export default class MonEspace implements OnInit {
     const id = Number(value);
     this.selectedClasseId.set(id);
     const classe = this.data()?.classesDetail.find(item => item.id === id);
-    this.selectedBulletinEleveId.set(this.firstOrNull(classe?.eleves ?? [])?.id ?? null);
     this.noteMeta.controls.matiereId.setValue(classe ? (this.matieresPourClasse(classe)[0]?.id ?? null) : null);
     this.noteValues.set({});
     this.feedback.set(null);
     this.absenceFeedback.set(null);
-  }
-
-  selectBulletinEleve(value: string | number): void {
-    this.selectedBulletinEleveId.set(Number(value));
   }
 
   selectEnfant(value: string | number): void {
@@ -221,11 +264,6 @@ export default class MonEspace implements OnInit {
 
   selectAdminEleve(value: string | number): void {
     this.selectedAdminEleveId.set(Number(value));
-  }
-
-  openBulletin(eleveId: number): void {
-    this.selectedBulletinEleveId.set(eleveId);
-    document.getElementById('bulletin-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   coursPour(jour: string, creneau: Creneau): CoursInfo[] {
@@ -371,9 +409,6 @@ export default class MonEspace implements OnInit {
       this.selectedClasseId.set(this.defaultClasse(classes)?.id ?? null);
     }
     const classe = classes.find(item => item.id === this.selectedClasseId()) ?? this.defaultClasse(classes);
-    if (!classe?.eleves.some(eleve => eleve.id === this.selectedBulletinEleveId())) {
-      this.selectedBulletinEleveId.set(this.firstOrNull(classe?.eleves ?? [])?.id ?? null);
-    }
     if (!classe?.matieres.some(matiere => matiere.id === this.noteMeta.controls.matiereId.value)) {
       this.noteMeta.controls.matiereId.setValue(classe ? (this.matieresPourClasse(classe)[0]?.id ?? null) : null);
     }

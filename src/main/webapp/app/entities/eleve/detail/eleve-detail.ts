@@ -18,6 +18,16 @@ import { IEleve } from '../eleve.model';
 export class EleveDetail {
   readonly eleve = input<IEleve | null>(null);
 
+  sexeLabel(sexe?: string | null): string {
+    if (sexe === 'M' || sexe === 'MASCULIN') {
+      return 'Masculin';
+    }
+    if (sexe === 'F' || sexe === 'FEMININ') {
+      return 'Féminin';
+    }
+    return sexe && sexe.trim() !== '' ? sexe : '—';
+  }
+
   previousState(): void {
     globalThis.history.back();
   }

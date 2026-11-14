@@ -1,4 +1,4 @@
-<nav data-cy="navbar" class="navbar navbar-dark navbar-expand-md ds-navbar">
+<nav data-cy="navbar" class="navbar navbar-dark navbar-expand-lg ds-navbar">
   <div class="container-fluid">
     <a class="navbar-brand ds-brand" routerLink="/" (click)="collapseNavbar()">
       <img class="ds-brand__logo" src="content/images/douschool.jpg" alt="Dou School" />
@@ -41,6 +41,20 @@
             <span>
               <fa-icon icon="user" />
               <span jhiTranslate="global.menu.monEspace">Mon espace</span>
+            </span>
+          </a>
+        </li>
+        <li
+          *jhiHasAnyAuthority="'ROLE_DIRECTION'"
+          class="nav-item"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          data-cy="comptesMenu"
+        >
+          <a class="nav-link" routerLink="/user-management" (click)="collapseNavbar()">
+            <span>
+              <fa-icon icon="users-cog" />
+              <span jhiTranslate="global.menu.comptes">Comptes</span>
             </span>
           </a>
         </li>

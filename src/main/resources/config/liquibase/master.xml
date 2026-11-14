@@ -50,5 +50,10 @@
     <include file="config/liquibase/changelog/20261111233000_user_failed_login_attempts.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261112090000_direction_user.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261112120000_encrypt_sensitive_columns.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261112190000_inscription_annee_scolaire.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261113120000_bulletin_publication.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261113150000_notification.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261113170000_parent.xml" relativeToChangelogFile="false"/>
+<include file="config/liquibase/changelog/20261114150000_user_recovery_email.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>

@@ -37,6 +37,9 @@ class InscriptionResourceIT {
     private static final LocalDate DEFAULT_DATEINSCRIPTION = LocalDate.ofEpochDay(0L);
     private static final LocalDate UPDATED_DATEINSCRIPTION = LocalDate.now(ZoneId.systemDefault());
 
+    private static final String DEFAULT_ANNEE_SCOLAIRE = "2025-2026";
+    private static final String UPDATED_ANNEE_SCOLAIRE = "2026-2027";
+
     private static final String ENTITY_API_URL = "/api/inscriptions";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
 
@@ -66,7 +69,7 @@ class InscriptionResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Inscription createEntity() {
-        return new Inscription().dateinscription(DEFAULT_DATEINSCRIPTION);
+        return new Inscription().dateinscription(DEFAULT_DATEINSCRIPTION).anneeScolaire(DEFAULT_ANNEE_SCOLAIRE);
     }
 
     /**
@@ -76,7 +79,7 @@ class InscriptionResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Inscription createUpdatedEntity() {
-        return new Inscription().dateinscription(UPDATED_DATEINSCRIPTION);
+        return new Inscription().dateinscription(UPDATED_DATEINSCRIPTION).anneeScolaire(UPDATED_ANNEE_SCOLAIRE);
     }
 
     @BeforeEach
@@ -159,7 +162,8 @@ class InscriptionResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(inscription.getId().intValue())))
-            .andExpect(jsonPath("$.[*].dateinscription").value(hasItem(DEFAULT_DATEINSCRIPTION.toString())));
+            .andExpect(jsonPath("$.[*].dateinscription").value(hasItem(DEFAULT_DATEINSCRIPTION.toString())))
+            .andExpect(jsonPath("$.[*].anneeScolaire").value(hasItem(DEFAULT_ANNEE_SCOLAIRE)));
     }
 
     @Test
@@ -174,7 +178,8 @@ class InscriptionResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.id").value(inscription.getId().intValue()))
-            .andExpect(jsonPath("$.dateinscription").value(DEFAULT_DATEINSCRIPTION.toString()));
+            .andExpect(jsonPath("$.dateinscription").value(DEFAULT_DATEINSCRIPTION.toString()))
+            .andExpect(jsonPath("$.anneeScolaire").value(DEFAULT_ANNEE_SCOLAIRE));
     }
 
     @Test
@@ -196,7 +201,7 @@ class InscriptionResourceIT {
         Inscription updatedInscription = inscriptionRepository.findById(inscription.getId()).orElseThrow();
         // Disconnect from session so that the updates on updatedInscription are not directly saved in db
         em.detach(updatedInscription);
-        updatedInscription.dateinscription(UPDATED_DATEINSCRIPTION);
+        updatedInscription.dateinscription(UPDATED_DATEINSCRIPTION).anneeScolaire(UPDATED_ANNEE_SCOLAIRE);
 
         restInscriptionMockMvc
             .perform(
@@ -276,7 +281,7 @@ class InscriptionResourceIT {
         Inscription partialUpdatedInscription = new Inscription();
         partialUpdatedInscription.setId(inscription.getId());
 
-        partialUpdatedInscription.dateinscription(UPDATED_DATEINSCRIPTION);
+        partialUpdatedInscription.dateinscription(UPDATED_DATEINSCRIPTION).anneeScolaire(UPDATED_ANNEE_SCOLAIRE);
 
         restInscriptionMockMvc
             .perform(
@@ -307,7 +312,7 @@ class InscriptionResourceIT {
         Inscription partialUpdatedInscription = new Inscription();
         partialUpdatedInscription.setId(inscription.getId());
 
-        partialUpdatedInscription.dateinscription(UPDATED_DATEINSCRIPTION);
+        partialUpdatedInscription.dateinscription(UPDATED_DATEINSCRIPTION).anneeScolaire(UPDATED_ANNEE_SCOLAIRE);
 
         restInscriptionMockMvc
             .perform(

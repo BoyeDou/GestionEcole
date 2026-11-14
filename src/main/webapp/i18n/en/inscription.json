@@ -18,7 +18,9 @@
         "title": "Inscription"
       },
       "id": "ID",
-      "dateinscription": "Dateinscription",
+      "dateinscription": "Enrollment date",
+      "anneeScolaire": "School year",
+      "anneeScolaireHint": "The school year runs from October to July (e.g. 2025-2026).",
       "classe": "Classe",
       "eleve": "Eleve"
     }

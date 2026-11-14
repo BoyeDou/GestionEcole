@@ -1,7 +1,14 @@
 package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.Eleve;
+import com.mamadou.scolaire.domain.Parent;
+import com.mamadou.scolaire.repository.AbsenceRepository;
+import com.mamadou.scolaire.repository.BulletinRepository;
 import com.mamadou.scolaire.repository.EleveRepository;
+import com.mamadou.scolaire.repository.InscriptionRepository;
+import com.mamadou.scolaire.repository.NoteRepository;
+import com.mamadou.scolaire.repository.PaiementRepository;
+import com.mamadou.scolaire.repository.ParentRepository;
 import com.mamadou.scolaire.security.AuthoritiesConstants;
 import com.mamadou.scolaire.service.MatriculeGenerator;
 import com.mamadou.scolaire.service.UserService;
@@ -43,9 +50,36 @@ public class EleveResource {
 
     private final UserService userService;
 
-    public EleveResource(EleveRepository eleveRepository, UserService userService) {
+    private final InscriptionRepository inscriptionRepository;
+
+    private final NoteRepository noteRepository;
+
+    private final PaiementRepository paiementRepository;
+
+    private final BulletinRepository bulletinRepository;
+
+    private final AbsenceRepository absenceRepository;
+
+    private final ParentRepository parentRepository;
+
+    public EleveResource(
+        EleveRepository eleveRepository,
+        UserService userService,
+        InscriptionRepository inscriptionRepository,
+        NoteRepository noteRepository,
+        PaiementRepository paiementRepository,
+        BulletinRepository bulletinRepository,
+        AbsenceRepository absenceRepository,
+        ParentRepository parentRepository
+    ) {
         this.eleveRepository = eleveRepository;
         this.userService = userService;
+        this.inscriptionRepository = inscriptionRepository;
+        this.noteRepository = noteRepository;
+        this.paiementRepository = paiementRepository;
+        this.bulletinRepository = bulletinRepository;
+        this.absenceRepository = absenceRepository;
+        this.parentRepository = parentRepository;
     }
 
     /**
@@ -63,6 +97,7 @@ public class EleveResource {
         }
         appliquerMatricule(eleve);
         creerCompte(eleve);
+        synchroniserParent(eleve);
         eleve = eleveRepository.save(eleve);
         return ResponseEntity.created(new URI("/api/eleves/" + eleve.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, eleve.getId().toString()))
@@ -99,6 +134,7 @@ public class EleveResource {
         if (eleve.getUserLogin() == null) {
             creerCompte(eleve);
         }
+        synchroniserParent(eleve);
         eleve = eleveRepository.save(eleve);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, eleve.getId().toString()))
@@ -142,10 +178,14 @@ public class EleveResource {
                 updateIfPresent(existingEleve::setSexe, eleve.getSexe());
                 updateIfPresent(existingEleve::setDatnaiss, eleve.getDatnaiss());
                 updateIfPresent(existingEleve::setAdresse, eleve.getAdresse());
+                if (eleve.getParent() != null) {
+                    existingEleve.setParent(eleve.getParent());
+                }
                 appliquerMatricule(existingEleve);
                 if (existingEleve.getUserLogin() == null) {
                     creerCompte(existingEleve);
                 }
+                synchroniserParent(existingEleve);
 
                 return existingEleve;
             })
@@ -190,6 +230,15 @@ public class EleveResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEleve(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Eleve : {}", id);
+        if (!eleveRepository.existsById(id)) {
+            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+        // Suppression en cascade des donnees scolaires liees a l'eleve.
+        inscriptionRepository.deleteByEleveId(id);
+        noteRepository.deleteByEleveId(id);
+        paiementRepository.deleteByEleveId(id);
+        bulletinRepository.deleteByEleveId(id);
+        absenceRepository.deleteByEleveId(id);
         eleveRepository.deleteById(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
@@ -244,6 +293,35 @@ public class EleveResource {
                 if (eleve.getParentLogin() == null) {
                     eleve.setParentLogin(existing.getParentLogin());
                 }
+                if (eleve.getParent() == null) {
+                    eleve.setParent(existing.getParent());
+                }
             });
+    }
+
+    /**
+     * Aligne le login parent historique sur le telephone du parent rattache.
+     * Le numero de telephone du parent sert d'identifiant de connexion.
+     */
+    private void synchroniserParent(Eleve eleve) {
+        Parent parent = eleve.getParent();
+        if (parent == null) {
+            return;
+        }
+        String login = null;
+        if (parent.getUserLogin() != null && !parent.getUserLogin().isBlank()) {
+            login = parent.getUserLogin();
+        } else if (parent.getTelephone() != null && !parent.getTelephone().isBlank()) {
+            login = parent.getTelephone();
+        } else if (parent.getId() != null) {
+            // Le formulaire envoie souvent seulement l'identifiant du parent.
+            login = parentRepository
+                .findById(parent.getId())
+                .map(entity -> entity.getUserLogin() != null ? entity.getUserLogin() : entity.getTelephone())
+                .orElse(null);
+        }
+        if (login != null && !login.isBlank()) {
+            eleve.setParentLogin(login);
+        }
     }
 }

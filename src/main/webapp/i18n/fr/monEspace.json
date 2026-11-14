@@ -23,17 +23,22 @@
       "title": "Vue d'ensemble de l'établissement",
       "subtitle": "Toutes les données de la plateforme, sous votre contrôle.",
       "students": "Élèves",
+      "parents": "Parents",
       "teachers": "Enseignants",
       "classes": "Classes",
+      "matieres": "Matières",
       "inscriptions": "Inscriptions",
       "notes": "Notes",
+      "bulletins": "Bulletins",
+      "absences": "Absences",
+      "noAbsences": "Aucune absence enregistrée pour cet élève.",
       "payments": "Paiements",
       "timetable": "Emploi du temps",
       "accountsTitle": "Gestion des comptes",
       "accountsText": "Vous êtes le seul à pouvoir créer les comptes des professeurs, élèves et parents.",
       "accountsAction": "Gérer les comptes",
       "trackingTitle": "Suivi par élève",
-      "trackingSubtitle": "Sélectionnez un élève pour consulter ses paiements et son bulletin.",
+      "trackingSubtitle": "Sélectionnez un élève pour consulter ses notes, ses absences, ses paiements et son bulletin.",
       "chooseStudent": "Choisir un élève"
     },
     "teacher": {
@@ -150,6 +155,7 @@
       "rank": "Rang",
       "absences": "Absences",
       "open": "Bulletin",
+      "notPublished": "Bulletin pas encore disponible.",
       "empty": "Aucune note disponible pour cet élève.",
       "appreciation": {
         "excellent": "Excellent",
@@ -168,6 +174,13 @@
       "type": "Type",
       "date": "Date",
       "semester": "Semestre"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "subtitle": "Vos alertes et informations récentes.",
+      "markAll": "Tout marquer comme lu",
+      "markRead": "Marquer comme lu",
+      "new": "Nouveau"
     },
     "timetable": {
       "title": "Emploi du temps",

@@ -12,7 +12,9 @@
       "updated": "The student with identifier {{ param }} has been updated",
       "deleted": "The student with identifier {{ param }} has been deleted",
       "delete": {
-        "question": "Are you sure you want to delete the student {{ id }}?"
+        "question": "Are you sure you want to delete the student {{ id }}?",
+        "warningTitle": "Warning",
+        "warning": "This student's enrollments, grades, payments, report cards and absences will also be deleted. This action cannot be undone."
       },
       "detail": {
         "title": "Student"
@@ -24,9 +26,14 @@
       "prenom": "First name",
       "nom": "Last name",
       "sexe": "Gender",
+      "sexeMasculin": "Male",
+      "sexeFeminin": "Female",
       "datnaiss": "Date of birth",
       "datnaissHelp": "Pick the year directly from the list for an older date.",
       "adresse": "Address",
+      "parent": "Parent",
+      "aucunParent": "No parent",
+      "parentHelp": "The selected parent will be able to view this student's information, grades, published report card and payments.",
       "inscription": "Enrolment",
       "bulletin": "Report card",
       "paiement": "Payment",

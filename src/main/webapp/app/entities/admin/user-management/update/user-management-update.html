@@ -15,6 +15,9 @@
       <div class="mb-3">
         <label class="form-label" for="field_login" jhiTranslate="userManagement.login">Login</label>
         <input type="text" id="field_login" class="form-control" name="login" formControlName="login" data-cy="login" />
+        <small class="form-text text-muted" jhiTranslate="userManagement.loginHint">
+          Le matricule sert de login. Le mot de passe par défaut est Passer123.
+        </small>
 
         @let loginRef = editForm.get('login')!;
         @if (loginRef.invalid && (loginRef.dirty || loginRef.touched)) {

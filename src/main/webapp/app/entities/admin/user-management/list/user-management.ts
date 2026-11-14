@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -40,6 +40,7 @@ import { IUserManagement } from '../user-management.model';
 })
 export class UserManagement implements OnInit {
   readonly currentAccount = inject(AccountService).account;
+  readonly isAdmin = computed(() => (this.currentAccount()?.authorities ?? []).includes('ROLE_ADMIN'));
   readonly users = signal<IUserManagement[] | null>(null);
   readonly isLoading = signal(false);
   readonly totalItems = signal(0);
@@ -59,6 +60,11 @@ export class UserManagement implements OnInit {
 
   setActive(userManagement: IUserManagement, isActivated: boolean): void {
     this.userService.update({ ...userManagement, activated: isActivated }).subscribe(() => this.loadAll());
+  }
+
+  /** La direction ne peut pas modifier un compte administrateur. */
+  canManage(userManagement: IUserManagement): boolean {
+    return this.isAdmin() || !(userManagement.authorities ?? []).includes('ROLE_ADMIN');
   }
 
   trackIdentity(item: IUserManagement): number {

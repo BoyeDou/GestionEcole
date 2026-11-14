@@ -14,11 +14,12 @@ type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<Omit<T, 'id'>
  */
 type InscriptionFormGroupInput = IInscription | PartialWithRequiredKeyOf<NewInscription>;
 
-type InscriptionFormDefaults = Pick<NewInscription, 'id'>;
+type InscriptionFormDefaults = Pick<NewInscription, 'id'> & { anneeScolaire: string };
 
 type InscriptionFormGroupContent = {
   id: FormControl<IInscription['id'] | NewInscription['id']>;
   dateinscription: FormControl<IInscription['dateinscription']>;
+  anneeScolaire: FormControl<IInscription['anneeScolaire']>;
   classe: FormControl<IInscription['classe']>;
   eleve: FormControl<IInscription['eleve']>;
 };
@@ -43,6 +44,9 @@ export class InscriptionFormService {
       dateinscription: new FormControl(inscriptionRawValue.dateinscription, {
         validators: [Validators.required],
       }),
+      anneeScolaire: new FormControl(inscriptionRawValue.anneeScolaire, {
+        validators: [Validators.required, Validators.maxLength(20)],
+      }),
       classe: new FormControl(inscriptionRawValue.classe),
       eleve: new FormControl(inscriptionRawValue.eleve),
     });
@@ -63,6 +67,19 @@ export class InscriptionFormService {
   private getFormDefaults(): InscriptionFormDefaults {
     return {
       id: null,
+      anneeScolaire: this.anneeScolaireCourante(),
     };
+  }
+
+  /**
+   * Annee scolaire en cours : elle commence en octobre et se termine en juillet (ex. 2025-2026).
+   * De janvier a juillet, on appartient a l'annee commencee en octobre de l'annee precedente.
+   */
+  private anneeScolaireCourante(): string {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = today.getMonth(); // 0 = janvier
+    const debut = month <= 6 ? year - 1 : year;
+    return `${debut}-${debut + 1}`;
   }
 }

@@ -1,7 +1,9 @@
 package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.Matiere;
+import com.mamadou.scolaire.repository.EmploiDuTempsRepository;
 import com.mamadou.scolaire.repository.MatiereRepository;
+import com.mamadou.scolaire.repository.NoteRepository;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -36,9 +38,17 @@ public class MatiereResource {
     private String applicationName;
 
     private final MatiereRepository matiereRepository;
+    private final NoteRepository noteRepository;
+    private final EmploiDuTempsRepository emploiDuTempsRepository;
 
-    public MatiereResource(MatiereRepository matiereRepository) {
+    public MatiereResource(
+        MatiereRepository matiereRepository,
+        NoteRepository noteRepository,
+        EmploiDuTempsRepository emploiDuTempsRepository
+    ) {
         this.matiereRepository = matiereRepository;
+        this.noteRepository = noteRepository;
+        this.emploiDuTempsRepository = emploiDuTempsRepository;
     }
 
     /**
@@ -173,6 +183,12 @@ public class MatiereResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMatiere(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Matiere : {}", id);
+        if (!matiereRepository.existsById(id)) {
+            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+        // Suppression en cascade : notes et cours de l'emploi du temps lies a la matiere.
+        noteRepository.deleteByMatiereId(id);
+        emploiDuTempsRepository.deleteByMatiereId(id);
         matiereRepository.deleteById(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))

@@ -5,7 +5,13 @@
     </div>
 
     <div class="modal-body">
-      <jhi-alert-error />
+      @if (errorMessage()) {
+        <div class="alert alert-danger" role="alert">{{ errorMessage()! | translate }}</div>
+      }
+      <div class="alert alert-warning" role="alert">
+        <strong>{{ 'gestionEcoleApp.classe.delete.warningTitle' | translate }} :</strong>
+        {{ 'gestionEcoleApp.classe.delete.warning' | translate }}
+      </div>
       <p id="jhi-delete-classe-heading" jhiTranslate="gestionEcoleApp.classe.delete.question" [translateValues]="{ id: classe.id }">
         Êtes-vous certain de vouloir supprimer le Classe {{ classe.id }} ?
       </p>

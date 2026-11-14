@@ -12,7 +12,9 @@
       "updated": "L'élève avec l'identifiant {{ param }} a été mis à jour",
       "deleted": "L'élève avec l'identifiant {{ param }} a été supprimé",
       "delete": {
-        "question": "Êtes-vous certain de vouloir supprimer l'élève {{ id }} ?"
+        "question": "Êtes-vous certain de vouloir supprimer l'élève {{ id }} ?",
+        "warningTitle": "Attention",
+        "warning": "Les inscriptions, notes, paiements, bulletins et absences de cet élève seront également supprimés. Cette action est irréversible."
       },
       "detail": {
         "title": "Élève"
@@ -24,9 +26,14 @@
       "prenom": "Prénom",
       "nom": "Nom",
       "sexe": "Sexe",
+      "sexeMasculin": "Masculin",
+      "sexeFeminin": "Féminin",
       "datnaiss": "Date de naissance",
       "datnaissHelp": "Choisissez l'année directement dans la liste pour une date ancienne.",
       "adresse": "Adresse",
+      "parent": "Parent",
+      "aucunParent": "Aucun parent",
+      "parentHelp": "Le parent sélectionné pourra consulter les informations, les notes, le bulletin publié et les paiements de cet élève.",
       "inscription": "Inscription",
       "bulletin": "Bulletin",
       "paiement": "Paiement",

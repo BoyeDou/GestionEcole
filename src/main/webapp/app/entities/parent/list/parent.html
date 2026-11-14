@@ -1,0 +1,70 @@
+<div>
+  <h2 id="page-heading" data-cy="ParentHeading">
+    <span jhiTranslate="gestionEcoleApp.parent.home.title">Parents</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="gestionEcoleApp.parent.home.refreshListLabel">Actualiser la liste</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-parent"
+        [routerLink]="['/parent/new']"
+      >
+        <fa-icon icon="plus" />
+        <span jhiTranslate="gestionEcoleApp.parent.home.createLabel">Créer un nouveau parent</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  @if (parents().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="gestionEcoleApp.parent.home.notFound">Aucun parent trouvé</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr>
+            <th scope="col" jhiTranslate="gestionEcoleApp.parent.prenom">Prénom</th>
+            <th scope="col" jhiTranslate="gestionEcoleApp.parent.nom">Nom</th>
+            <th scope="col" jhiTranslate="gestionEcoleApp.parent.telephone">Téléphone</th>
+            <th scope="col" jhiTranslate="gestionEcoleApp.parent.userLogin">Identifiant de connexion</th>
+            <th scope="col" jhiTranslate="gestionEcoleApp.parent.enfants">Enfants</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (parent of parents(); track trackId(parent)) {
+            <tr data-cy="entityTable">
+              <td>{{ parent.prenom }}</td>
+              <td>{{ parent.nom }}</td>
+              <td>{{ parent.telephone }}</td>
+              <td>{{ parent.userLogin }}</td>
+              <td>{{ parent.nombreEnfants ?? 0 }}</td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <button type="button" class="btn btn-info btn-sm" [routerLink]="['/parent', parent.id, 'edit']">
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Éditer</span>
+                  </button>
+                  <button type="button" class="btn btn-danger btn-sm" (click)="delete(parent)">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Supprimer</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

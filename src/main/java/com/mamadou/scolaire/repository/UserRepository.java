@@ -22,7 +22,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findAllByActivatedIsFalseAndActivationKeyIsNotNullAndCreatedDateBefore(Instant dateTime);
     Optional<User> findOneByResetKey(String resetKey);
     Optional<User> findOneByEmailIgnoreCase(String email);
+    Optional<User> findFirstByRecoveryEmailIgnoreCase(String recoveryEmail);
     Optional<User> findOneByLogin(String login);
+
+    /** Indique si le compte possede le role donne, sans charger la collection d'autorites. */
+    boolean existsByIdAndAuthorities_Name(Long id, String name);
+
+    /** Indique si le compte possede le role donne, sans charger la collection d'autorites. */
+    boolean existsByLoginAndAuthorities_Name(String login, String name);
 
     @EntityGraph(attributePaths = "authorities")
     @Cacheable(cacheNames = USERS_BY_LOGIN_CACHE, unless = "#result == null")

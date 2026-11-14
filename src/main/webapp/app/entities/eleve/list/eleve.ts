@@ -55,6 +55,16 @@ export class Eleve implements OnInit {
 
   trackId = (item: IEleve): number => this.eleveService.getEleveIdentifier(item);
 
+  sexeLabel(sexe?: string | null): string {
+    if (sexe === 'M' || sexe === 'MASCULIN') {
+      return 'Masculin';
+    }
+    if (sexe === 'F' || sexe === 'FEMININ') {
+      return 'Féminin';
+    }
+    return sexe && sexe.trim() !== '' ? sexe : '—';
+  }
+
   ngOnInit(): void {
     this.subscription = combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data])
       .pipe(

@@ -31,6 +31,10 @@ public class Inscription implements Serializable {
     @Column(name = "dateinscription", nullable = false)
     private LocalDate dateinscription;
 
+    @Size(max = 20)
+    @Column(name = "annee_scolaire", length = 20)
+    private String anneeScolaire;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnoreProperties(value = { "matieres", "inscriptions" }, allowSetters = true)
     private Classe classe;
@@ -65,6 +69,19 @@ public class Inscription implements Serializable {
 
     public void setDateinscription(LocalDate dateinscription) {
         this.dateinscription = dateinscription;
+    }
+
+    public String getAnneeScolaire() {
+        return this.anneeScolaire;
+    }
+
+    public Inscription anneeScolaire(String anneeScolaire) {
+        this.setAnneeScolaire(anneeScolaire);
+        return this;
+    }
+
+    public void setAnneeScolaire(String anneeScolaire) {
+        this.anneeScolaire = anneeScolaire;
     }
 
     public Classe getClasse() {
@@ -118,6 +135,7 @@ public class Inscription implements Serializable {
         return "Inscription{" +
             "id=" + getId() +
             ", dateinscription='" + getDateinscription() + "'" +
+            ", anneeScolaire='" + getAnneeScolaire() + "'" +
             "}";
     }
 }

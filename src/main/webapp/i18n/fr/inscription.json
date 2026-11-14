@@ -18,7 +18,9 @@
         "title": "Inscription"
       },
       "id": "ID",
-      "dateinscription": "Dateinscription",
+      "dateinscription": "Date d'inscription",
+      "anneeScolaire": "Année scolaire",
+      "anneeScolaireHint": "L'année scolaire va d'octobre à juillet (ex. 2025-2026).",
       "classe": "Classe",
       "eleve": "Eleve"
     }

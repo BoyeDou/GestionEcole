@@ -8,8 +8,9 @@ public final class AuthoritiesConstants {
     public static final String ADMIN = "ROLE_ADMIN";
 
     /**
-     * Profil direction : memes droits que l'administrateur sur la gestion scolaire,
-     * mais sans acces aux menus Entites et Administration.
+     * Profil direction : memes droits que l'administrateur sur la gestion scolaire et la
+     * gestion des comptes (hors comptes administrateur et attribution de ce role),
+     * sans acces aux menus Entites et Administration.
      */
     public static final String DIRECTION = "ROLE_DIRECTION";
 

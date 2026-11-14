@@ -4,10 +4,18 @@ import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { BulletinInfo, BulletinSemestre, ClasseDetail, EleveInfo, MonEspace as MonEspaceData } from 'app/mon-espace/mon-espace.model';
+import {
+  BulletinInfo,
+  BulletinSemestre,
+  ClasseDetail,
+  EleveInfo,
+  MonEspace as MonEspaceData,
+  PublicationSemestre,
+} from 'app/mon-espace/mon-espace.model';
 import { MonEspaceService } from 'app/mon-espace/mon-espace.service';
 
 import { BulletinAppreciationService } from '../service/bulletin-appreciation.service';
+import { BulletinPublicationService } from '../service/bulletin-publication.service';
 
 interface BulletinRow {
   eleve: EleveInfo;
@@ -74,6 +82,7 @@ export class Bulletin implements OnInit {
   readonly draft = signal('');
   readonly saving = signal(false);
   readonly feedback = signal<string | null>(null);
+  readonly savingPublication = signal<number | null>(null);
 
   readonly classes = computed<ClasseDetail[]>(() => (this.data()?.classesDetail ?? []).filter(classe => classe.eleves.length > 0));
 
@@ -97,6 +106,8 @@ export class Bulletin implements OnInit {
 
   readonly bulletinsDisponibles = computed(() => this.rows().filter(row => (row.bulletin?.nombreNotes ?? 0) > 0).length);
 
+  readonly publications = computed<PublicationSemestre[]>(() => this.data()?.publications ?? []);
+
   readonly moyenneClasse = computed<number | null>(() => {
     const moyennes = this.rows()
       .map(row => row.bulletin?.moyenne)
@@ -109,7 +120,12 @@ export class Bulletin implements OnInit {
 
   private readonly monEspaceService = inject(MonEspaceService);
   private readonly appreciationService = inject(BulletinAppreciationService);
+  private readonly publicationService = inject(BulletinPublicationService);
   private readonly translateService = inject(TranslateService);
+
+  isPublie(semestre: number): boolean {
+    return this.publications().find(publication => publication.semestre === semestre)?.publie ?? false;
+  }
 
   ngOnInit(): void {
     this.load();
@@ -141,6 +157,22 @@ export class Bulletin implements OnInit {
     this.editing.set(null);
     this.feedback.set(null);
     this.selectedEleveId.set(this.rows()[0]?.eleve.id ?? null);
+  }
+
+  publier(semestre: number, publie: boolean): void {
+    this.savingPublication.set(semestre);
+    this.feedback.set(null);
+    this.publicationService.setPublication(semestre, publie).subscribe({
+      next: () => {
+        this.savingPublication.set(null);
+        this.feedback.set(publie ? 'bulletinAdmin.publication.published' : 'bulletinAdmin.publication.unpublished');
+        this.load();
+      },
+      error: () => {
+        this.savingPublication.set(null);
+        this.feedback.set('bulletinAdmin.publication.error');
+      },
+    });
   }
 
   selectEleve(row: BulletinRow): void {

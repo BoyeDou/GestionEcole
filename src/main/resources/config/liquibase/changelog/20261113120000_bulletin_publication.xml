@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <!-- Etat de publication des bulletins par semestre. -->
+    <changeSet id="20261113120000-1" author="dou-school">
+        <createTable tableName="bulletin_publication">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="semestre" type="int">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="publie" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_publication" type="timestamp">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <insert tableName="bulletin_publication">
+            <column name="id" valueNumeric="1"/>
+            <column name="semestre" valueNumeric="1"/>
+            <column name="publie" valueBoolean="false"/>
+        </insert>
+        <insert tableName="bulletin_publication">
+            <column name="id" valueNumeric="2"/>
+            <column name="semestre" valueNumeric="2"/>
+            <column name="publie" valueBoolean="false"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

@@ -17,4 +17,8 @@ public interface EleveRepository extends JpaRepository<Eleve, Long> {
     Optional<Eleve> findFirstByMatriculeIgnoreCase(String matricule);
 
     List<Eleve> findByParentLogin(String parentLogin);
+
+    List<Eleve> findByParentTelephone(String telephone);
+
+    List<Eleve> findByParentId(Long parentId);
 }

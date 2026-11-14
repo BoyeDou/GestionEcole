@@ -4,6 +4,7 @@ import com.mamadou.scolaire.domain.EmploiDuTemps;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -17,4 +18,12 @@ public interface EmploiDuTempsRepository extends JpaRepository<EmploiDuTemps, Lo
     List<EmploiDuTemps> findByClasseIdInOrderByJourAscHeureDebutAsc(Collection<Long> classeIds);
 
     List<EmploiDuTemps> findByEnseignantIdOrderByJourAscHeureDebutAsc(Long enseignantId);
+
+    @Modifying
+    @Query("delete from EmploiDuTemps emploi where emploi.matiere.id = :matiereId")
+    int deleteByMatiereId(@Param("matiereId") Long matiereId);
+
+    @Modifying
+    @Query("delete from EmploiDuTemps emploi where emploi.classe.id = :classeId")
+    int deleteByClasseId(@Param("classeId") Long classeId);
 }

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { ASC } from 'app/config/navigation.constants';
 import { UserRouteAccessService } from 'app/core/auth/user-route-access.service';
+import { Authority } from 'app/shared/jhipster/constants';
 
 import BulletinResolve from './route/bulletin-routing-resolve.service';
 
@@ -11,6 +12,7 @@ const bulletinRoute: Routes = [
     loadComponent: () => import('./list/bulletin').then(m => m.Bulletin),
     data: {
       defaultSort: `id,${ASC}`,
+      authorities: [Authority.ADMIN, Authority.DIRECTION],
     },
     canActivate: [UserRouteAccessService],
   },
@@ -20,6 +22,9 @@ const bulletinRoute: Routes = [
     resolve: {
       bulletin: BulletinResolve,
     },
+    data: {
+      authorities: [Authority.ADMIN, Authority.DIRECTION],
+    },
     canActivate: [UserRouteAccessService],
   },
   {
@@ -27,6 +32,9 @@ const bulletinRoute: Routes = [
     loadComponent: () => import('./update/bulletin-update').then(m => m.BulletinUpdate),
     resolve: {
       bulletin: BulletinResolve,
+    },
+    data: {
+      authorities: [Authority.ADMIN, Authority.DIRECTION],
     },
     canActivate: [UserRouteAccessService],
   },

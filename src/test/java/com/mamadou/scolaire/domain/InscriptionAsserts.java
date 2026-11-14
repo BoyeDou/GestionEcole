@@ -47,7 +47,8 @@ public class InscriptionAsserts {
     public static void assertInscriptionUpdatableFieldsEquals(Inscription expected, Inscription actual) {
         assertThat(actual)
             .as("Verify Inscription relevant properties")
-            .satisfies(a -> assertThat(a.getDateinscription()).as("check dateinscription").isEqualTo(expected.getDateinscription()));
+            .satisfies(a -> assertThat(a.getDateinscription()).as("check dateinscription").isEqualTo(expected.getDateinscription()))
+            .satisfies(a -> assertThat(a.getAnneeScolaire()).as("check anneeScolaire").isEqualTo(expected.getAnneeScolaire()));
     }
 
     /**

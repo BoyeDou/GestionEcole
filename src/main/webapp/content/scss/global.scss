@@ -216,7 +216,9 @@ a:hover {
 =============================================================== */
 
 .table-entities {
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
   border: 1px solid $ds-border;
   border-radius: 1rem;
   background: #ffffff;
@@ -233,6 +235,38 @@ a:hover {
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid $ds-border;
+}
+
+/* En-tete fige des tableaux de liste (calque cree par StickyTableHeaderService). */
+.table-sticky-head {
+  position: fixed;
+  z-index: 1025;
+  display: none;
+  overflow: hidden;
+  border: 1px solid $ds-border;
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: #f7f9fd;
+  box-shadow: 0 18px 26px -24px rgba(13, 31, 61, 0.6);
+  pointer-events: none;
+}
+
+.table-sticky-head table {
+  margin: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.table-sticky-head th {
+  padding: 0.85rem 0.75rem;
+  background: #f7f9fd;
+  color: #55637a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: left;
   text-transform: uppercase;
   white-space: nowrap;
   border-bottom: 1px solid $ds-border;
@@ -264,7 +298,7 @@ a:hover {
 }
 
 .table-responsive {
-  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* ==============================================================

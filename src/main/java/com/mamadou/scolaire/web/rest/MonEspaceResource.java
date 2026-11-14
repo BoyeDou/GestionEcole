@@ -57,6 +57,7 @@ public class MonEspaceResource {
     private final BulletinRepository bulletinRepository;
     private final com.mamadou.scolaire.repository.UserRepository userRepository;
     private final com.mamadou.scolaire.repository.MatiereRepository matiereRepository;
+    private final BulletinPublicationRepository bulletinPublicationRepository;
 
     public MonEspaceResource(
         EleveRepository eleveRepository,
@@ -68,7 +69,8 @@ public class MonEspaceResource {
         AbsenceRepository absenceRepository,
         BulletinRepository bulletinRepository,
         com.mamadou.scolaire.repository.UserRepository userRepository,
-        com.mamadou.scolaire.repository.MatiereRepository matiereRepository
+        com.mamadou.scolaire.repository.MatiereRepository matiereRepository,
+        BulletinPublicationRepository bulletinPublicationRepository
     ) {
         this.eleveRepository = eleveRepository;
         this.enseignantRepository = enseignantRepository;
@@ -80,6 +82,7 @@ public class MonEspaceResource {
         this.bulletinRepository = bulletinRepository;
         this.userRepository = userRepository;
         this.matiereRepository = matiereRepository;
+        this.bulletinPublicationRepository = bulletinPublicationRepository;
     }
 
     @GetMapping("")
@@ -96,6 +99,13 @@ public class MonEspaceResource {
         boolean isProf = roles.contains(AuthoritiesConstants.PROFESSEUR);
         boolean isEleve = roles.contains(AuthoritiesConstants.ELEVE);
         boolean isParent = roles.contains(AuthoritiesConstants.PARENT);
+
+        List<PublicationSemestre> publications = publications();
+        Set<Integer> semestresPublies = publications
+            .stream()
+            .filter(PublicationSemestre::publie)
+            .map(PublicationSemestre::semestre)
+            .collect(Collectors.toSet());
 
         if (isAdmin) {
             List<Eleve> eleves = elevesTries(eleveRepository.findAll());
@@ -116,11 +126,13 @@ public class MonEspaceResource {
                 paiements,
                 cours,
                 absences,
+                bulletins(eleves, notes, classes, absences),
                 eleveRepository.count(),
                 enseignantRepository.count(),
                 classeRepository.count(),
                 noteRepository.count(),
-                paiementRepository.count()
+                paiementRepository.count(),
+                publications
             );
         }
 
@@ -151,11 +163,13 @@ public class MonEspaceResource {
                 List.of(),
                 cours,
                 absences,
+                List.of(),
                 (long) eleves.size(),
                 null,
                 (long) classes.size(),
                 (long) notes.size(),
-                null
+                null,
+                publications
             );
         }
 
@@ -186,16 +200,18 @@ public class MonEspaceResource {
                 List.of(),
                 cours,
                 absences,
+                filtrerBulletinsPublies(bulletins(List.of(eleve), notes, classes, absences), semestresPublies),
                 null,
                 null,
                 (long) classes.size(),
                 (long) notes.size(),
-                null
+                null,
+                publications
             );
         }
 
         if (isParent) {
-            List<Eleve> enfants = elevesTries(eleveRepository.findByParentLogin(login));
+            List<Eleve> enfants = elevesTries(enfantsDuParent(login));
             Set<Long> eleveIds = ids(enfants);
             List<Note> notes = eleveIds.isEmpty() ? List.of() : notesTriees(noteRepository.findByEleveIdInOrderByDatenoteDesc(eleveIds));
             List<Paiement> paiements = eleveIds.isEmpty()
@@ -229,11 +245,13 @@ public class MonEspaceResource {
                 paiements,
                 cours,
                 absences,
+                filtrerBulletinsPublies(bulletins(enfants, notes, classes, absences), semestresPublies),
                 (long) enfants.size(),
                 null,
                 (long) classes.size(),
                 (long) notes.size(),
-                (long) paiements.size()
+                (long) paiements.size(),
+                publications
             );
         }
 
@@ -413,11 +431,13 @@ public class MonEspaceResource {
         List<Paiement> paiements,
         List<EmploiDuTemps> cours,
         List<Absence> absences,
+        List<BulletinInfo> bulletins,
         Long totalEleves,
         Long totalEnseignants,
         Long totalClasses,
         Long totalNotes,
-        Long totalPaiements
+        Long totalPaiements,
+        List<PublicationSemestre> publications
     ) {
         return new MonEspaceDTO(
             login,
@@ -433,13 +453,91 @@ public class MonEspaceResource {
             absences.stream().map(this::toAbsenceInfo).toList(),
             classesDetail(classes, eleves, cours),
             paiementsParEleve(eleves, paiements),
-            bulletins(eleves, notes, classes, absences),
+            bulletins,
             totalEleves,
             totalEnseignants,
             totalClasses,
             totalNotes,
-            totalPaiements
+            totalPaiements,
+            publications
         );
+    }
+
+    /**
+     * Retourne les statuts de publication des deux semestres, en creant les lignes
+     * manquantes si necessaire.
+     */
+    private List<PublicationSemestre> publications() {
+        Map<Integer, BulletinPublication> parSemestre = new HashMap<>();
+        for (BulletinPublication publication : bulletinPublicationRepository.findAllByOrderBySemestreAsc()) {
+            parSemestre.put(publication.getSemestre(), publication);
+        }
+        List<PublicationSemestre> result = new ArrayList<>();
+        for (int semestre = 1; semestre <= 2; semestre++) {
+            BulletinPublication publication = parSemestre.get(semestre);
+            if (publication == null) {
+                publication = new BulletinPublication();
+                publication.setSemestre(semestre);
+                publication.setPublie(false);
+                publication = bulletinPublicationRepository.save(publication);
+            }
+            result.add(
+                new PublicationSemestre(
+                    semestre,
+                    Boolean.TRUE.equals(publication.getPublie()),
+                    publication.getDatePublication() == null ? null : publication.getDatePublication().toString()
+                )
+            );
+        }
+        return result;
+    }
+
+    /**
+     * Ne conserve que les semestres publies pour un eleve ou un parent.
+     * Si aucun semestre n'est publie, le bulletin est vide et le frontend affiche
+     * le message "Bulletin pas encore disponible".
+     */
+    private List<BulletinInfo> filtrerBulletinsPublies(List<BulletinInfo> bulletins, Set<Integer> semestresPublies) {
+        return bulletins
+            .stream()
+            .map(bulletin -> {
+                List<BulletinSemestre> semestres = bulletin
+                    .semestres()
+                    .stream()
+                    .filter(semestre -> semestre.semestre() != null && semestresPublies.contains(semestre.semestre()))
+                    .toList();
+                if (semestres.isEmpty()) {
+                    return new BulletinInfo(bulletin.eleve(), List.of(), null, bulletin.nombreNotes(), null, bulletin.nombreAbsences());
+                }
+                int nombreNotes = semestres
+                    .stream()
+                    .mapToInt(semestre -> semestre.notes().size())
+                    .sum();
+                Integer rang = semestres.size() == bulletin.semestres().size() ? bulletin.rang() : null;
+                return new BulletinInfo(
+                    bulletin.eleve(),
+                    semestres,
+                    moyenneGenerale(semestres),
+                    nombreNotes,
+                    rang,
+                    bulletin.nombreAbsences()
+                );
+            })
+            .toList();
+    }
+
+    /**
+     * Retourne les enfants rattaches au parent connecte.
+     * Le numero de telephone sert de login : on cherche d'abord par la relation
+     * {@code Eleve.parent}, puis on retombe sur l'ancien champ {@code parentLogin}
+     * pour les eleves crees avant l'introduction de l'entite Parent.
+     */
+    private List<Eleve> enfantsDuParent(String login) {
+        List<Eleve> enfants = eleveRepository.findByParentTelephone(login);
+        if (enfants.isEmpty()) {
+            enfants = eleveRepository.findByParentLogin(login);
+        }
+        return enfants;
     }
 
     private MonEspaceDTO empty(String login, List<String> roles) {
@@ -455,11 +553,13 @@ public class MonEspaceResource {
             List.of(),
             List.of(),
             List.of(),
+            List.of(),
             null,
             null,
             null,
             null,
-            null
+            null,
+            publications()
         );
     }
 
@@ -1052,8 +1152,11 @@ public class MonEspaceResource {
         Long totalEnseignants,
         Long totalClasses,
         Long totalNotes,
-        Long totalPaiements
+        Long totalPaiements,
+        List<PublicationSemestre> publications
     ) {}
+
+    public record PublicationSemestre(Integer semestre, boolean publie, String datePublication) {}
 
     public record EleveInfo(Long id, String matricule, String prenom, String nom, String sexe, String datnaiss, String adresse) {}
 

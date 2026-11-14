@@ -47,6 +47,13 @@
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
+            <th scope="col" jhiSortBy="anneeScolaire">
+              <div class="d-flex">
+                <span jhiTranslate="gestionEcoleApp.inscription.anneeScolaire">Année scolaire</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
             <th scope="col" jhiSortBy="classe.id">
               <div class="d-flex">
                 <span jhiTranslate="gestionEcoleApp.inscription.classe">Classe</span>
@@ -69,6 +76,7 @@
                 <a [routerLink]="['/inscription', inscription.id, 'view']">{{ inscription.id }}</a>
               </td>
               <td>{{ inscription.dateinscription | formatMediumDate }}</td>
+              <td>{{ inscription.anneeScolaire || '—' }}</td>
               <td>
                 @if (inscription.classe) {
                   <div>

@@ -16,6 +16,7 @@
       "title": "Utilisateur"
     },
     "login": "Login",
+    "loginHint": "Le matricule sert de login. Le mot de passe par défaut est Passer123.",
     "firstName": "Prénom",
     "lastName": "Nom",
     "email": "Email",

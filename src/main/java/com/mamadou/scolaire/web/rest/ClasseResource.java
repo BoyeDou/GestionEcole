@@ -7,7 +7,9 @@ import com.mamadou.scolaire.domain.Enseignant;
 import com.mamadou.scolaire.domain.Inscription;
 import com.mamadou.scolaire.domain.Matiere;
 import com.mamadou.scolaire.repository.ClasseRepository;
+import com.mamadou.scolaire.repository.EmploiDuTempsRepository;
 import com.mamadou.scolaire.repository.EnseignantRepository;
+import com.mamadou.scolaire.repository.InscriptionRepository;
 import com.mamadou.scolaire.repository.MatiereRepository;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
@@ -53,15 +55,21 @@ public class ClasseResource {
     private final ClasseRepository classeRepository;
     private final MatiereRepository matiereRepository;
     private final EnseignantRepository enseignantRepository;
+    private final InscriptionRepository inscriptionRepository;
+    private final EmploiDuTempsRepository emploiDuTempsRepository;
 
     public ClasseResource(
         ClasseRepository classeRepository,
         MatiereRepository matiereRepository,
-        EnseignantRepository enseignantRepository
+        EnseignantRepository enseignantRepository,
+        InscriptionRepository inscriptionRepository,
+        EmploiDuTempsRepository emploiDuTempsRepository
     ) {
         this.classeRepository = classeRepository;
         this.matiereRepository = matiereRepository;
         this.enseignantRepository = enseignantRepository;
+        this.inscriptionRepository = inscriptionRepository;
+        this.emploiDuTempsRepository = emploiDuTempsRepository;
     }
 
     /**
@@ -179,6 +187,12 @@ public class ClasseResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteClasse(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Classe : {}", id);
+        if (!classeRepository.existsById(id)) {
+            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+        // Suppression en cascade : inscriptions et cours de l'emploi du temps lies a la classe.
+        inscriptionRepository.deleteByClasseId(id);
+        emploiDuTempsRepository.deleteByClasseId(id);
         classeRepository.deleteById(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))

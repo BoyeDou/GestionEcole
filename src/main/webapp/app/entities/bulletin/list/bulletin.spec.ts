@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { faEye, faFileAlt, faPencilAlt, faPrint, faSync } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faEye, faFileAlt, faPencilAlt, faPrint, faSync, faTimes } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { Bulletin } from './bulletin';
@@ -34,6 +34,7 @@ describe('Bulletin consultation component', () => {
       },
     ],
     paiementsParEleve: [],
+    publications: [],
     bulletins: [
       {
         eleve: { id: 1, matricule: 'EDS121292', prenom: 'Doudou', nom: 'Sene' },
@@ -50,7 +51,7 @@ describe('Bulletin consultation component', () => {
       providers: [provideHttpClientTesting()],
     });
 
-    TestBed.inject(FaIconLibrary).addIcons(faEye, faFileAlt, faPencilAlt, faPrint, faSync);
+    TestBed.inject(FaIconLibrary).addIcons(faCheck, faEye, faFileAlt, faPencilAlt, faPrint, faSync, faTimes);
     fixture = TestBed.createComponent(Bulletin);
     comp = fixture.componentInstance;
     httpMock = TestBed.inject(HttpTestingController);

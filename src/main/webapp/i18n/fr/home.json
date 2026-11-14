@@ -37,6 +37,8 @@
       "absenceDesc": "Enregistrer et suivre les absences.",
       "paiement": "Paiements",
       "paiementDesc": "Gérer les frais et les paiements.",
+      "comptes": "Comptes",
+      "comptesDesc": "Créer et gérer les comptes utilisateurs.",
       "profClasses": "Mes classes",
       "profClassesDesc": "Consulter la liste de vos élèves et saisir leurs notes.",
       "studentNotes": "Mes notes",

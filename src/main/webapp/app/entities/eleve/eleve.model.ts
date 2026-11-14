@@ -1,5 +1,12 @@
 import dayjs from 'dayjs/esm';
 
+export interface IEleveParent {
+  id: number;
+  prenom?: string | null;
+  nom?: string | null;
+  telephone?: string | null;
+}
+
 export interface IEleve {
   id: number;
   matricule?: string | null;
@@ -10,6 +17,7 @@ export interface IEleve {
   adresse?: string | null;
   userLogin?: string | null;
   parentLogin?: string | null;
+  parent?: IEleveParent | null;
 }
 
 export type NewEleve = Omit<IEleve, 'id'> & { id: null };

@@ -12,7 +12,9 @@
       "updated": "The class with identifier {{ param }} has been updated",
       "deleted": "The class with identifier {{ param }} has been deleted",
       "delete": {
-        "question": "Are you sure you want to delete the class {{ id }}?"
+        "question": "Are you sure you want to delete the class {{ id }}?",
+        "warningTitle": "Warning",
+        "warning": "The enrollments and timetable lessons linked to this class will also be deleted. This action cannot be undone."
       },
       "detail": {
         "title": "Class"

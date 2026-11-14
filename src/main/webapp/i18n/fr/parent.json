@@ -1,0 +1,31 @@
+{
+  "gestionEcoleApp": {
+    "parent": {
+      "home": {
+        "title": "Parents",
+        "refreshListLabel": "Actualiser la liste",
+        "createLabel": "Créer un nouveau parent",
+        "createOrEditLabel": "Modifier le parent",
+        "notFound": "Aucun parent trouvé"
+      },
+      "created": "Un nouveau parent a été créé avec l'identifiant {{ param }}",
+      "updated": "Le parent avec l'identifiant {{ param }} a été mis à jour",
+      "deleted": "Le parent avec l'identifiant {{ param }} a été supprimé",
+      "delete": {
+        "question": "Êtes-vous certain de vouloir supprimer le parent {{ nom }} ?",
+        "warningTitle": "Attention",
+        "warning": "Les élèves rattachés à ce parent seront détachés et son compte de connexion sera supprimé. Cette action est irréversible."
+      },
+      "compteAuto": "Un compte de connexion sera créé automatiquement : identifiant = numéro de téléphone, mot de passe par défaut « Passer123 ».",
+      "id": "ID",
+      "prenom": "Prénom",
+      "nom": "Nom",
+      "telephone": "Téléphone",
+      "telephoneHelp": "Exactement 9 chiffres. Ce numéro sert d'identifiant de connexion.",
+      "telephonePattern": "Le numéro de téléphone doit contenir exactement 9 chiffres.",
+      "userLogin": "Identifiant de connexion",
+      "enfants": "Enfants",
+      "eleve": "Élève"
+    }
+  }
+}

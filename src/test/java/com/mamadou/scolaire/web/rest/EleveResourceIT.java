@@ -10,7 +10,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mamadou.scolaire.IntegrationTest;
 import com.mamadou.scolaire.domain.Eleve;
+import com.mamadou.scolaire.domain.Parent;
 import com.mamadou.scolaire.repository.EleveRepository;
+import com.mamadou.scolaire.repository.ParentRepository;
 import com.mamadou.scolaire.repository.UserRepository;
 import com.mamadou.scolaire.service.MatriculeGenerator;
 import com.mamadou.scolaire.service.UserService;
@@ -67,6 +69,9 @@ class EleveResourceIT {
 
     @Autowired
     private EleveRepository eleveRepository;
+
+    @Autowired
+    private ParentRepository parentRepository;
 
     @Autowired
     private UserRepository userRepository;
@@ -173,6 +178,29 @@ class EleveResourceIT {
         assertThat(account.getEmail()).isEqualTo(login + "@douschool.local");
         assertThat(passwordEncoder.matches(UserService.DEFAULT_ACCOUNT_PASSWORD, account.getPassword())).isTrue();
         assertThat(account.getAuthorities()).extracting("name").containsExactly("ROLE_ELEVE");
+    }
+
+    @Test
+    @Transactional
+    void createEleveWithParentSynchronisesParentLogin() throws Exception {
+        Parent parent = parentRepository.saveAndFlush(new Parent().prenom("Awa").nom("Diallo").telephone("770000099"));
+        eleve.setParent(parent);
+
+        var returnedEleve = om.readValue(
+            restEleveMockMvc
+                .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(eleve)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.parent.id").value(parent.getId()))
+                .andExpect(jsonPath("$.parentLogin").value("770000099"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString(),
+            Eleve.class
+        );
+        insertedEleve = returnedEleve;
+
+        assertThat(returnedEleve.getParent()).isNotNull();
+        assertThat(returnedEleve.getParentLogin()).isEqualTo("770000099");
     }
 
     @Test

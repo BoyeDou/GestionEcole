@@ -3,10 +3,11 @@
     "request": {
       "title": "Réinitialiser son mot de passe",
       "form": {
-        "button": "Réinitialiser le mot de passe"
+        "button": "Réinitialiser le mot de passe",
+        "emailLabel": "Adresse e-mail de récupération"
       },
       "messages": {
-        "info": "Veuillez renseigner l'adresse email utilisée pour vous enregistrer",
+        "info": "Veuillez renseigner votre adresse e-mail de récupération",
         "success": "Veuillez vérifier vos nouveaux emails et suivre les instructions pour réinitialiser votre mot de passe."
       }
     },

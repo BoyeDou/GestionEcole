@@ -25,6 +25,41 @@
       <button type="button" class="btn btn-primary" (click)="load()">{{ 'bulletinAdmin.retry' | translate }}</button>
     </div>
   } @else {
+    <section class="bulletin-publication" aria-labelledby="bulletin-publication-title">
+      <header class="bulletin-publication__header">
+        <div>
+          <h2 id="bulletin-publication-title">{{ 'bulletinAdmin.publication.title' | translate }}</h2>
+          <p>{{ 'bulletinAdmin.publication.subtitle' | translate }}</p>
+        </div>
+      </header>
+      <div class="bulletin-publication__grid">
+        @for (publication of publications(); track publication.semestre) {
+          <article class="bulletin-publication__item" [class.is-published]="publication.publie">
+            <div class="bulletin-publication__status">
+              <strong>{{ 'bulletinAdmin.semester' | translate: { number: publication.semestre } }}</strong>
+              <span>
+                {{
+                  (publication.publie ? 'bulletinAdmin.publication.publishedStatus' : 'bulletinAdmin.publication.pendingStatus') | translate
+                }}
+              </span>
+            </div>
+            <button
+              type="button"
+              class="btn btn-sm"
+              [class.btn-success]="!publication.publie"
+              [class.btn-outline-secondary]="publication.publie"
+              [disabled]="savingPublication() === publication.semestre"
+              (click)="publier(publication.semestre, !publication.publie)"
+            >
+              <fa-icon [icon]="publication.publie ? 'times' : 'check'" aria-hidden="true" />
+              {{ (publication.publie ? 'bulletinAdmin.publication.unpublish' : 'bulletinAdmin.publication.publish') | translate }}
+            </button>
+          </article>
+        }
+      </div>
+      <p class="bulletin-publication__hint">{{ 'bulletinAdmin.publication.hint' | translate }}</p>
+    </section>
+
     <section class="bulletin-panel">
       <header class="bulletin-panel__header">
         <div class="bulletin-field">

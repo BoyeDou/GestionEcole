@@ -151,3 +151,11 @@ Desktop.ini
 ######################
 coverage/
 .nyc_output/
+
+# Outils locaux (serveur SMTP de test)
+/tools/mailpit/
+
+
+# Copie de travail du memoire (le dossier canonique est documents/memoire)
+/documents/memoire - Copy/
+

@@ -60,6 +60,11 @@ public class Eleve implements Serializable {
     @Column(name = "parent_login", length = 50)
     private String parentLogin;
 
+    /** Parent rattache a cet eleve (compte cree via le module Parents). */
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "parent_id")
+    private Parent parent;
+
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "eleve")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "classe", "eleve" }, allowSetters = true)
@@ -202,6 +207,19 @@ public class Eleve implements Serializable {
 
     public void setParentLogin(String parentLogin) {
         this.parentLogin = parentLogin;
+    }
+
+    public Parent getParent() {
+        return this.parent;
+    }
+
+    public void setParent(Parent parent) {
+        this.parent = parent;
+    }
+
+    public Eleve parent(Parent parent) {
+        this.setParent(parent);
+        return this;
     }
 
     public Set<Inscription> getInscriptions() {

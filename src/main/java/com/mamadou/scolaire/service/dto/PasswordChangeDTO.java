@@ -1,5 +1,8 @@
 package com.mamadou.scolaire.service.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.io.Serial;
 import java.io.Serializable;
 
@@ -14,6 +17,12 @@ public class PasswordChangeDTO implements Serializable {
     private String currentPassword;
     private String newPassword;
 
+    /** Adresse e-mail de recuperation, exigee lors du changement de mot de passe. */
+    @NotBlank
+    @Email
+    @Size(max = 254)
+    private String recoveryEmail;
+
     public PasswordChangeDTO() {
         // Empty constructor needed for Jackson.
     }
@@ -21,6 +30,14 @@ public class PasswordChangeDTO implements Serializable {
     public PasswordChangeDTO(String currentPassword, String newPassword) {
         this.currentPassword = currentPassword;
         this.newPassword = newPassword;
+    }
+
+    public String getRecoveryEmail() {
+        return recoveryEmail;
+    }
+
+    public void setRecoveryEmail(String recoveryEmail) {
+        this.recoveryEmail = recoveryEmail;
     }
 
     public String getCurrentPassword() {

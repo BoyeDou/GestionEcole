@@ -24,6 +24,7 @@ type EleveFormGroupContent = {
   sexe: FormControl<IEleve['sexe']>;
   datnaiss: FormControl<IEleve['datnaiss']>;
   adresse: FormControl<IEleve['adresse']>;
+  parentId: FormControl<number | null>;
 };
 
 export type EleveFormGroup = FormGroup<EleveFormGroupContent>;
@@ -34,6 +35,7 @@ export class EleveFormService {
     const eleveRawValue = {
       ...this.getFormDefaults(),
       ...(eleve ?? { id: null }),
+      parentId: (eleve as IEleve | undefined)?.parent?.id ?? null,
     };
     return new FormGroup<EleveFormGroupContent>({
       id: new FormControl(
@@ -55,11 +57,13 @@ export class EleveFormService {
         validators: [Validators.required],
       }),
       adresse: new FormControl(eleveRawValue.adresse),
+      parentId: new FormControl<number | null>(eleveRawValue.parentId),
     });
   }
 
   getEleve(form: EleveFormGroup): IEleve | NewEleve {
-    return form.getRawValue() as IEleve | NewEleve;
+    const { parentId, ...values } = form.getRawValue();
+    return { ...values, parent: parentId === null ? null : { id: parentId } } as IEleve | NewEleve;
   }
 
   resetForm(form: EleveFormGroup, eleve: EleveFormGroupInput): void {
@@ -68,6 +72,7 @@ export class EleveFormService {
       ...eleveRawValue,
       id: { value: eleveRawValue.id, disabled: true },
       matricule: { value: eleveRawValue.matricule, disabled: true },
+      parentId: (eleve as IEleve).parent?.id ?? null,
     });
   }
 

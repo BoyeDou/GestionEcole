@@ -90,6 +90,9 @@ export class AlertError implements OnDestroy {
       this.addErrorAlert(message.errorMessage);
     } else if (httpErrorResponse.error !== '' && httpErrorResponse.error.fieldErrors) {
       this.handleFieldsError(httpErrorResponse);
+    } else if (httpErrorResponse.error !== '' && httpErrorResponse.error.detail) {
+      // ProblemDetail renvoye par Spring (ex. requete illisible, validation technique).
+      this.addErrorAlert(httpErrorResponse.error.detail);
     } else if (httpErrorResponse.error !== '' && httpErrorResponse.error.message) {
       this.addErrorAlert(
         httpErrorResponse.error.detail ?? httpErrorResponse.error.message,
@@ -108,6 +111,8 @@ export class AlertError implements OnDestroy {
         httpErrorResponse.error.message,
         httpErrorResponse.error.params,
       );
+    } else if (httpErrorResponse.error !== '' && httpErrorResponse.error?.detail) {
+      this.addErrorAlert(httpErrorResponse.error.detail);
     } else {
       this.addErrorAlert(httpErrorResponse.error, httpErrorResponse.error);
     }

@@ -58,7 +58,11 @@
 
         <div class="mb-3">
           <label class="form-label" for="field_sexe" jhiTranslate="gestionEcoleApp.eleve.sexe">Sexe</label>
-          <input type="text" class="form-control" name="sexe" id="field_sexe" data-cy="sexe" formControlName="sexe" />
+          <select class="form-control" name="sexe" id="field_sexe" data-cy="sexe" formControlName="sexe">
+            <option [ngValue]="null"></option>
+            <option value="M" jhiTranslate="gestionEcoleApp.eleve.sexeMasculin">Masculin</option>
+            <option value="F" jhiTranslate="gestionEcoleApp.eleve.sexeFeminin">Féminin</option>
+          </select>
         </div>
 
         @let datnaissRef = editForm.get('datnaiss')!;
@@ -95,6 +99,19 @@
         <div class="mb-3">
           <label class="form-label" for="field_adresse" jhiTranslate="gestionEcoleApp.eleve.adresse">Adresse</label>
           <input type="text" class="form-control" name="adresse" id="field_adresse" data-cy="adresse" formControlName="adresse" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_parent" jhiTranslate="gestionEcoleApp.eleve.parent">Parent</label>
+          <select class="form-control" name="parentId" id="field_parent" data-cy="parent" formControlName="parentId">
+            <option [ngValue]="null" jhiTranslate="gestionEcoleApp.eleve.aucunParent">Aucun parent</option>
+            @for (parent of parents(); track parent.id) {
+              <option [ngValue]="parent.id">{{ parent.prenom }} {{ parent.nom }} ({{ parent.telephone }})</option>
+            }
+          </select>
+          <small class="form-text text-muted" jhiTranslate="gestionEcoleApp.eleve.parentHelp">
+            Le parent sélectionné pourra consulter les informations, les notes, le bulletin publié et les paiements de cet élève.
+          </small>
         </div>
       </div>
 
