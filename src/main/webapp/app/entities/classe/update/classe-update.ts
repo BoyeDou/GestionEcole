@@ -1,4 +1,5 @@
 import { HttpResponse } from '@angular/common/http';
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -23,7 +24,7 @@ import { ClasseFormGroup, ClasseFormService } from './classe-form.service';
 @Component({
   selector: 'jhi-classe-update',
   templateUrl: './classe-update.html',
-  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule],
+  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule, DatePipe],
 })
 export class ClasseUpdate implements OnInit {
   readonly isSaving = signal(false);
