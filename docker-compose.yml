@@ -1,0 +1,55 @@
+name: douschool
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: douschool:latest
+    restart: unless-stopped
+    ports:
+      - '${APP_PORT:-8080}:8080'
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: 'jdbc:postgresql://postgres:5432/${POSTGRES_DB:-GestionEcole}'
+      SPRING_DATASOURCE_USERNAME: '${POSTGRES_USER:-GestionEcole}'
+      SPRING_DATASOURCE_PASSWORD: '${POSTGRES_PASSWORD:-GestionEcole}'
+      SPRING_LIQUIBASE_URL: 'jdbc:postgresql://postgres:5432/${POSTGRES_DB:-GestionEcole}'
+      SPRING_LIQUIBASE_USER: '${POSTGRES_USER:-GestionEcole}'
+      SPRING_LIQUIBASE_PASSWORD: '${POSTGRES_PASSWORD:-GestionEcole}'
+      DOU_SCHOOL_ENCRYPTION_KEY: '${DOU_SCHOOL_ENCRYPTION_KEY:-q8P+mZQYndKtoh+n3AXOVHvA2xtDhgK/Lyph1HogiTk=}'
+      JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET: '${JWT_SECRET:-N2E2NjIxMDBiODI3ZDI3ZjQyMDgwOTU1ZjNkNzkxYjkxYTg1MTMyYWY0ODliZmI2MDY3YjRkNjAzN2U2OWI1ZmViZWNkNzliNWI5NWYwNWRmYmI3ZGYwODA4MTA3MzE1ZGIxYmQyNTViOTdlODg5ZGNlY2ZhNDZkOTU3NWYyNGY=}'
+      MAIL_HOST: '${MAIL_HOST:-mailpit}'
+      MAIL_PORT: '${MAIL_PORT:-1025}'
+      MAIL_SMTP_AUTH: '${MAIL_SMTP_AUTH:-false}'
+      MAIL_SMTP_STARTTLS: '${MAIL_SMTP_STARTTLS:-false}'
+      MAIL_FROM: '${MAIL_FROM:-GestionEcole@localhost}'
+      MAIL_BASE_URL: '${MAIL_BASE_URL:-http://localhost:8080}'
+      JAVA_OPTS: '${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+UseG1GC}'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: '${POSTGRES_DB:-GestionEcole}'
+      POSTGRES_USER: '${POSTGRES_USER:-GestionEcole}'
+      POSTGRES_PASSWORD: '${POSTGRES_PASSWORD:-GestionEcole}'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-GestionEcole} -d ${POSTGRES_DB:-GestionEcole}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - '${MAILPIT_UI_PORT:-8025}:8025'
+
+volumes:
+  postgres-data:

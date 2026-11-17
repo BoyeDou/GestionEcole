@@ -1,0 +1,16 @@
+.git
+.gitignore
+.gitattributes
+.angular
+.idea
+.vscode
+node_modules
+target
+documents
+tools
+coverage
+dist
+*.log
+hs_err_pid*.log
+replay_pid*.log
+debug.log

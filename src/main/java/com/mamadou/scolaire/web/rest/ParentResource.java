@@ -198,7 +198,7 @@ public class ParentResource {
         if (parent.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-        Parent entity = parent.get();
+        Parent entity = parent.orElseThrow();
         for (Eleve enfant : eleveRepository.findByParentId(id)) {
             enfant.setParent(null);
             enfant.setParentLogin(null);

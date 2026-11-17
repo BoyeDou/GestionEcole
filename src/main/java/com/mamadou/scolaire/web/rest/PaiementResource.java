@@ -180,7 +180,7 @@ public class PaiementResource {
         if (eleve.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-        Eleve eleveTrouve = eleve.get();
+        Eleve eleveTrouve = eleve.orElseThrow();
         List<Paiement> paiements = paiementRepository.findByEleveId(eleveTrouve.getId());
         Map<String, Paiement> paiementsParFacture = paiements
             .stream()

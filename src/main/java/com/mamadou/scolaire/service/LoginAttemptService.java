@@ -44,7 +44,7 @@ public class LoginAttemptService {
             return LoginAttemptResult.untracked();
         }
 
-        User user = userOptional.get();
+        User user = userOptional.orElseThrow();
         if (isAdmin(user)) {
             return LoginAttemptResult.untracked();
         }

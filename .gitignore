@@ -164,3 +164,6 @@ coverage/
 ~\$*
 Thumbs.db
 .DS_Store
+
+# Variables locales Docker
+/.env
