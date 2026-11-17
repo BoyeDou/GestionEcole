@@ -120,3 +120,70 @@ docker compose exec -T postgres psql -U GestionEcole GestionEcole < sauvegarde.s
 | Parent         | numéro à 9 chiffres | `Passer123`  |
 
 > Ces comptes proviennent des données de démonstration. En production, créez vos propres comptes et désactivez les comptes de test.
+
+## 8. Déploiement sur une autre machine
+
+Trois méthodes sont possibles selon que la machine cible dispose ou non des sources.
+
+### Option A — Depuis les sources (recommandé)
+
+Prérequis : Docker (Engine ou Desktop) et Git. Aucun besoin d'installer Java ou Node : la compilation se fait dans l'image.
+
+```bash
+git clone -b ecole/jour3 https://github.com/BoyeDou/GestionEcole.git
+cd GestionEcole
+copy .env.example .env
+# Adapter .env : mots de passe PostgreSQL, ports, clé AES, messagerie
+docker compose up -d --build
+```
+
+Accès : `http://<adresse-ip-de-la-machine>:8080`
+
+### Option B — Transférer l'image déjà construite
+
+Sur la machine d'origine :
+
+```bash
+docker save douschool:latest -o douschool.tar
+```
+
+Copier sur la machine cible : `douschool.tar`, `docker-compose.yml` et `.env`.
+Puis :
+
+```bash
+docker load -i douschool.tar
+docker compose up -d --no-build
+```
+
+> L'image construite ici est en architecture **amd64**. Sur une machine ARM (Mac Apple Silicon), préférer l'option A (reconstruction locale) ou construire avec `docker buildx build --platform linux/amd64`.
+
+### Option C — Passer par un registre (Docker Hub, GitHub Container Registry…)
+
+Sur la machine d'origine :
+
+```bash
+docker tag douschool:latest moncompte/douschool:1.0
+docker login
+docker push moncompte/douschool:1.0
+```
+
+Sur la machine cible, récupérer l'image et lancer la pile :
+
+```bash
+docker pull moncompte/douschool:1.0
+docker compose up -d --no-build
+```
+
+Adapter le champ `image:` du fichier `docker-compose.yml` si nécessaire.
+
+### Accès depuis le réseau
+
+- Ouvrir le port **8080** (application) et, si besoin, **8025** (Mailpit) dans le pare-feu de la machine cible.
+- Depuis un autre poste : `http://<adresse-ip>:8080`.
+- Pour que les liens des e-mails soient corrects, définir `MAIL_BASE_URL` avec l'URL publique réelle (ex. `http://192.168.1.20:8080`).
+
+### Données et première connexion
+
+- Les données PostgreSQL sont stockées dans le volume `postgres-data` : elles survivent aux redémarrages et aux mises à jour de l'image.
+- Pour repartir d'une base vierge : `docker compose down -v` puis `docker compose up -d`.
+- Première connexion : `admin` / `admin`, puis changer le mot de passe (l'adresse de récupération est obligatoire) et créer les comptes réels.
