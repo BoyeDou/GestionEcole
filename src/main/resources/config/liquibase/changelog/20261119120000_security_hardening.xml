@@ -29,4 +29,14 @@
             </column>
         </addColumn>
     </changeSet>
+
+    <!-- Les comptes existants qui n'ont jamais defini d'adresse de recuperation
+         utilisent encore le mot de passe initial. Le compte administrateur initial
+         est exclu pour conserver un acces de secours. -->
+    <changeSet id="20261119120000-4" author="dou-school">
+        <update tableName="jhi_user">
+            <column name="must_change_password" valueBoolean="true"/>
+            <where>recovery_email IS NULL AND activated = true AND login != 'admin'</where>
+        </update>
+    </changeSet>
 </databaseChangeLog>

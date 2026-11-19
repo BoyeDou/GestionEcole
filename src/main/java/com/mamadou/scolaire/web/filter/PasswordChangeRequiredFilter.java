@@ -8,9 +8,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Set;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -52,12 +52,7 @@ public class PasswordChangeRequiredFilter extends OncePerRequestFilter {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String path = resolvePath(request);
 
-        if (
-            authentication != null &&
-            authentication.isAuthenticated() &&
-            !(authentication instanceof AnonymousAuthenticationToken) &&
-            !ALLOWED_PATHS.contains(path)
-        ) {
+        if (authentication instanceof JwtAuthenticationToken && authentication.isAuthenticated() && !ALLOWED_PATHS.contains(path)) {
             boolean mustChangePassword = userRepository
                 .findOneByLogin(authentication.getName())
                 .map(User::isMustChangePassword)
