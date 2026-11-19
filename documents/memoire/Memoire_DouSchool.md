@@ -118,7 +118,7 @@ Le document ne se limite pas à l’exposition des technologies employées. Il p
 
 Les choix décrits ont été guidés par quatre exigences : cohérence des données, séparation des responsabilités, protection des informations personnelles et possibilité de faire évoluer l’application par incréments. Les fonctionnalités non réalisées sont signalées comme des perspectives et non comme des acquis.
 
-La rédaction repose sur une reformulation personnelle des analyses et des choix techniques. Les références théoriques et documentaires sont indiquées entre crochets dans le corps du texte et reprises dans la bibliographie. Les modèles UML sont fournis sous forme de projets StarUML afin de permettre leur examen et leur réutilisation.
+La rédaction s'appuie sur une analyse personnelle du contexte et des besoins de l'établissement, ainsi que sur des choix techniques explicités et justifiés. Les références théoriques et documentaires sont indiquées entre crochets dans le corps du texte et reprises dans la bibliographie. Les modèles UML sont fournis sous forme de projets StarUML afin de permettre leur examen et leur réutilisation.
 
 {{PAGEBREAK}}
 
