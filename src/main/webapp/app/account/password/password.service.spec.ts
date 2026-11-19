@@ -30,9 +30,10 @@ describe('Password Service', () => {
       // GIVEN
       const password1 = 'password1';
       const password2 = 'password2';
+      const recoveryEmail = 'user@example.com';
 
       // WHEN
-      service.save(password2, password1).subscribe();
+      service.save(password2, password1, recoveryEmail).subscribe();
 
       const testRequest = httpMock.expectOne({
         method: 'POST',
@@ -40,7 +41,7 @@ describe('Password Service', () => {
       });
 
       // THEN
-      expect(testRequest.request.body).toEqual({ currentPassword: password1, newPassword: password2 });
+      expect(testRequest.request.body).toEqual({ currentPassword: password1, newPassword: password2, recoveryEmail });
     });
   });
 });

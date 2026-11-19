@@ -484,15 +484,14 @@ class EleveResourceIT {
         // Initialize the database
         insertedEleve = eleveRepository.saveAndFlush(eleve);
 
-        long databaseSizeBeforeDelete = getRepositoryCount();
-
-        // Delete the eleve
+        // Archive the eleve: the row is kept for traceability, so the repository
+        // count does not decrease.
         restEleveMockMvc
             .perform(delete(ENTITY_API_URL_ID, eleve.getId()).accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isNoContent());
 
-        // Validate the database contains one less item
-        assertDecrementedRepositoryCount(databaseSizeBeforeDelete);
+        Eleve archived = eleveRepository.findById(eleve.getId()).orElseThrow();
+        assertThat(archived.isArchive()).isTrue();
     }
 
     protected long getRepositoryCount() {

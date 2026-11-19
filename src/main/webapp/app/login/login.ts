@@ -25,6 +25,7 @@ export default class Login implements OnInit, AfterViewInit, OnDestroy {
   readonly serverError = signal(false);
   readonly attemptsRemaining = signal<number | null>(null);
   readonly accountDeactivated = signal(false);
+  readonly accountLocked = signal(false);
   readonly cooldownRemaining = signal(0);
   readonly showPassword = signal(false);
 
@@ -66,14 +67,21 @@ export default class Login implements OnInit, AfterViewInit, OnDestroy {
     const username = this.loginForm.controls.username.value.trim();
     this.attemptsRemaining.set(null);
     this.accountDeactivated.set(false);
+    this.accountLocked.set(false);
 
     this.loginService.login(this.loginForm.getRawValue()).subscribe({
-      next: () => {
+      next: account => {
         this.authenticationError.set(false);
         this.serverError.set(false);
         this.attemptsRemaining.set(null);
         this.accountDeactivated.set(false);
+        this.accountLocked.set(false);
         localStorage.removeItem(Login.COOLDOWN_PREFIX + username.toLowerCase());
+        if (account?.mustChangePassword) {
+          // Changement de mot de passe obligatoire avant tout acces.
+          this.router.navigate(['/account/password']);
+          return;
+        }
         if (!this.router.currentNavigation()) {
           // There were no routing during login (eg from navigationToStoredUrl)
           this.router.navigate(['']);
@@ -88,11 +96,15 @@ export default class Login implements OnInit, AfterViewInit, OnDestroy {
         }
 
         const body = error.error as { code?: string; remainingAttempts?: number; retryAfterSeconds?: number } | null;
-        if (error.status === 423 || body?.code === 'ACCOUNT_DISABLED') {
+        if (error.status === 423) {
           this.authenticationError.set(false);
           this.attemptsRemaining.set(null);
-          this.accountDeactivated.set(true);
-          this.startCooldown(username, body?.retryAfterSeconds ?? 600);
+          if (body?.code === 'ACCOUNT_DISABLED') {
+            this.accountDeactivated.set(true);
+          } else {
+            this.accountLocked.set(true);
+            this.startCooldown(username, body?.retryAfterSeconds ?? 900);
+          }
           return;
         }
 

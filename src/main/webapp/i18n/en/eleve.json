@@ -10,11 +10,13 @@
       },
       "created": "A new student has been created with identifier {{ param }}",
       "updated": "The student with identifier {{ param }} has been updated",
-      "deleted": "The student with identifier {{ param }} has been deleted",
+      "deleted": "The student with identifier {{ param }} has been archived",
       "delete": {
-        "question": "Are you sure you want to delete the student {{ id }}?",
-        "warningTitle": "Warning",
-        "warning": "This student's enrollments, grades, payments, report cards and absences will also be deleted. This action cannot be undone."
+        "title": "Archive confirmation",
+        "question": "Are you sure you want to archive the student {{ id }}?",
+        "warningTitle": "Archiving",
+        "warning": "The student will be archived: enrollments, grades, payments, report cards and absences are kept for traceability. The login account will be disabled. This operation can be reversed.",
+        "confirm": "Archive"
       },
       "detail": {
         "title": "Student"
@@ -22,7 +24,7 @@
       "id": "ID",
       "matricule": "Student ID",
       "matriculeHelp": "Automatically generated from the first name, last name and date of birth.",
-      "compteAuto": "A login account will be created automatically: username = student ID, default password \"Passer123\" (changeable after login).",
+      "compteAuto": "A login account will be created automatically: username = student ID, initial password \"Passer123\". Changing this password is mandatory at first login.",
       "prenom": "First name",
       "nom": "Last name",
       "sexe": "Gender",

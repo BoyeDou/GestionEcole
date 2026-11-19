@@ -61,6 +61,11 @@
           <strong>{{ 'login.messages.error.deactivatedTitle' | translate }}</strong>
           {{ 'login.messages.error.deactivated' | translate }}
         </div>
+      } @else if (accountLocked()) {
+        <div class="alert alert-warning" data-cy="loginLocked">
+          <strong>{{ 'login.messages.error.lockedTitle' | translate }}</strong>
+          {{ 'login.messages.error.locked' | translate: { time: cooldownLabel() } }}
+        </div>
       } @else if (attemptsRemaining(); as remaining) {
         <div class="alert alert-warning" data-cy="loginAttemptsWarning">
           <strong>{{ 'login.messages.error.authenticationTitle' | translate }}</strong>

@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import java.security.Principal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,6 +67,11 @@ public class AuthenticateController {
 
     @PostMapping("/authenticate")
     public ResponseEntity<?> authorize(@Valid @RequestBody LoginVM loginVM) {
+        Optional<Long> lockRemaining = loginAttemptService.lockRemainingSeconds(loginVM.getUsername());
+        if (lockRemaining.isPresent()) {
+            return lockedResponse(lockRemaining.orElseThrow());
+        }
+
         var authenticationToken = new UsernamePasswordAuthenticationToken(loginVM.getUsername(), loginVM.getPassword());
 
         try {
@@ -83,8 +89,8 @@ public class AuthenticateController {
             }
 
             LoginAttemptResult result = loginAttemptService.registerFailure(loginVM.getUsername());
-            if (result.deactivated()) {
-                return deactivatedResponse();
+            if (result.locked()) {
+                return lockedResponse(result.retryAfterSeconds());
             }
             if (result.tracked()) {
                 LOG.debug(
@@ -117,8 +123,20 @@ public class AuthenticateController {
             new LoginError(
                 "ACCOUNT_DISABLED",
                 0,
-                LoginAttemptService.RETRY_AFTER_SECONDS,
-                "Votre compte a ete desactive provisoirement. Contactez l'administrateur."
+                0,
+                "Votre compte a ete desactive par l'administration. Contactez l'administrateur ou la direction."
+            )
+        );
+    }
+
+    private ResponseEntity<LoginError> lockedResponse(long retryAfterSeconds) {
+        long minutes = Math.max(1, (retryAfterSeconds + 59) / 60);
+        return ResponseEntity.status(HttpStatus.LOCKED).body(
+            new LoginError(
+                "ACCOUNT_TEMPORARILY_LOCKED",
+                0,
+                retryAfterSeconds,
+                "Compte temporairement bloque apres plusieurs echecs. Reessayez dans " + minutes + " minute(s)."
             )
         );
     }

@@ -33,6 +33,7 @@ class TechnicalStructureTest {
         .ignoreDependency(belongToAnyOf(GestionEcoleApp.class), alwaysTrue())
         .ignoreDependency(alwaysTrue(), belongToAnyOf(
             com.mamadou.scolaire.config.Constants.class,
-            com.mamadou.scolaire.config.ApplicationProperties.class
+            com.mamadou.scolaire.config.ApplicationProperties.class,
+            com.mamadou.scolaire.security.StringCryptoConverter.class
         ));
 }

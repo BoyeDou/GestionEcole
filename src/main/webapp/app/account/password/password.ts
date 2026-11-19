@@ -1,5 +1,6 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
@@ -22,7 +23,10 @@ export default class Password {
   readonly showCurrentPassword = signal(false);
   readonly showNewPassword = signal(false);
   readonly showConfirmPassword = signal(false);
-  readonly account = inject(AccountService).account;
+  private readonly accountService = inject(AccountService);
+  readonly account = this.accountService.account;
+  /** Vrai lorsque le changement est impose par la politique de securite. */
+  readonly forcedChange = computed(() => this.account()?.mustChangePassword === true);
   passwordForm = new FormGroup({
     currentPassword: new FormControl('', { nonNullable: true, validators: Validators.required }),
     newPassword: new FormControl('', {
@@ -40,6 +44,7 @@ export default class Password {
   });
 
   private readonly passwordService = inject(PasswordService);
+  private readonly router = inject(Router);
 
   constructor() {
     // Pre-remplit l'adresse de recuperation deja enregistree.
@@ -60,7 +65,14 @@ export default class Password {
     const { newPassword, confirmPassword, currentPassword, recoveryEmail } = this.passwordForm.getRawValue();
     if (newPassword === confirmPassword) {
       this.passwordService.save(newPassword, currentPassword, recoveryEmail).subscribe({
-        next: () => this.success.set(true),
+        next: () => {
+          this.success.set(true);
+          if (this.forcedChange()) {
+            // Le serveur a leve l'obligation : on rafraichit le compte puis on
+            // redirige vers l'espace de l'utilisateur.
+            this.accountService.identity(true).subscribe(() => this.router.navigate(['/']));
+          }
+        },
         error: () => this.error.set(true),
       });
     } else {

@@ -1,7 +1,9 @@
 @if (eleve) {
   <form name="deleteForm" (ngSubmit)="confirmDelete(eleve.id!)">
     <div class="modal-header">
-      <h4 class="modal-title" data-cy="eleveDeleteDialogHeading" jhiTranslate="entity.delete.title">Confirmation de suppression</h4>
+      <h4 class="modal-title" data-cy="eleveDeleteDialogHeading" jhiTranslate="gestionEcoleApp.eleve.delete.title">
+        Confirmation d'archivage
+      </h4>
     </div>
 
     <div class="modal-body">
@@ -22,8 +24,8 @@
         <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Annuler</span>
       </button>
 
-      <button id="jhi-confirm-delete-eleve" data-cy="entityConfirmDeleteButton" type="submit" class="btn btn-danger">
-        <fa-icon icon="times" />&nbsp;<span jhiTranslate="entity.action.delete">Supprimer</span>
+      <button id="jhi-confirm-delete-eleve" data-cy="entityConfirmDeleteButton" type="submit" class="btn btn-warning">
+        <fa-icon icon="archive" />&nbsp;<span jhiTranslate="gestionEcoleApp.eleve.delete.confirm">Archiver</span>
       </button>
     </div>
   </form>

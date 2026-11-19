@@ -2,6 +2,7 @@ package com.mamadou.scolaire.web.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.mamadou.scolaire.IntegrationTest;
@@ -16,8 +17,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Verifie qu'un eleve possedant des donnees scolaires ne peut pas etre supprime
- * (message clair au lieu d'une erreur interne), et qu'un eleve sans donnees peut l'etre.
+ * Verifie qu'un eleve n'est plus supprime physiquement : il est archive et ses
+ * notes, paiements et inscriptions sont conserves pour la tracabilite.
  */
 @IntegrationTest
 @AutoConfigureMockMvc
@@ -39,7 +40,7 @@ class EleveSuppressionIT {
 
     @Test
     @Transactional
-    void deleteEleveShouldCascadeSchoolData() throws Exception {
+    void deleteEleveShouldArchiveAndKeepSchoolData() throws Exception {
         insertEleve();
         jdbcTemplate.update(
             "insert into inscription (id, dateinscription, annee_scolaire, eleve_id) values (?, ?, ?, ?)",
@@ -53,32 +54,42 @@ class EleveSuppressionIT {
         restEleveMockMvc.perform(delete("/api/eleves/{id}", ELEVE_ID)).andExpect(status().isNoContent());
         em.flush();
 
-        assertThat(count("eleve", "id", ELEVE_ID)).isZero();
-        assertThat(count("inscription", "eleve_id", ELEVE_ID)).isZero();
-        assertThat(count("note", "eleve_id", ELEVE_ID)).isZero();
+        // L'eleve est conserve mais marque comme archive.
+        assertThat(count("eleve", "id", ELEVE_ID)).isEqualTo(1);
+        assertThat(isArchived()).isTrue();
+        // Les donnees scolaires et financieres restent disponibles.
+        assertThat(count("inscription", "eleve_id", ELEVE_ID)).isEqualTo(1);
+        assertThat(count("note", "eleve_id", ELEVE_ID)).isEqualTo(1);
     }
 
     @Test
     @Transactional
-    void deleteEleveShouldSucceedWhenHeHasNoSchoolData() throws Exception {
+    void restoreEleveShouldClearArchiveFlag() throws Exception {
         insertEleve();
+        jdbcTemplate.update("update eleve set archive = true where id = ?", ELEVE_ID);
 
-        restEleveMockMvc.perform(delete("/api/eleves/{id}", ELEVE_ID)).andExpect(status().isNoContent());
+        restEleveMockMvc.perform(put("/api/eleves/{id}/restaurer", ELEVE_ID)).andExpect(status().isOk());
         em.flush();
 
-        assertThat(count("eleve", "id", ELEVE_ID)).isZero();
+        assertThat(isArchived()).isFalse();
+    }
+
+    private boolean isArchived() {
+        Boolean archived = jdbcTemplate.queryForObject("select archive from eleve where id = ?", Boolean.class, ELEVE_ID);
+        return Boolean.TRUE.equals(archived);
     }
 
     private void insertEleve() {
         jdbcTemplate.update(
-            "insert into eleve (id, matricule, prenom, nom, sexe, datnaiss, adresse) values (?, ?, ?, ?, ?, ?, ?)",
+            "insert into eleve (id, matricule, prenom, nom, sexe, datnaiss, adresse, archive) values (?, ?, ?, ?, ?, ?, ?, ?)",
             ELEVE_ID,
             "ETEST001",
             "Test",
             "Suppression",
             "M",
             LocalDate.of(2010, 1, 1),
-            "Dakar"
+            "Dakar",
+            false
         );
     }
 

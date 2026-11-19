@@ -1,5 +1,6 @@
 package com.mamadou.scolaire.web.rest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.emptyString;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
@@ -98,5 +99,40 @@ class AuthenticateControllerIT {
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.id_token").doesNotExist())
             .andExpect(header().doesNotExist("Authorization"));
+    }
+
+    @Test
+    @Transactional
+    void testAccountIsTemporarilyLockedAfterFiveFailures() throws Exception {
+        User user = new User();
+        user.setLogin("user-jwt-lock");
+        user.setEmail("user-jwt-lock@example.com");
+        user.setActivated(true);
+        user.setPassword(passwordEncoder.encode("test"));
+        userRepository.saveAndFlush(user);
+
+        LoginVM login = new LoginVM();
+        login.setUsername("user-jwt-lock");
+        login.setPassword("wrong-password");
+
+        for (int attempt = 1; attempt <= 4; attempt++) {
+            mockMvc
+                .perform(post("/api/authenticate").contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(login)))
+                .andExpect(status().isUnauthorized());
+        }
+        mockMvc
+            .perform(post("/api/authenticate").contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(login)))
+            .andExpect(status().isLocked());
+
+        User locked = userRepository.findOneByLogin("user-jwt-lock").orElseThrow();
+        // Le compte n'est pas desactive : seul un blocage temporaire est pose.
+        assertThat(locked.isActivated()).isTrue();
+        assertThat(locked.getLockedUntil()).isNotNull();
+
+        // Meme avec le bon mot de passe, l'acces reste refuse pendant le blocage.
+        login.setPassword("test");
+        mockMvc
+            .perform(post("/api/authenticate").contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(login)))
+            .andExpect(status().isLocked());
     }
 }

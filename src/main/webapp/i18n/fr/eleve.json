@@ -10,11 +10,13 @@
       },
       "created": "Un nouvel élève a été créé avec l'identifiant {{ param }}",
       "updated": "L'élève avec l'identifiant {{ param }} a été mis à jour",
-      "deleted": "L'élève avec l'identifiant {{ param }} a été supprimé",
+      "deleted": "L'élève avec l'identifiant {{ param }} a été archivé",
       "delete": {
-        "question": "Êtes-vous certain de vouloir supprimer l'élève {{ id }} ?",
-        "warningTitle": "Attention",
-        "warning": "Les inscriptions, notes, paiements, bulletins et absences de cet élève seront également supprimés. Cette action est irréversible."
+        "title": "Confirmation d'archivage",
+        "question": "Êtes-vous certain de vouloir archiver l'élève {{ id }} ?",
+        "warningTitle": "Archivage",
+        "warning": "L'élève sera archivé : ses inscriptions, notes, paiements, bulletins et absences sont conservés pour la traçabilité. Son compte de connexion sera désactivé. Cette opération reste réversible.",
+        "confirm": "Archiver"
       },
       "detail": {
         "title": "Élève"
@@ -22,7 +24,7 @@
       "id": "ID",
       "matricule": "Matricule",
       "matriculeHelp": "Généré automatiquement à partir du prénom, du nom et de la date de naissance.",
-      "compteAuto": "Un compte de connexion sera créé automatiquement : identifiant = matricule, mot de passe par défaut « Passer123 » (modifiable après connexion).",
+      "compteAuto": "Un compte de connexion sera créé automatiquement : identifiant = matricule, mot de passe initial « Passer123 ». Le changement de ce mot de passe est obligatoire à la première connexion.",
       "prenom": "Prénom",
       "nom": "Nom",
       "sexe": "Sexe",

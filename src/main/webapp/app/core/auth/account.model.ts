@@ -9,5 +9,6 @@ export class Account {
     public login: string,
     public imageUrl: string | null,
     public recoveryEmail?: string | null,
+    public mustChangePassword?: boolean,
   ) {}
 }

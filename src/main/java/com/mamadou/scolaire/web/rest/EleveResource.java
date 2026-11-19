@@ -2,12 +2,7 @@ package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.domain.Parent;
-import com.mamadou.scolaire.repository.AbsenceRepository;
-import com.mamadou.scolaire.repository.BulletinRepository;
 import com.mamadou.scolaire.repository.EleveRepository;
-import com.mamadou.scolaire.repository.InscriptionRepository;
-import com.mamadou.scolaire.repository.NoteRepository;
-import com.mamadou.scolaire.repository.PaiementRepository;
 import com.mamadou.scolaire.repository.ParentRepository;
 import com.mamadou.scolaire.security.AuthoritiesConstants;
 import com.mamadou.scolaire.service.MatriculeGenerator;
@@ -50,35 +45,11 @@ public class EleveResource {
 
     private final UserService userService;
 
-    private final InscriptionRepository inscriptionRepository;
-
-    private final NoteRepository noteRepository;
-
-    private final PaiementRepository paiementRepository;
-
-    private final BulletinRepository bulletinRepository;
-
-    private final AbsenceRepository absenceRepository;
-
     private final ParentRepository parentRepository;
 
-    public EleveResource(
-        EleveRepository eleveRepository,
-        UserService userService,
-        InscriptionRepository inscriptionRepository,
-        NoteRepository noteRepository,
-        PaiementRepository paiementRepository,
-        BulletinRepository bulletinRepository,
-        AbsenceRepository absenceRepository,
-        ParentRepository parentRepository
-    ) {
+    public EleveResource(EleveRepository eleveRepository, UserService userService, ParentRepository parentRepository) {
         this.eleveRepository = eleveRepository;
         this.userService = userService;
-        this.inscriptionRepository = inscriptionRepository;
-        this.noteRepository = noteRepository;
-        this.paiementRepository = paiementRepository;
-        this.bulletinRepository = bulletinRepository;
-        this.absenceRepository = absenceRepository;
         this.parentRepository = parentRepository;
     }
 
@@ -203,9 +174,16 @@ public class EleveResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Eleves in body.
      */
     @GetMapping("")
-    public List<Eleve> getAllEleves() {
-        LOG.debug("REST request to get all Eleves");
-        return eleveRepository.findAll();
+    public List<Eleve> getAllEleves(@RequestParam(name = "inclureArchives", defaultValue = "false") boolean inclureArchives) {
+        LOG.debug("REST request to get all Eleves (inclureArchives={})", inclureArchives);
+        if (inclureArchives) {
+            return eleveRepository.findAll();
+        }
+        return eleveRepository
+            .findAll()
+            .stream()
+            .filter(eleve -> !eleve.isArchive())
+            .toList();
     }
 
     /**
@@ -222,27 +200,50 @@ public class EleveResource {
     }
 
     /**
-     * {@code DELETE  /eleves/:id} : delete the "id" eleve.
+     * {@code DELETE  /eleves/:id} : archive the "id" eleve.
      *
-     * @param id the id of the eleve to delete.
+     * <p>L'eleve n'est plus supprime physiquement : ses notes, paiements, bulletins,
+     * absences et inscriptions sont conserves pour la tracabilite, notamment
+     * financiere. Le compte de connexion est desactive et l'eleve est marque comme
+     * archive ; il disparait des listes courantes mais reste consultable.</p>
+     *
+     * @param id the id of the eleve to archive.
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEleve(@PathVariable("id") Long id) {
-        LOG.debug("REST request to delete Eleve : {}", id);
-        if (!eleveRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        LOG.debug("REST request to archive Eleve : {}", id);
+        Eleve eleve = eleveRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+
+        eleve.setArchive(true);
+        if (eleve.getUserLogin() != null && !eleve.getUserLogin().isBlank()) {
+            userService.deactivateAccount(eleve.getUserLogin());
         }
-        // Suppression en cascade des donnees scolaires liees a l'eleve.
-        inscriptionRepository.deleteByEleveId(id);
-        noteRepository.deleteByEleveId(id);
-        paiementRepository.deleteByEleveId(id);
-        bulletinRepository.deleteByEleveId(id);
-        absenceRepository.deleteByEleveId(id);
-        eleveRepository.deleteById(id);
+        eleveRepository.save(eleve);
+
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    /**
+     * {@code PUT  /eleves/:id/restaurer} : restaure un eleve archive.
+     */
+    @PutMapping("/{id}/restaurer")
+    public ResponseEntity<Eleve> restaurerEleve(@PathVariable("id") Long id) {
+        LOG.debug("REST request to restore Eleve : {}", id);
+        Eleve eleve = eleveRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+
+        eleve.setArchive(false);
+        if (eleve.getUserLogin() != null && !eleve.getUserLogin().isBlank()) {
+            userService.reactivateAccount(eleve.getUserLogin());
+        }
+        eleveRepository.save(eleve);
+        return ResponseEntity.ok().body(eleve);
     }
 
     private <T> void updateIfPresent(Consumer<T> setter, T value) {

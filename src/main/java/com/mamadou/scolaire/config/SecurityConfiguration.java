@@ -3,7 +3,9 @@ package com.mamadou.scolaire.config;
 import static org.springframework.security.config.Customizer.withDefaults;
 
 import com.mamadou.scolaire.security.*;
+import com.mamadou.scolaire.web.filter.PasswordChangeRequiredFilter;
 import com.mamadou.scolaire.web.filter.SpaWebFilter;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -17,6 +19,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
@@ -31,9 +34,16 @@ public class SecurityConfiguration {
 
     private final JHipsterProperties jHipsterProperties;
 
-    public SecurityConfiguration(Environment env, JHipsterProperties jHipsterProperties) {
+    private final PasswordChangeRequiredFilter passwordChangeRequiredFilter;
+
+    public SecurityConfiguration(
+        Environment env,
+        JHipsterProperties jHipsterProperties,
+        ObjectProvider<PasswordChangeRequiredFilter> passwordChangeRequiredFilterProvider
+    ) {
         this.env = env;
         this.jHipsterProperties = jHipsterProperties;
+        this.passwordChangeRequiredFilter = passwordChangeRequiredFilterProvider.getIfAvailable();
     }
 
     @Bean
@@ -128,6 +138,9 @@ public class SecurityConfiguration {
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(withDefaults()));
         if (env.acceptsProfiles(Profiles.of(JHipsterConstants.SPRING_PROFILE_DEVELOPMENT))) {
             http.authorizeHttpRequests(authz -> authz.requestMatchers("/h2-console/**").permitAll());
+        }
+        if (passwordChangeRequiredFilter != null) {
+            http.addFilterAfter(passwordChangeRequiredFilter, BearerTokenAuthenticationFilter.class);
         }
         return http.build();
     }

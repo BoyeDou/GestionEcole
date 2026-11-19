@@ -78,6 +78,8 @@ public class UserService {
             .map(user -> {
                 user.setPassword(passwordEncoder.encode(newPassword));
                 user.setFailedLoginAttempts(0);
+                user.setLockedUntil(null);
+                user.setMustChangePassword(false);
                 user.setResetKey(null);
                 user.setResetDate(null);
                 this.clearUserCaches(user);
@@ -183,10 +185,12 @@ public class UserService {
             user.setLangKey(userDTO.getLangKey());
         }
         // Comptes crees par l'administrateur ou la direction : le login est le matricule
-        // et le mot de passe par defaut est Passer123 (modifiable par l'utilisateur ensuite).
+        // et le mot de passe par defaut est Passer123. Le changement de ce mot de passe
+        // est rendu obligatoire a la premiere connexion.
         String encryptedPassword = passwordEncoder.encode(DEFAULT_ACCOUNT_PASSWORD);
         user.setPassword(encryptedPassword);
         user.setActivated(true);
+        user.setMustChangePassword(true);
         if (userDTO.getAuthorities() != null) {
             Set<Authority> authorities = userDTO
                 .getAuthorities()
@@ -230,6 +234,7 @@ public class UserService {
                 }
                 user.setLangKey(Constants.DEFAULT_LANGUAGE);
                 user.setActivated(true);
+                user.setMustChangePassword(true);
                 Set<Authority> authorities = new HashSet<>();
                 authorityRepository
                     .findById(authority)
@@ -291,8 +296,10 @@ public class UserService {
                 user.setImageUrl(userDTO.getImageUrl());
                 user.setActivated(userDTO.isActivated());
                 if (userDTO.isActivated()) {
-                    // La reactivation par l'administrateur remet le compteur d'echecs a zero.
+                    // La reactivation par l'administrateur leve le blocage temporaire
+                    // et remet le compteur d'echecs a zero.
                     user.setFailedLoginAttempts(0);
+                    user.setLockedUntil(null);
                 }
                 user.setLangKey(userDTO.getLangKey());
                 Set<Authority> managedAuthorities = user.getAuthorities();
@@ -319,6 +326,40 @@ public class UserService {
                 userRepository.delete(user);
                 this.clearUserCaches(user);
                 LOG.debug("Deleted User: {}", user);
+            });
+    }
+
+    /**
+     * Desactive le compte de connexion sans le supprimer (archivage d'un eleve).
+     */
+    @Transactional
+    public void deactivateAccount(String login) {
+        userRepository
+            .findOneByLogin(login)
+            .ifPresent(user -> {
+                user.setActivated(false);
+                user.setLockedUntil(null);
+                user.setFailedLoginAttempts(0);
+                userRepository.save(user);
+                this.clearUserCaches(user);
+                LOG.debug("Deactivated account: {}", login);
+            });
+    }
+
+    /**
+     * Reactive le compte de connexion (restauration d'un eleve archive).
+     */
+    @Transactional
+    public void reactivateAccount(String login) {
+        userRepository
+            .findOneByLogin(login)
+            .ifPresent(user -> {
+                user.setActivated(true);
+                user.setLockedUntil(null);
+                user.setFailedLoginAttempts(0);
+                userRepository.save(user);
+                this.clearUserCaches(user);
+                LOG.debug("Reactivated account: {}", login);
             });
     }
 
@@ -359,6 +400,9 @@ public class UserService {
                 }
                 String encryptedPassword = passwordEncoder.encode(newPassword);
                 user.setPassword(encryptedPassword);
+                user.setFailedLoginAttempts(0);
+                user.setLockedUntil(null);
+                user.setMustChangePassword(false);
                 if (recoveryEmail != null && !recoveryEmail.isBlank()) {
                     user.setRecoveryEmail(recoveryEmail.trim().toLowerCase(Locale.ROOT));
                 }

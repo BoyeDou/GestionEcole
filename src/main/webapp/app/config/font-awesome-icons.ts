@@ -1,4 +1,5 @@
 import {
+  faArchive,
   faArrowLeft,
   faAsterisk,
   faBan,
@@ -45,6 +46,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 
 export const fontAwesomeIcons = [
+  faArchive,
   faArrowLeft,
   faAsterisk,
   faBan,

@@ -72,6 +72,17 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
     @Column(name = "failed_login_attempts", nullable = false)
     private int failedLoginAttempts = 0;
 
+    /**
+     * Indique que l'utilisateur doit changer son mot de passe avant de pouvoir
+     * utiliser la plateforme (mot de passe initial genere par l'administration).
+     */
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword = false;
+
+    /** Date de fin du blocage temporaire consecutif a des echecs de connexion. */
+    @Column(name = "locked_until")
+    private Instant lockedUntil;
+
     @Size(min = 2, max = 10)
     @Column(name = "lang_key", length = 10)
     private String langKey;
@@ -183,6 +194,22 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
 
     public void setFailedLoginAttempts(int failedLoginAttempts) {
         this.failedLoginAttempts = failedLoginAttempts;
+    }
+
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
+    }
+
+    public Instant getLockedUntil() {
+        return lockedUntil;
+    }
+
+    public void setLockedUntil(Instant lockedUntil) {
+        this.lockedUntil = lockedUntil;
     }
 
     public String getActivationKey() {

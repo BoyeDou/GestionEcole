@@ -14,6 +14,10 @@ export const UserRouteAccessService: CanActivateFn = (next: ActivatedRouteSnapsh
   return accountService.identity().pipe(
     map(account => {
       if (account) {
+        if (account.mustChangePassword && !state.url.startsWith('/account/password')) {
+          router.navigate(['/account/password']);
+          return false;
+        }
         const { authorities } = next.data;
 
         if (!authorities || authorities.length === 0 || accountService.hasAnyAuthority(authorities)) {

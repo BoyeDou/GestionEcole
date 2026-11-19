@@ -65,6 +65,13 @@ public class Eleve implements Serializable {
     @JoinColumn(name = "parent_id")
     private Parent parent;
 
+    /**
+     * Indique que l'eleve est archive (sorti de l'etablissement) sans que ses
+     * donnees scolaires et financieres soient effacees.
+     */
+    @Column(name = "archive", nullable = false)
+    private boolean archive = false;
+
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "eleve")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "classe", "eleve" }, allowSetters = true)
@@ -219,6 +226,19 @@ public class Eleve implements Serializable {
 
     public Eleve parent(Parent parent) {
         this.setParent(parent);
+        return this;
+    }
+
+    public boolean isArchive() {
+        return this.archive;
+    }
+
+    public void setArchive(boolean archive) {
+        this.archive = archive;
+    }
+
+    public Eleve archive(boolean archive) {
+        this.setArchive(archive);
         return this;
     }
 
@@ -407,6 +427,7 @@ public class Eleve implements Serializable {
             ", sexe='" + getSexe() + "'" +
             ", datnaiss='" + getDatnaiss() + "'" +
             ", adresse='" + getAdresse() + "'" +
+            ", archive='" + isArchive() + "'" +
             "}";
     }
 }

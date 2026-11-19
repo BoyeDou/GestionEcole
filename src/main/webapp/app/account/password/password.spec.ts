@@ -21,6 +21,7 @@ describe('Password', () => {
           provide: AccountService,
           useValue: {
             isAuthenticated: vitest.fn(),
+            account: () => null,
           },
         },
       ],
@@ -66,7 +67,7 @@ describe('Password', () => {
     comp.changePassword();
 
     // THEN
-    expect(service.save).toHaveBeenCalledWith(passwordValues.newPassword, passwordValues.currentPassword);
+    expect(service.save).toHaveBeenCalledWith(passwordValues.newPassword, passwordValues.currentPassword, '');
   });
 
   it('should set success to true upon success', () => {

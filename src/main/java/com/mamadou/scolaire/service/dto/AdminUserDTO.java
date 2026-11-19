@@ -44,6 +44,8 @@ public class AdminUserDTO implements Serializable {
 
     private boolean activated = false;
 
+    private boolean mustChangePassword = false;
+
     @Size(min = 2, max = 10)
     private String langKey;
 
@@ -69,6 +71,7 @@ public class AdminUserDTO implements Serializable {
         this.email = user.getEmail();
         this.recoveryEmail = user.getRecoveryEmail();
         this.activated = user.isActivated();
+        this.mustChangePassword = user.isMustChangePassword();
         this.imageUrl = user.getImageUrl();
         this.langKey = user.getLangKey();
         this.createdBy = user.getCreatedBy();
@@ -142,6 +145,14 @@ public class AdminUserDTO implements Serializable {
         this.activated = activated;
     }
 
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
+    }
+
     public String getLangKey() {
         return langKey;
     }
@@ -201,6 +212,7 @@ public class AdminUserDTO implements Serializable {
             ", recoveryEmail='" + recoveryEmail + '\'' +
             ", imageUrl='" + imageUrl + '\'' +
             ", activated=" + activated +
+            ", mustChangePassword=" + mustChangePassword +
             ", langKey='" + langKey + '\'' +
             ", createdBy=" + createdBy +
             ", createdDate=" + createdDate +
