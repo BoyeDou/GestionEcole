@@ -120,6 +120,8 @@ docker compose exec -T postgres psql -U GestionEcole GestionEcole < sauvegarde.s
 | Parent         | numéro à 9 chiffres | `Passer123`  |
 
 > Ces comptes proviennent des données de démonstration. En production, créez vos propres comptes et désactivez les comptes de test.
+>
+> Depuis le durcissement de la sécurité, les comptes autres que `admin` qui utilisent encore le mot de passe initial sont invités à le changer dès la première connexion ; le compte `admin` reste l'accès de secours. Après cinq échecs, un compte est bloqué temporairement pendant quinze minutes, puis se débloque automatiquement.
 
 ## 8. Déploiement sur une autre machine
 
