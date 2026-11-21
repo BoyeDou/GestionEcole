@@ -9,15 +9,17 @@ import java.util.HashSet;
 import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.SQLDelete;
 
 /**
  * A Role.
  */
 @Entity
 @Table(name = "role")
+@SQLDelete(sql = "UPDATE role SET archive = true WHERE id = ?")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @SuppressWarnings("common-java:DuplicatedBlocks")
-public class Role implements Serializable {
+public class Role extends AbstractArchivableEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;

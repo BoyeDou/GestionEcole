@@ -8,15 +8,17 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.SQLDelete;
 
 /**
  * A AnneeScolaire.
  */
 @Entity
 @Table(name = "annee_scolaire")
+@SQLDelete(sql = "UPDATE annee_scolaire SET archive = true WHERE id = ?")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @SuppressWarnings("common-java:DuplicatedBlocks")
-public class AnneeScolaire implements Serializable {
+public class AnneeScolaire extends AbstractArchivableEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;

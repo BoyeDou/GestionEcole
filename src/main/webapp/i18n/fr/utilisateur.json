@@ -10,9 +10,9 @@
       },
       "created": "Un nouveau Utilisateur a été créé avec l'identifiant {{ param }}",
       "updated": "Le Utilisateur avec l'identifiant {{ param }} a été mis à jour",
-      "deleted": "Le Utilisateur avec l'identifiant {{ param }} a été supprimé",
+      "deleted": "Le Utilisateur avec l'identifiant {{ param }} a été archivé",
       "delete": {
-        "question": "Êtes-vous certain de vouloir supprimer le Utilisateur {{ id }} ?"
+        "question": "Êtes-vous certain de vouloir archiver le Utilisateur {{ id }} ?"
       },
       "detail": {
         "title": "Utilisateur"

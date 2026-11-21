@@ -214,8 +214,8 @@ public class UserResource {
         if (!isCurrentUserAdmin() && userRepository.existsByLoginAndAuthorities_Name(login, AuthoritiesConstants.ADMIN)) {
             throw new AccessDeniedException("Un compte administrateur ne peut etre supprime que par un administrateur.");
         }
-        userService.deleteUser(login);
-        auditService.record("DELETE", "UTILISATEUR", login, "Suppression du compte " + login);
+        userService.deactivateAccount(login);
+        auditService.record("ARCHIVE", "UTILISATEUR", login, "Archivage (desactivation) du compte " + login);
         return ResponseEntity.noContent().headers(HeaderUtil.createAlert(applicationName, "userManagement.deleted", login)).build();
     }
 

@@ -31,8 +31,4 @@ public interface PaiementRepository extends JpaRepository<Paiement, Long> {
     @EntityGraph(attributePaths = { "eleve" })
     @Query("select paiement from Paiement paiement where paiement.id = :id")
     Optional<Paiement> findOneWithEagerRelationships(@Param("id") Long id);
-
-    @Modifying
-    @Query("delete from Paiement paiement where paiement.eleve.id = :eleveId")
-    int deleteByEleveId(@Param("eleveId") Long eleveId);
 }

@@ -10,9 +10,9 @@
       },
       "created": "Un nouveau Note a été créé avec l'identifiant {{ param }}",
       "updated": "Le Note avec l'identifiant {{ param }} a été mis à jour",
-      "deleted": "Le Note avec l'identifiant {{ param }} a été supprimé",
+      "deleted": "Le Note avec l'identifiant {{ param }} a été archivé",
       "delete": {
-        "question": "Êtes-vous certain de vouloir supprimer le Note {{ id }} ?"
+        "question": "Êtes-vous certain de vouloir archiver le Note {{ id }} ?"
       },
       "detail": {
         "title": "Note"

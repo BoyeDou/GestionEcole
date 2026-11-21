@@ -107,9 +107,9 @@
       "absenceHoursError": "The number of hours must be between 1 and 12.",
       "absenceListTitle": "Recorded absences",
       "absenceEmpty": "No absence recorded for this class.",
-      "absenceDelete": "Delete absence",
-      "absenceDeleted": "Absence deleted.",
-      "absenceDeleteError": "The absence could not be deleted."
+      "absenceDelete": "Archive absence",
+      "absenceDeleted": "Absence archived.",
+      "absenceDeleteError": "The absence could not be archived."
     },
     "student": {
       "title": "My record",

@@ -10,11 +10,11 @@
       },
       "created": "A new parent was created with identifier {{ param }}",
       "updated": "The parent with identifier {{ param }} was updated",
-      "deleted": "The parent with identifier {{ param }} was deleted",
+      "deleted": "The parent with identifier {{ param }} was archived",
       "delete": {
-        "question": "Are you sure you want to delete the parent {{ nom }}?",
+        "question": "Are you sure you want to archive the parent {{ nom }}?",
         "warningTitle": "Warning",
-        "warning": "Students linked to this parent will be detached and the login account will be deleted. This action cannot be undone."
+        "warning": "Students linked to this parent keep their link; only the login account will be deactivated. This action can be reversed."
       },
       "compteAuto": "A login account will be created automatically: username = phone number, default password \"Passer123\".",
       "id": "ID",

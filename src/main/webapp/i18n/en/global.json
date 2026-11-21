@@ -122,7 +122,7 @@
       "addimage": "Add image",
       "back": "Back",
       "cancel": "Cancel",
-      "delete": "Delete",
+      "delete": "Archive",
       "edit": "Edit",
       "open": "Open",
       "save": "Save",
@@ -134,7 +134,7 @@
       "value": "Value"
     },
     "delete": {
-      "title": "Confirm delete operation"
+      "title": "Confirm archive operation"
     },
     "validation": {
       "required": "This field is required.",

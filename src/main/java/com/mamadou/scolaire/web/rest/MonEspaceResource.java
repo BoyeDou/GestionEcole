@@ -374,7 +374,7 @@ public class MonEspaceResource {
     }
 
     /**
-     * Supprime une absence saisie par erreur. Un professeur ne peut supprimer
+     * Archive une absence saisie par erreur. Un professeur ne peut archiver
      * que les absences des eleves de ses classes.
      */
     @DeleteMapping("/absences/{id}")
@@ -396,7 +396,8 @@ public class MonEspaceResource {
             String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new AccessDeniedException("Utilisateur non connecte"));
             verifierEleveAutorise(login, absence.getEleve());
         }
-        absenceRepository.delete(absence);
+        absence.setArchive(true);
+        absenceRepository.save(absence);
     }
 
     /**
@@ -602,6 +603,7 @@ public class MonEspaceResource {
                 List<MatiereInfo> matieresClasse = classe
                     .getMatieres()
                     .stream()
+                    .filter(affectation -> affectation.getMatiere() == null || !affectation.getMatiere().isArchive())
                     .sorted(
                         Comparator.comparing(
                             affectation -> affectation.getMatiere().getNommatiere(),
@@ -955,8 +957,11 @@ public class MonEspaceResource {
         Map<Long, Classe> classes = new LinkedHashMap<>();
         if (eleve.getInscriptions() != null) {
             for (Inscription inscription : eleve.getInscriptions()) {
+                if (inscription.isArchive()) {
+                    continue;
+                }
                 Classe classe = inscription.getClasse();
-                if (classe != null && classe.getId() != null) {
+                if (classe != null && classe.getId() != null && !classe.isArchive()) {
                     classes.putIfAbsent(classe.getId(), classe);
                 }
             }
@@ -969,7 +974,12 @@ public class MonEspaceResource {
         if (enseignant.getAffectations() != null) {
             for (ClasseMatiere affectation : enseignant.getAffectations()) {
                 Classe classe = affectation.getClasse();
-                if (classe != null && classe.getId() != null) {
+                if (
+                    classe != null &&
+                    classe.getId() != null &&
+                    !classe.isArchive() &&
+                    (affectation.getMatiere() == null || !affectation.getMatiere().isArchive())
+                ) {
                     classes.putIfAbsent(classe.getId(), classe);
                 }
             }
@@ -995,12 +1005,17 @@ public class MonEspaceResource {
     }
 
     private List<Eleve> elevesTries(Collection<Eleve> eleves) {
-        return eleves.stream().sorted(Comparator.comparing(Eleve::getMatricule, Comparator.nullsLast(String::compareTo))).toList();
+        return eleves
+            .stream()
+            .filter(eleve -> !eleve.isArchive())
+            .sorted(Comparator.comparing(Eleve::getMatricule, Comparator.nullsLast(String::compareTo)))
+            .toList();
     }
 
     private List<Classe> classesTriees(Collection<Classe> classes) {
         return classes
             .stream()
+            .filter(classe -> !classe.isArchive())
             .sorted(Comparator.comparing(Classe::getNomclasse, Comparator.nullsLast(String::compareToIgnoreCase)))
             .toList();
     }
@@ -1065,11 +1080,14 @@ public class MonEspaceResource {
     }
 
     private ClasseInfo toClasseInfo(Classe classe) {
-        return new ClasseInfo(
-            classe.getId(),
-            classe.getNomclasse(),
-            classe.getInscriptions() == null ? 0 : classe.getInscriptions().size()
-        );
+        int effectif = (int) (classe.getInscriptions() == null
+            ? 0
+            : classe
+                  .getInscriptions()
+                  .stream()
+                  .filter(inscription -> !inscription.isArchive())
+                  .count());
+        return new ClasseInfo(classe.getId(), classe.getNomclasse(), effectif);
     }
 
     private NoteInfo toNoteInfo(Note note) {

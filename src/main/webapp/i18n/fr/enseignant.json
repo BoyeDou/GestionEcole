@@ -10,9 +10,9 @@
       },
       "created": "Un nouvel enseignant a été créé avec l'identifiant {{ param }}",
       "updated": "L'enseignant avec l'identifiant {{ param }} a été mis à jour",
-      "deleted": "L'enseignant avec l'identifiant {{ param }} a été supprimé",
+      "deleted": "L'enseignant avec l'identifiant {{ param }} a été archivé",
       "delete": {
-        "question": "Êtes-vous certain de vouloir supprimer l'enseignant {{ id }} ?"
+        "question": "Êtes-vous certain de vouloir archiver l'enseignant {{ id }} ?"
       },
       "detail": {
         "title": "Enseignant"

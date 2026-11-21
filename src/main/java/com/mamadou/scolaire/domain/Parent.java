@@ -4,14 +4,16 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serial;
 import java.io.Serializable;
+import org.hibernate.annotations.SQLDelete;
 
 /**
  * Parent d'eleve. Le numero de telephone sert d'identifiant de connexion.
  */
 @Entity
 @Table(name = "parent")
+@SQLDelete(sql = "UPDATE parent SET archive = true WHERE id = ?")
 @SuppressWarnings("common-java:DuplicatedBlocks")
-public class Parent implements Serializable {
+public class Parent extends AbstractArchivableEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;

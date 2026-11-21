@@ -10,11 +10,11 @@
       },
       "created": "A new Matiere is created with identifier {{ param }}",
       "updated": "A Matiere is updated with identifier {{ param }}",
-      "deleted": "A Matiere is deleted with identifier {{ param }}",
+      "deleted": "A Matiere is archived with identifier {{ param }}",
       "delete": {
-        "question": "Are you sure you want to delete Matiere {{ id }}?",
+        "question": "Are you sure you want to archive Matiere {{ id }}?",
         "warningTitle": "Warning",
-        "warning": "The grades and timetable lessons linked to this subject will also be deleted. This action cannot be undone."
+        "warning": "The grades and timetable lessons linked to this subject will also be archived. This action can be reversed."
       },
       "detail": {
         "title": "Matiere"

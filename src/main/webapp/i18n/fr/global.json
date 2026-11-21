@@ -123,7 +123,7 @@
       "back": "Retour",
       "cancel": "Annuler",
       "edit": "Editer",
-      "delete": "Supprimer",
+      "delete": "Archiver",
       "open": "Ouvrir",
       "save": "Sauvegarder",
       "view": "Voir",
@@ -134,7 +134,7 @@
       "value": "Valeur"
     },
     "delete": {
-      "title": "Confirmation de suppression"
+      "title": "Confirmation d'archivage"
     },
     "validation": {
       "required": "Ce champ est obligatoire.",

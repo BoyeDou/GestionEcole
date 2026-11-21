@@ -105,8 +105,8 @@ public class AuthorityResource {
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteAuthority(@PathVariable("id") String id) {
-        LOG.debug("REST request to delete Authority : {}", id);
-        authorityRepository.deleteById(id);
-        return ResponseEntity.noContent().headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id)).build();
+        LOG.debug("REST request to delete Authority refused : {}", id);
+        // Les autorites techniques ne sont pas archivables : la suppression est desactivee.
+        return ResponseEntity.badRequest().build();
     }
 }

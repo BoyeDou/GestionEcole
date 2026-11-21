@@ -266,7 +266,7 @@ class ClasseResourceIT {
             .perform(delete(ENTITY_API_URL_ID, insertedClasse.getId()).accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isNoContent());
 
-        assertThat(classeRepository.count()).isEqualTo(databaseSizeBeforeDelete - 1);
+        assertThat(classeRepository.count()).isEqualTo(databaseSizeBeforeDelete);
         insertedClasse = null;
     }
 }

@@ -19,11 +19,5 @@ public interface EmploiDuTempsRepository extends JpaRepository<EmploiDuTemps, Lo
 
     List<EmploiDuTemps> findByEnseignantIdOrderByJourAscHeureDebutAsc(Long enseignantId);
 
-    @Modifying
-    @Query("delete from EmploiDuTemps emploi where emploi.matiere.id = :matiereId")
-    int deleteByMatiereId(@Param("matiereId") Long matiereId);
-
-    @Modifying
-    @Query("delete from EmploiDuTemps emploi where emploi.classe.id = :classeId")
-    int deleteByClasseId(@Param("classeId") Long classeId);
+    List<EmploiDuTemps> findByMatiereId(Long matiereId);
 }

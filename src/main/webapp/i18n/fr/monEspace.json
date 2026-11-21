@@ -107,9 +107,9 @@
       "absenceHoursError": "Le nombre d'heures doit être compris entre 1 et 12.",
       "absenceListTitle": "Absences enregistrées",
       "absenceEmpty": "Aucune absence enregistrée pour cette classe.",
-      "absenceDelete": "Supprimer l'absence",
-      "absenceDeleted": "Absence supprimée.",
-      "absenceDeleteError": "L'absence n'a pas pu être supprimée."
+      "absenceDelete": "Archiver l'absence",
+      "absenceDeleted": "Absence archivée.",
+      "absenceDeleteError": "L'absence n'a pas pu être archivée."
     },
     "student": {
       "title": "Mon dossier",

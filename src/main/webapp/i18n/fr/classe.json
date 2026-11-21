@@ -10,11 +10,11 @@
       },
       "created": "Une nouvelle classe a été créée avec l'identifiant {{ param }}",
       "updated": "La classe avec l'identifiant {{ param }} a été mise à jour",
-      "deleted": "La classe avec l'identifiant {{ param }} a été supprimée",
+      "deleted": "La classe avec l'identifiant {{ param }} a été archivée",
       "delete": {
-        "question": "Êtes-vous certain de vouloir supprimer la classe {{ id }} ?",
+        "question": "Êtes-vous certain de vouloir archiver la classe {{ id }} ?",
         "warningTitle": "Attention",
-        "warning": "Les inscriptions et les cours de l'emploi du temps liés à cette classe seront également supprimés. Cette action est irréversible."
+        "warning": "Les inscriptions et les cours de l'emploi du temps liés à cette classe seront également archivés. Cette action reste réversible."
       },
       "detail": {
         "title": "Classe"

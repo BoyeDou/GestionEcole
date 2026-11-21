@@ -31,10 +31,10 @@
     "empty": "Aucun créneau pour cette classe. Créez le premier créneau pour commencer.",
     "hours": "HORAIRES",
     "edit": "Modifier",
-    "delete": "Supprimer",
-    "deleteConfirm": "Supprimer ce créneau de l'emploi du temps ?",
+    "delete": "Archiver",
+    "deleteConfirm": "Archiver ce créneau de l'emploi du temps ?",
     "saved": "Créneau enregistré.",
-    "deleted": "Créneau supprimé.",
+    "deleted": "Créneau archivé.",
     "loading": "Chargement des emplois du temps…",
     "loadError": "Impossible de charger les emplois du temps.",
     "retry": "Réessayer",
@@ -43,7 +43,7 @@
       "required": "Renseignez le jour, les horaires et la matière.",
       "order": "L'heure de fin doit être postérieure à l'heure de début.",
       "save": "Le créneau n'a pas pu être enregistré.",
-      "delete": "Le créneau n'a pas pu être supprimé."
+      "delete": "Le créneau n'a pas pu être archivé."
     },
     "days": {
       "lundi": "LUNDI",

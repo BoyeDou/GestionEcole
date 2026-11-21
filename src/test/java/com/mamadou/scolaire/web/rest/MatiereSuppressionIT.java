@@ -15,8 +15,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Verifie les regles de suppression d'une matiere : blocage lorsqu'elle est
- * utilisee par des notes ou des cours, suppression possible sinon.
+ * Verifie qu'une matiere est archivee avec ses notes et ses cours, sans
+ * suppression physique, et que ses affectations sont conservees.
  */
 @IntegrationTest
 @AutoConfigureMockMvc
@@ -39,7 +39,7 @@ class MatiereSuppressionIT {
 
     @Test
     @Transactional
-    void deleteMatiereShouldCascadeNotesAndSchedule() throws Exception {
+    void deleteMatiereShouldArchiveNotesAndSchedule() throws Exception {
         insertMatiere();
         jdbcTemplate.update(
             "insert into note (id, valeur, typenote, datenote, semestre, matiere_id) values (?, ?, ?, ?, ?, ?)",
@@ -63,31 +63,40 @@ class MatiereSuppressionIT {
         restMatiereMockMvc.perform(delete("/api/matieres/{id}", MATIERE_ID)).andExpect(status().isNoContent());
         em.flush();
 
-        assertThat(count("matiere", "id", MATIERE_ID)).isZero();
-        assertThat(count("note", "matiere_id", MATIERE_ID)).isZero();
-        assertThat(count("emploi_du_temps", "matiere_id", MATIERE_ID)).isZero();
+        assertThat(count("matiere", "id", MATIERE_ID)).isEqualTo(1);
+        assertThat(isArchived("matiere", MATIERE_ID)).isTrue();
+        assertThat(count("note", "matiere_id", MATIERE_ID)).isEqualTo(1);
+        assertThat(isArchived("note", NOTE_ID)).isTrue();
+        assertThat(count("emploi_du_temps", "matiere_id", MATIERE_ID)).isEqualTo(1);
+        assertThat(isArchived("emploi_du_temps", EMPLOI_ID)).isTrue();
     }
 
     @Test
     @Transactional
-    void deleteMatiereShouldRemoveClassAssignmentsWhenNotUsed() throws Exception {
+    void deleteMatiereShouldKeepClassAssignments() throws Exception {
         insertMatiere();
-        jdbcTemplate.update("insert into classe (id, nomclasse) values (?, ?)", CLASSE_ID, "Test suppression");
+        jdbcTemplate.update("insert into classe (id, nomclasse) values (?, ?)", CLASSE_ID, "Test archivage");
         jdbcTemplate.update("insert into classe_matiere (classe_id, matiere_id) values (?, ?)", CLASSE_ID, MATIERE_ID);
 
         restMatiereMockMvc.perform(delete("/api/matieres/{id}", MATIERE_ID)).andExpect(status().isNoContent());
         em.flush();
 
-        assertThat(count("matiere", "id", MATIERE_ID)).isZero();
-        assertThat(count("classe_matiere", "matiere_id", MATIERE_ID)).isZero();
+        assertThat(count("matiere", "id", MATIERE_ID)).isEqualTo(1);
+        assertThat(isArchived("matiere", MATIERE_ID)).isTrue();
+        assertThat(count("classe_matiere", "matiere_id", MATIERE_ID)).isEqualTo(1);
     }
 
     private void insertMatiere() {
-        jdbcTemplate.update("insert into matiere (id, nommatiere, coefficient) values (?, ?, ?)", MATIERE_ID, "Test suppression", 2);
+        jdbcTemplate.update("insert into matiere (id, nommatiere, coefficient) values (?, ?, ?)", MATIERE_ID, "Test archivage", 2);
     }
 
     private long count(String table, String column, long value) {
         Long count = jdbcTemplate.queryForObject("select count(*) from " + table + " where " + column + " = ?", Long.class, value);
         return count == null ? 0L : count;
+    }
+
+    private boolean isArchived(String table, long id) {
+        Boolean archived = jdbcTemplate.queryForObject("select archive from " + table + " where id = ?", Boolean.class, id);
+        return Boolean.TRUE.equals(archived);
     }
 }

@@ -1,6 +1,8 @@
 package com.mamadou.scolaire.web.rest;
 
+import com.mamadou.scolaire.domain.EmploiDuTemps;
 import com.mamadou.scolaire.domain.Matiere;
+import com.mamadou.scolaire.domain.Note;
 import com.mamadou.scolaire.repository.EmploiDuTempsRepository;
 import com.mamadou.scolaire.repository.MatiereRepository;
 import com.mamadou.scolaire.repository.NoteRepository;
@@ -158,7 +160,11 @@ public class MatiereResource {
     @GetMapping("")
     public List<Matiere> getAllMatieres() {
         LOG.debug("REST request to get all Matieres");
-        return matiereRepository.findAll();
+        return matiereRepository
+            .findAll()
+            .stream()
+            .filter(matiere -> !matiere.isArchive())
+            .toList();
     }
 
     /**
@@ -186,10 +192,20 @@ public class MatiereResource {
         if (!matiereRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
-        // Suppression en cascade : notes et cours de l'emploi du temps lies a la matiere.
-        noteRepository.deleteByMatiereId(id);
-        emploiDuTempsRepository.deleteByMatiereId(id);
-        matiereRepository.deleteById(id);
+        // Archivage en cascade logique : notes et cours conserves.
+        for (Note note : noteRepository.findByMatiereId(id)) {
+            note.setArchive(true);
+            noteRepository.save(note);
+        }
+        for (EmploiDuTemps cours : emploiDuTempsRepository.findByMatiereId(id)) {
+            cours.setArchive(true);
+            emploiDuTempsRepository.save(cours);
+        }
+        Matiere entity = matiereRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        entity.setArchive(true);
+        matiereRepository.save(entity);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();

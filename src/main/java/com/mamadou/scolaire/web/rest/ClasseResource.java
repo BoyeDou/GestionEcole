@@ -3,6 +3,7 @@ package com.mamadou.scolaire.web.rest;
 import com.mamadou.scolaire.domain.Classe;
 import com.mamadou.scolaire.domain.ClasseMatiere;
 import com.mamadou.scolaire.domain.Eleve;
+import com.mamadou.scolaire.domain.EmploiDuTemps;
 import com.mamadou.scolaire.domain.Enseignant;
 import com.mamadou.scolaire.domain.Inscription;
 import com.mamadou.scolaire.domain.Matiere;
@@ -162,7 +163,12 @@ public class ClasseResource {
     @GetMapping("")
     public List<ClasseDTO> getAllClasses() {
         LOG.debug("REST request to get all Classes");
-        return classeRepository.findAllWithEagerRelationships().stream().map(this::toDto).toList();
+        return classeRepository
+            .findAllWithEagerRelationships()
+            .stream()
+            .filter(classe -> !classe.isArchive())
+            .map(this::toDto)
+            .toList();
     }
 
     /**
@@ -190,10 +196,20 @@ public class ClasseResource {
         if (!classeRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
-        // Suppression en cascade : inscriptions et cours de l'emploi du temps lies a la classe.
-        inscriptionRepository.deleteByClasseId(id);
-        emploiDuTempsRepository.deleteByClasseId(id);
-        classeRepository.deleteById(id);
+        // Archivage en cascade logique : inscriptions et cours conserves.
+        for (Inscription inscription : inscriptionRepository.findByClasseId(id)) {
+            inscription.setArchive(true);
+            inscriptionRepository.save(inscription);
+        }
+        for (EmploiDuTemps cours : emploiDuTempsRepository.findByClasseIdInOrderByJourAscHeureDebutAsc(List.of(id))) {
+            cours.setArchive(true);
+            emploiDuTempsRepository.save(cours);
+        }
+        Classe entity = classeRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        entity.setArchive(true);
+        classeRepository.save(entity);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
@@ -260,6 +276,7 @@ public class ClasseResource {
         List<MatiereInfo> matieres = classe
             .getMatieres()
             .stream()
+            .filter(affectation -> affectation.getMatiere() == null || !affectation.getMatiere().isArchive())
             .sorted(
                 Comparator.comparing(
                     affectation -> affectation.getMatiere().getNommatiere(),
@@ -272,6 +289,7 @@ public class ClasseResource {
         List<EleveInfo> eleves = classe
             .getInscriptions()
             .stream()
+            .filter(inscription -> !inscription.isArchive())
             .map(Inscription::getEleve)
             .filter(Objects::nonNull)
             .sorted(Comparator.comparing(Eleve::getMatricule, Comparator.nullsLast(String::compareTo)))

@@ -18,13 +18,7 @@ public interface NoteRepository extends JpaRepository<Note, Long> {
 
     List<Note> findByEleveIdInOrderByDatenoteDesc(Collection<Long> eleveIds);
 
-    @Modifying
-    @Query("delete from Note note where note.matiere.id = :matiereId")
-    int deleteByMatiereId(@Param("matiereId") Long matiereId);
-
-    @Modifying
-    @Query("delete from Note note where note.eleve.id = :eleveId")
-    int deleteByEleveId(@Param("eleveId") Long eleveId);
+    List<Note> findByMatiereId(Long matiereId);
 
     @EntityGraph(attributePaths = { "eleve", "matiere" })
     @Query("select note from Note note")

@@ -10,9 +10,9 @@
       },
       "created": "A new Inscription is created with identifier {{ param }}",
       "updated": "A Inscription is updated with identifier {{ param }}",
-      "deleted": "A Inscription is deleted with identifier {{ param }}",
+      "deleted": "A Inscription is archived with identifier {{ param }}",
       "delete": {
-        "question": "Are you sure you want to delete Inscription {{ id }}?"
+        "question": "Are you sure you want to archive Inscription {{ id }}?"
       },
       "detail": {
         "title": "Inscription"

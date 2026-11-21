@@ -10,11 +10,11 @@
       },
       "created": "Un nouveau parent a été créé avec l'identifiant {{ param }}",
       "updated": "Le parent avec l'identifiant {{ param }} a été mis à jour",
-      "deleted": "Le parent avec l'identifiant {{ param }} a été supprimé",
+      "deleted": "Le parent avec l'identifiant {{ param }} a été archivé",
       "delete": {
-        "question": "Êtes-vous certain de vouloir supprimer le parent {{ nom }} ?",
+        "question": "Êtes-vous certain de vouloir archiver le parent {{ nom }} ?",
         "warningTitle": "Attention",
-        "warning": "Les élèves rattachés à ce parent seront détachés et son compte de connexion sera supprimé. Cette action est irréversible."
+        "warning": "Les élèves rattachés conservent leur lien avec ce parent ; seul son compte de connexion sera désactivé. Cette action reste réversible."
       },
       "compteAuto": "Un compte de connexion sera créé automatiquement : identifiant = numéro de téléphone, mot de passe par défaut « Passer123 ».",
       "id": "ID",

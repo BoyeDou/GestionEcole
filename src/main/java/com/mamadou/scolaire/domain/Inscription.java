@@ -8,15 +8,17 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.SQLDelete;
 
 /**
  * A Inscription.
  */
 @Entity
 @Table(name = "inscription")
+@SQLDelete(sql = "UPDATE inscription SET archive = true WHERE id = ?")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @SuppressWarnings("common-java:DuplicatedBlocks")
-public class Inscription implements Serializable {
+public class Inscription extends AbstractArchivableEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;

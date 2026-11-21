@@ -10,9 +10,9 @@
       },
       "created": "A new Absence is created with identifier {{ param }}",
       "updated": "A Absence is updated with identifier {{ param }}",
-      "deleted": "A Absence is deleted with identifier {{ param }}",
+      "deleted": "A Absence is archived with identifier {{ param }}",
       "delete": {
-        "question": "Are you sure you want to delete Absence {{ id }}?"
+        "question": "Are you sure you want to archive Absence {{ id }}?"
       },
       "detail": {
         "title": "Absence"

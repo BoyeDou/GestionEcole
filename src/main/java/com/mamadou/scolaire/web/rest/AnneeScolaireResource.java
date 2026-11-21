@@ -146,7 +146,11 @@ public class AnneeScolaireResource {
     @GetMapping("")
     public List<AnneeScolaire> getAllAnneeScolaires() {
         LOG.debug("REST request to get all AnneeScolaires");
-        return anneeScolaireRepository.findAll();
+        return anneeScolaireRepository
+            .findAll()
+            .stream()
+            .filter(annee -> !annee.isArchive())
+            .toList();
     }
 
     /**
@@ -171,7 +175,11 @@ public class AnneeScolaireResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAnneeScolaire(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete AnneeScolaire : {}", id);
-        anneeScolaireRepository.deleteById(id);
+        AnneeScolaire entity = anneeScolaireRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        entity.setArchive(true);
+        anneeScolaireRepository.save(entity);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();

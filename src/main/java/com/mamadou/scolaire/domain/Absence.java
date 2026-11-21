@@ -11,15 +11,19 @@ import java.util.HashSet;
 import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
 /**
  * A Absence.
  */
 @Entity
 @Table(name = "absence")
+@SQLDelete(sql = "UPDATE absence SET archive = true WHERE id = ?")
+@SQLRestriction("archive = false")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @SuppressWarnings("common-java:DuplicatedBlocks")
-public class Absence implements Serializable {
+public class Absence extends AbstractArchivableEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;

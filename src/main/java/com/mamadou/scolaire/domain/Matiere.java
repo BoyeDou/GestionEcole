@@ -9,15 +9,17 @@ import java.util.HashSet;
 import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.SQLDelete;
 
 /**
  * A Matiere.
  */
 @Entity
 @Table(name = "matiere")
+@SQLDelete(sql = "UPDATE matiere SET archive = true WHERE id = ?")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @SuppressWarnings("common-java:DuplicatedBlocks")
-public class Matiere implements Serializable {
+public class Matiere extends AbstractArchivableEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;

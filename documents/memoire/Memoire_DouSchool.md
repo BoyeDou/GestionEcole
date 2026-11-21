@@ -90,7 +90,7 @@ La démarche repose sur une approche incrémentale et sur une modélisation UML 
 
 Les comptes sont administrés par l’administrateur et la direction : leur création est réservée à ces deux profils, l’identifiant correspond au matricule (ou au téléphone pour un parent) et le mot de passe initial est `Passer123`. La direction dispose des mêmes droits métier que l’administrateur, à l’exception des menus « Entités » et « Administration » et de la gestion des comptes administrateur, ce qui évite toute élévation de privilèges.
 
-La sécurité combine l’authentification JWT, le hachage BCrypt, le chiffrement AES-256-GCM de champs sensibles, un contrôle d’accès par rôle et une protection contre les tentatives répétées de connexion. Le mot de passe initial doit être changé à la première connexion, avec saisie d’une adresse de récupération utilisée pour la réinitialisation par SMTP. Après cinq échecs, le compte est bloqué temporairement pendant quinze minutes, puis se débloque automatiquement : la désactivation définitive est réservée à une décision d’administration. Le jeton est conservé dans le `sessionStorage` du navigateur et les données de mineurs sont traitées selon les principes de la loi sénégalaise n° 2008-12. Les élèves sont archivés plutôt que supprimés, afin de préserver la traçabilité des notes et des paiements ; les paiements sont annulés avec un motif et les actions sensibles sont consignées dans un journal d’audit. Le bilan compte 1 208 tests automatisés (413 backend, 795 frontend) avec un taux de réussite de 100 % et une couverture de 61,6 % des lignes backend ; les temps de réponse des listes restent inférieurs à 200 ms. Les principales limites concernent l’absence de messagerie généralisée, de comptabilité complète et d’application mobile native.
+La sécurité combine l’authentification JWT, le hachage BCrypt, le chiffrement AES-256-GCM de champs sensibles, un contrôle d’accès par rôle et une protection contre les tentatives répétées de connexion. Le mot de passe initial doit être changé à la première connexion, avec saisie d’une adresse de récupération utilisée pour la réinitialisation par SMTP. Après cinq échecs, le compte est bloqué temporairement pendant quinze minutes, puis se débloque automatiquement : la désactivation définitive est réservée à une décision d’administration. Le jeton est conservé dans le `sessionStorage` du navigateur et les données de mineurs sont traitées selon les principes de la loi sénégalaise n° 2008-12. Les élèves sont archivés plutôt que supprimés, afin de préserver la traçabilité des notes et des paiements ; les paiements sont annulés avec un motif et les actions sensibles sont consignées dans un journal d’audit. Le bilan compte 1 208 tests automatisés (413 backend, 795 frontend) avec un taux de réussite de 100 % et une couverture de 63,9 % des lignes backend ; les temps de réponse des listes restent inférieurs à 200 ms. Les principales limites concernent l’absence de messagerie généralisée, de comptabilité complète et d’application mobile native.
 
 **Mots-clés :** gestion scolaire, ingénierie logicielle, UML, StarUML, Angular, Spring Boot, sécurité, JWT, chiffrement, récupération de mot de passe.
 
@@ -104,7 +104,7 @@ The approach follows an incremental process and uses UML to model actors, use ca
 
 Accounts are administered by the administrator and the management team: only these two profiles may create accounts, the identifier is the registration number (or the phone number for a parent) and the initial password is `Passer123`. The management team has the same business permissions as the administrator, except for the “Entities” and “Administration” menus and the management of administrator accounts, which prevents privilege escalation.
 
-Security combines JWT authentication, BCrypt password hashing, AES-256-GCM encryption of sensitive fields, role-based access control and protection against repeated login attempts. The initial password must be changed at first login, together with a recovery email address used for SMTP-based reset. After five failures, the account is temporarily locked for fifteen minutes and then unlocks automatically; permanent deactivation is reserved for an administrative decision. The token is kept in the browser `sessionStorage`, and minors’ data are processed according to the principles of Senegalese law No. 2008-12. Students are archived rather than deleted, so that grades and payments remain traceable; payments are cancelled with a reason and sensitive actions are recorded in an audit log. The assessment includes 1,208 automated tests (413 backend, 795 frontend) with a 100% pass rate and 61.6% backend line coverage; list response times remain below 200 ms. The main limitations concern the absence of general-purpose messaging, full accounting and a native mobile application.
+Security combines JWT authentication, BCrypt password hashing, AES-256-GCM encryption of sensitive fields, role-based access control and protection against repeated login attempts. The initial password must be changed at first login, together with a recovery email address used for SMTP-based reset. After five failures, the account is temporarily locked for fifteen minutes and then unlocks automatically; permanent deactivation is reserved for an administrative decision. The token is kept in the browser `sessionStorage`, and minors’ data are processed according to the principles of Senegalese law No. 2008-12. Students are archived rather than deleted, so that grades and payments remain traceable; payments are cancelled with a reason and sensitive actions are recorded in an audit log. The assessment includes 1,208 automated tests (413 backend, 795 frontend) with a 100% pass rate and 63.9% backend line coverage; list response times remain below 200 ms. The main limitations concern the absence of general-purpose messaging, full accounting and a native mobile application.
 
 **Keywords:** school management, software engineering, UML, StarUML, Angular, Spring Boot, security, JWT, encryption, password recovery.
 
@@ -455,7 +455,7 @@ Les principaux risques identifiés et les mesures prises sont présentés dans l
 |---|---|---|---|
 | Évolution des besoins en cours de projet | Moyenne | Moyen | Démarche agile et validations régulières |
 | Mauvaise qualité des données existantes | Élevée | Élevé | Migration contrôlée, contrôles d'intégrité, tests |
-| Problème d'intégrité référentielle | Moyenne | Élevé | Contraintes de clés étrangères, suppressions encadrées |
+| Problème d'intégrité référentielle | Moyenne | Élevé | Contraintes de clés étrangères, archivages encadrés |
 | Perte de la clé de chiffrement | Faible | Critique | Variable d'environnement stable, sauvegarde sécurisée |
 | Manque de temps | Moyenne | Moyen | Priorisation du backlog, livraisons incrémentales |
 | Faible adoption par les utilisateurs | Moyenne | Moyen | Interface simple, formation, documentation |
@@ -548,9 +548,9 @@ Les besoins fonctionnels sont présentés dans le tableau 4.
 | BF05 | Matières | Créer et modifier les matières et leurs coefficients | Admin, Direction | Haute |
 | BF06 | Affectations | Associer une matière à une classe et un enseignant | Admin, Direction | Haute |
 | BF07 | Inscriptions | Inscrire un élève dans une classe pour une année scolaire | Admin, Direction | Haute |
-| BF08 | Notes | Saisir, consulter, corriger et supprimer les notes | Professeur, Admin, Direction | Haute |
+| BF08 | Notes | Saisir, consulter, corriger et archiver les notes | Professeur, Admin, Direction | Haute |
 | BF09 | Bulletins | Calculer, consulter, apprécier et imprimer les bulletins | Admin, Direction, Professeur, Élève, Parent | Haute |
-| BF10 | Absences | Enregistrer, consulter et supprimer les absences | Professeur, Admin, Direction | Moyenne |
+| BF10 | Absences | Enregistrer, consulter et archiver les absences | Professeur, Admin, Direction | Moyenne |
 | BF11 | Emploi du temps | Gérer la grille des cours par classe | Admin, Direction | Moyenne |
 | BF12 | Paiements | Gérer les factures et les paiements | Admin, Direction | Haute |
 | BF13 | Mon espace | Afficher un tableau de bord adapté au rôle | Tous | Haute |
@@ -584,7 +584,7 @@ Une inscription relie un élève à une classe pour une date et une année scola
 
 #### 2.1.2.6. Gestion des notes
 
-Les notes sont rattachées à un élève, une matière, un semestre, une date et un type d'évaluation. Les types autorisés sont **Devoir** et **Composition**. La valeur est comprise entre 0 et 20. Le professeur ne peut saisir des notes que dans les classes où il enseigne et pour sa matière de spécialité. L'administrateur et la direction peuvent consulter les notes par classe et par matière, les corriger ou les supprimer.
+Les notes sont rattachées à un élève, une matière, un semestre, une date et un type d'évaluation. Les types autorisés sont **Devoir** et **Composition**. La valeur est comprise entre 0 et 20. Le professeur ne peut saisir des notes que dans les classes où il enseigne et pour sa matière de spécialité. L'administrateur et la direction peuvent consulter les notes par classe et par matière, les corriger ou les archiver.
 
 #### 2.1.2.7. Gestion des bulletins
 
@@ -594,7 +594,7 @@ La publication des bulletins est gérée par semestre. Tant qu'un semestre n'est
 
 #### 2.1.2.8. Gestion des absences
 
-Une absence est caractérisée par une date, un motif et un nombre d'heures. Elle est enregistrée pour un élève. Les professeurs peuvent saisir les absences des élèves de leurs classes ; l'administrateur et la direction peuvent les consulter et les supprimer. Les absences sont comptabilisées dans le bulletin.
+Une absence est caractérisée par une date, un motif et un nombre d'heures. Elle est enregistrée pour un élève. Les professeurs peuvent saisir les absences des élèves de leurs classes ; l'administrateur et la direction peuvent les consulter et les archiver. Les absences sont comptabilisées dans le bulletin.
 
 #### 2.1.2.9. Gestion de l'emploi du temps
 
@@ -615,7 +615,7 @@ Chaque profil dispose d'un espace adapté :
 
 #### 2.1.2.12. Gestion des parents
 
-L'administrateur et la direction peuvent créer, modifier et supprimer un parent. Le dossier parent comprend le prénom, le nom et le numéro de téléphone. Ce numéro doit contenir exactement neuf chiffres : il sert d'identifiant de connexion et un compte est créé automatiquement avec le mot de passe initial `Passer123`, dont le changement est obligatoire à la première connexion. Le numéro doit être unique. Lorsqu'un numéro change, l'identifiant de connexion est renommé et les élèves rattachés sont mis à jour. La suppression d'un parent détache ses enfants et supprime son compte de connexion, sans effacer les données scolaires des enfants.
+L'administrateur et la direction peuvent créer, modifier et archiver un parent. Le dossier parent comprend le prénom, le nom et le numéro de téléphone. Ce numéro doit contenir exactement neuf chiffres : il sert d'identifiant de connexion et un compte est créé automatiquement avec le mot de passe initial `Passer123`, dont le changement est obligatoire à la première connexion. Le numéro doit être unique. Lorsqu'un numéro change, l'identifiant de connexion est renommé et les élèves rattachés sont mis à jour. La suppression d'un parent détache ses enfants et supprime son compte de connexion, sans effacer les données scolaires des enfants.
 
 Le formulaire de création ou de modification d'un élève propose une liste déroulante permettant de sélectionner un parent. L'élève conserve son propre compte et son matricule, tandis que le parent peut consulter, dans son espace, les informations, les notes, le bulletin publié et les paiements de ses enfants.
 
@@ -660,7 +660,7 @@ Les règles de gestion structurant l'application sont présentées dans le table
 | RG08 | La moyenne semestrielle est égale à `Σ(moyenne matière × coefficient) / Σ(coefficient)`. |
 | RG09 | Le bulletin présente les moyennes, le rang dans la classe et le nombre d'absences ; l'appréciation est modifiable. |
 | RG10 | Les frais comprennent une inscription de 50 000 F et neuf mensualités de 20 000 F d'octobre à juin ; un paiement ne peut être enregistré deux fois pour la même facture. |
-| RG11 | La suppression d'une classe ou d'une matière entraîne la suppression de ses dépendances, après avertissement ; un élève n'est jamais supprimé physiquement. |
+| RG11 | L'archivage d'une classe ou d'une matière entraîne l'archivage de ses dépendances (inscriptions, cours, notes) ; aucun enregistrement n'est supprimé physiquement. |
 | RG12 | Cinq échecs de connexion consécutifs bloquent temporairement le compte pendant quinze minutes ; le déblocage est automatique et l'administrateur peut le lever par anticipation. |
 | RG13 | Les bulletins d'un semestre ne sont visibles par les élèves et les parents qu'après publication du semestre par l'administrateur ou la direction ; les professeurs ne consultent pas les bulletins. |
 | RG14 | Seuls l'administrateur et la direction créent des comptes ; la direction ne peut ni attribuer `ROLE_ADMIN`, ni modifier ou supprimer un compte administrateur. |
@@ -669,6 +669,7 @@ Les règles de gestion structurant l'application sont présentées dans le table
 | RG17 | L'archivage d'un élève conserve ses inscriptions, notes, bulletins, absences et paiements, désactive son compte et le masque des listes ; une restauration est possible. |
 | RG18 | Un paiement n'est jamais supprimé : il peut être annulé avec un motif, reste dans l'historique et n'est plus compté dans les totaux ; une facture annulée redevient payable. |
 | RG19 | Les actions sensibles (création, modification, archivage, restauration, annulation de paiement, gestion des notes et des comptes) sont consignées dans un journal d'audit consultable par l'administrateur et la direction. |
+| RG20 | Aucune entité métier n'est supprimée physiquement : toute suppression est un archivage logique, la ligne restant en base pour la traçabilité. |
 
 ### 2.1.5. Traçabilité des besoins
 
@@ -778,7 +779,7 @@ Les cas d'utilisation les plus importants sont décrits dans les tableaux 8 à 1
 | Scénario nominal | Sélection de l'élève ou de la classe ; calcul des moyennes et du rang ; affichage ; impression du semestre |
 | Exceptions | Aucune note disponible ; semestre non publié (« Bulletin pas encore disponible ») ; accès non autorisé |
 
-Deux cas d'utilisation complètent ce panorama. **Gérer les comptes** est ouvert à l'administrateur et à la direction : le scénario nominal couvre la création, la modification, l'activation et la suppression d'un compte, ainsi que l'attribution de rôles. Les exceptions portent sur la tentative d'attribution de `ROLE_ADMIN` ou de gestion d'un compte administrateur par la direction, refusée par le serveur. **Réinitialiser son mot de passe** est ouvert à tout utilisateur : après saisie de son adresse de récupération, il reçoit un lien à usage unique qui lui permet de définir un nouveau mot de passe.
+Deux cas d'utilisation complètent ce panorama. **Gérer les comptes** est ouvert à l'administrateur et à la direction : le scénario nominal couvre la création, la modification, l'activation et la désactivation d'un compte, ainsi que l'attribution de rôles. Les exceptions portent sur la tentative d'attribution de `ROLE_ADMIN` ou de gestion d'un compte administrateur par la direction, refusée par le serveur. **Réinitialiser son mot de passe** est ouvert à tout utilisateur : après saisie de son adresse de récupération, il reçoit un lien à usage unique qui lui permet de définir un nouveau mot de passe.
 
 
 ## 2.3. Modélisation dynamique
@@ -898,7 +899,7 @@ Les contraintes d'intégrité garantissent la cohérence des données (tableau 1
 | Clés étrangères | Les relations élève-classe, note-élève, note-matière, paiement-élève, etc. sont protégées. |
 | Unicité | Le matricule et le login sont uniques. |
 | Domaine | La note est comprise entre 0 et 20 ; le coefficient entre 1 et 6 ; le semestre vaut 1 ou 2. |
-| Archivage et suppression | Les suppressions de classes et de matières sont encadrées par un avertissement et une cascade contrôlée ; un élève est archivé et ses données sont conservées. |
+| Archivage généralisé | Toutes les entités métier sont archivées au lieu d'être supprimées ; les lignes restent en base pour la traçabilité. |
 | Chiffrement | Les champs sensibles sont stockés sous forme chiffrée avec le préfixe `ENC:`. |
 
 
@@ -954,7 +955,7 @@ L'authentification repose sur un identifiant et un mot de passe. Les mots de pas
 
 Le contrôle d'accès est basé sur les rôles. La matrice du tableau 16 précise les droits par module.
 
-**Tableau 16 — Matrice des droits d'accès (C : créer, L : lire, M : modifier, S : supprimer)**
+**Tableau 16 — Matrice des droits d'accès (C : créer, L : lire, M : modifier, S : archiver)**
 
 | Module | Administrateur | Direction | Professeur | Élève | Parent |
 |---|---|---|---|---|---|
@@ -1121,7 +1122,7 @@ Le projet a été initialisé avec **JHipster 9**, qui fournit une base d'applic
 - règles de gestion : génération des matricules, année scolaire d'octobre à juillet, notes de 0 à 20, coefficients de 1 à 6, calcul des moyennes et du rang, codes de facture, dix factures par élève, contrôle du double paiement ;
 - rôle `ROLE_DIRECTION` et restrictions associées : seuls l'administrateur et la direction créent les comptes ; la direction ne peut ni attribuer `ROLE_ADMIN`, ni modifier ou supprimer un compte administrateur ;
 - sécurité ajoutée : chiffrement AES-256-GCM des champs sensibles avec convertisseur JPA et migration, `LoginAttemptService` avec blocage temporaire, indicateur `mustChangePassword` et filtre serveur, adresse de récupération et réinitialisation SMTP, journalisation ;
-- archivage des élèves à la place des suppressions en cascade, avec conservation des notes, paiements, bulletins, absences et inscriptions ;
+- archivage généralisé de toutes les entités métier à la place des suppressions physiques, avec conservation des notes, paiements, bulletins, absences et inscriptions ;
 - modules parents, notifications de publication, espaces personnels par rôle, tableaux de bord et pages de suivi ;
 - industrialisation : image Docker multi-étapes, `docker-compose` avec PostgreSQL et Mailpit, scripts de lancement, documentation de déploiement ;
 - modélisation UML (17 diagrammes StarUML), jeu de tests automatisés et mesures de performance.
@@ -1156,13 +1157,13 @@ L'interface de gestion des classes permet d'ajouter ou de retirer des matières,
 
 L'inscription associe un élève, une classe, une date et une année scolaire. L'année scolaire est obligatoire, préremplie avec l'année en cours et affichée dans la liste et le détail. Un contrôle empêche les inscriptions incohérentes.
 
-La suppression d'une classe entraîne la suppression des inscriptions liées, après un avertissement explicite. En revanche, un élève n'est plus supprimé physiquement : l'action « Supprimer » devient un **archivage**. L'élève disparaît des listes courantes, son compte de connexion est désactivé, mais ses inscriptions, notes, bulletins, absences et paiements sont conservés pour la traçabilité, notamment financière. L'écran élèves comporte une case « Afficher les archivés » et une action de restauration qui réactive le compte.
+L'archivage d'une classe archive ses inscriptions et son emploi du temps, après un avertissement explicite. De façon générale, aucune entité métier n'est supprimée physiquement : l'action d'archivage conserve les lignes en base. L'élève disparaît des listes courantes, son compte de connexion est désactivé, mais ses inscriptions, notes, bulletins, absences et paiements sont conservés pour la traçabilité, notamment financière. L'écran élèves comporte une case « Afficher les archivés » et une action de restauration qui réactive le compte.
 
 ### 3.2.5. Module notes
 
 La saisie des notes est accessible aux professeurs, à l'administrateur et à la direction. Le professeur sélectionne une classe, sa matière de spécialité, le semestre, le type (Devoir ou Composition) et la date. Le système vérifie la plage 0–20 et l'autorisation d'accès.
 
-L'administrateur et la direction disposent d'une vue par classe et par matière, avec des statistiques et des actions de correction ou de suppression.
+L'administrateur et la direction disposent d'une vue par classe et par matière, avec des statistiques et des actions de correction ou d'archivage.
 
 ### 3.2.6. Module bulletins
 
@@ -1203,7 +1204,7 @@ Lorsqu'un semestre est publié, le service de publication crée une notification
 
 ### 3.2.12. Module parents
 
-L'écran Parents, réservé à l'administrateur et à la direction, permet de lister, créer, modifier et supprimer les parents. Le numéro de téléphone est validé sur exactement neuf chiffres et fait office de login. À la création, un compte `ROLE_PARENT` est généré avec le mot de passe `Passer123`, dont le changement est obligatoire à la première connexion ; un changement de numéro renomme le compte et met à jour les élèves rattachés. La suppression détache les enfants et supprime le compte, sans effacer leurs données scolaires. Le formulaire élève comporte une liste déroulante de parents, et l'espace du parent s'appuie sur la relation `Eleve.parent` (avec repli sur `parent_login`) pour afficher les informations, notes, bulletins publiés et paiements de ses enfants.
+L'écran Parents, réservé à l'administrateur et à la direction, permet de lister, créer, modifier et archiver les parents. Le numéro de téléphone est validé sur exactement neuf chiffres et fait office de login. À la création, un compte `ROLE_PARENT` est généré avec le mot de passe `Passer123`, dont le changement est obligatoire à la première connexion ; un changement de numéro renomme le compte et met à jour les élèves rattachés. La suppression détache les enfants et supprime le compte, sans effacer leurs données scolaires. Le formulaire élève comporte une liste déroulante de parents, et l'espace du parent s'appuie sur la relation `Eleve.parent` (avec repli sur `parent_login`) pour afficher les informations, notes, bulletins publiés et paiements de ses enfants.
 
 ### 3.2.13. Synthèse des modules
 
@@ -1221,10 +1222,10 @@ Le tableau 19 récapitule les modules et leurs fonctions.
 | Classes | CRUD, matières, enseignants, effectif | Liste, détail, édition |
 | Matières | CRUD, coefficients | Liste, détail, édition |
 | Inscriptions | CRUD, année scolaire, classe, élève | Liste, détail, édition |
-| Notes | Saisie, consultation, correction, suppression | Liste, édition |
+| Notes | Saisie, consultation, correction, archivage | Liste, édition |
 | Bulletins | Calcul, appréciation, impression | Liste, bulletin |
 | Notifications | Création à la publication, lecture, compteur | Mon espace |
-| Absences | Saisie, consultation, suppression | Mon espace, liste |
+| Absences | Saisie, consultation, archivage | Mon espace, liste |
 | Emploi du temps | CRUD, grille | Gestion, consultation |
 | Paiements | Factures, paiements, statuts, annulation motivée | Liste, paiement |
 | Journal d'audit | Consultation paginée et filtrée des actions sensibles | Audit |
@@ -1277,6 +1278,10 @@ L'envoi repose sur un serveur SMTP configuré par variables d'environnement : h�
 
 Les actions sensibles sont enregistrées dans la table `audit_event` : date, utilisateur, action, type d'entité, identifiant, détails et adresse IP. Les actions couvertes sont la création, la modification, l'archivage et la restauration d'un élève ; la création, la modification et l'annulation d'un paiement ; la création, la modification et la suppression d'une note ; la gestion des comptes. Le journal est consultable par l'administrateur et la direction via `GET /api/audit-events`, avec pagination et filtres par utilisateur, action et type d'entité. L'écran « Journal d'audit », accessible depuis l'espace Direction, présente ces événements dans un tableau. Il complète les champs d'audit techniques (`createdBy`, `lastModifiedBy`) en conservant l'historique des opérations, ce qui répond au besoin de traçabilité exprimé au chapitre 1.
 
+### 3.3.9. Archivage généralisé
+
+Toutes les entités métier — classes, matières, enseignants, parents, inscriptions, notes, absences, bulletins, emploi du temps et années scolaires — disposent d'un indicateur `archive`. Les endpoints de suppression positionnent cet indicateur au lieu de supprimer la ligne. Les entités transactionnelles (notes, absences, bulletins, emploi du temps) sont en outre filtrées automatiquement par Hibernate, ce qui les exclut des calculs et des listes courantes. Les entités de référence (classes, matières, enseignants, parents, inscriptions) restent visibles dans les relations historiques mais sont masquées des listes. Les comptes de connexion sont désactivés, jamais supprimés. Cette approche garantit la traçabilité et évite toute perte de données pédagogiques ou financières.
+
 
 ## 3.4. Tests et validation
 
@@ -1301,7 +1306,7 @@ Les tests backend couvrent les entités principales (élèves, enseignants, clas
 
 Les comptes et la sécurité font l'objet de tests dédiés : création réservée à l'administrateur et à la direction, refus de création par un professeur, refus d'attribution de `ROLE_ADMIN` par la direction, protection des comptes administrateur, changement de mot de passe avec adresse de récupération, réinitialisation par clé, blocage temporaire après cinq échecs et refus des appels métier tant que le mot de passe initial n'a pas été changé.
 
-Le bilan est le suivant : **413 tests backend**, répartis en **80 tests unitaires** (JUnit 5, Surefire) et **333 tests d'intégration** (Spring Boot Test, MockMvc, Failsafe), soit **413 réussites sur 413, un taux de réussite de 100 %**. La couverture mesurée par JaCoCo est de **61,6 % des lignes** (2 801 lignes couvertes sur 4 549), 56,7 % des instructions, 38,3 % des branches et 70,8 % des méthodes. La couverture est plus élevée sur le cœur métier : **84,8 % des lignes du domaine**, **84,1 % de la sécurité**, **68,3 % des services** et **53,3 % du filtre de changement de mot de passe**. Le taux global est abaissé par le code généré par JHipster (contrôleurs, DTO, configuration) qui n'est pas testé ligne à ligne.
+Le bilan est le suivant : **413 tests backend**, répartis en **80 tests unitaires** (JUnit 5, Surefire) et **333 tests d'intégration** (Spring Boot Test, MockMvc, Failsafe), soit **413 réussites sur 413, un taux de réussite de 100 %**. La couverture mesurée par JaCoCo est de **63,9 % des lignes** (2 967 lignes couvertes sur 4 642), 59,1 % des instructions, 39,9 % des branches et 70,5 % des méthodes. La couverture est plus élevée sur le cœur métier : **83,3 % des lignes du domaine**, **84,1 % de la sécurité**, **75,3 % des services** et **53,3 % du filtre de changement de mot de passe**. Le taux global est abaissé par le code généré par JHipster (contrôleurs, DTO, configuration) qui n'est pas testé ligne à ligne.
 
 Les tests de sécurité vérifient notamment :
 
@@ -1342,7 +1347,7 @@ Le tableau 21 présente un extrait des cas de tests fonctionnels.
 | T11 | Calcul de la moyenne semestrielle | Résultat pondéré par les coefficients | Conforme |
 | T12 | Paiement d'une facture | Statut mis à jour, total recalculé | Conforme |
 | T13 | Double paiement d'une facture | Paiement refusé | Conforme |
-| T14 | Suppression d'une classe utilisée | Avertissement puis cascade | Conforme |
+| T14 | Archivage d'une classe utilisée | Classe, inscriptions et emploi du temps archivés | Conforme |
 | T15 | Archivage d'un élève utilisé | Élève archivé, compte désactivé, notes et paiements conservés | Conforme |
 | T16 | Accès à un endpoint d'administration technique (métriques, journalisation) par la direction | Accès refusé (403) | Conforme |
 | T17 | Affichage des notes et absences dans Mon espace | Données filtrées par élève | Conforme |
@@ -1366,10 +1371,10 @@ Le bilan consolidé est le suivant :
 - **tests backend** : 413 tests (80 unitaires, 333 d'intégration), 413 réussis, 0 échec ;
 - **tests frontend** : 795 tests (144 fichiers), 795 réussis, 0 échec ;
 - **total** : 1 208 tests automatisés, **taux de réussite de 100 %** ;
-- **couverture backend** : 61,6 % des lignes, 56,7 % des instructions, 38,3 % des branches, 70,8 % des méthodes ;
+- **couverture backend** : 63,9 % des lignes, 59,1 % des instructions, 39,9 % des branches, 70,5 % des méthodes ;
 - **couverture frontend** : 63,3 % des lignes, 60,3 % des instructions, 62,3 % des branches, 75,3 % des fonctions.
 
-Ces résultats sont obtenus avec `mvn verify` pour le backend (JUnit 5, MockMvc, JaCoCo) et `ng test --coverage` pour le frontend (Vitest). La couverture globale est modérée parce qu'elle inclut le code généré par JHipster ; sur le cœur métier, elle atteint 84,8 % pour le domaine, 84,1 % pour la sécurité et 68,3 % pour les services. Les scénarios de gestion des comptes et de récupération ont également été exécutés : création d'un compte par la direction, refus de création par un professeur, refus d'attribution du rôle administrateur, protection des comptes administrateur, changement de mot de passe avec adresse de récupération, réinitialisation par lien SMTP, blocage temporaire, archivage d'un élève, annulation motivée d'un paiement et consultation du journal d'audit.
+Ces résultats sont obtenus avec `mvn verify` pour le backend (JUnit 5, MockMvc, JaCoCo) et `ng test --coverage` pour le frontend (Vitest). La couverture globale est modérée parce qu'elle inclut le code généré par JHipster ; sur le cœur métier, elle atteint 83,3 % pour le domaine, 84,1 % pour la sécurité et 75,3 % pour les services. Les scénarios de gestion des comptes et de récupération ont également été exécutés : création d'un compte par la direction, refus de création par un professeur, refus d'attribution du rôle administrateur, protection des comptes administrateur, changement de mot de passe avec adresse de récupération, réinitialisation par lien SMTP, blocage temporaire, archivage d'un élève, annulation motivée d'un paiement et consultation du journal d'audit.
 
 ### 3.4.6. Limites des tests
 
@@ -1441,7 +1446,7 @@ Le tableau 23 met en relation les objectifs et les résultats obtenus.
 | Gérer les inscriptions | Date, classe, année scolaire | Réalisé |
 | Gérer les notes | Saisie, contrôle 0–20, restrictions | Réalisé |
 | Gérer les bulletins | Calculs, rang, appréciation, publication par semestre, impression | Réalisé |
-| Gérer les absences | Saisie, consultation, suppression | Réalisé |
+| Gérer les absences | Saisie, consultation, archivage | Réalisé |
 | Gérer l'emploi du temps | Grille, cours, salles | Réalisé |
 | Gérer les paiements | Factures, statuts, anti-double paiement, annulation motivée | Réalisé |
 | Tracer les actions sensibles | Journal d'audit paginé et filtrable, accès administrateur et direction | Réalisé |
@@ -1487,11 +1492,11 @@ Le besoin non fonctionnel BNF02 fixe un temps de réponse inférieur à deux sec
 
 Toutes les mesures restent très en-dessous de la limite de deux secondes, avec un maximum observé de 185,4 ms. Ces résultats valident BNF02 pour un usage mono-établissement. Ils ne constituent pas un test de charge : ils devront être complétés par une mesure sur PostgreSQL, avec plusieurs utilisateurs simultanés et des volumes proches de la réalité.
 
-L'interface est par ailleurs responsive et organisée par rôle. Les messages d'erreur ont été améliorés, notamment pour les suppressions, les blocages de compte et les validations.
+L'interface est par ailleurs responsive et organisée par rôle. Les messages d'erreur ont été améliorés, notamment pour les archivages, les blocages de compte et les validations.
 
 ### 4.1.6. Validation par les tests
 
-Les tests backend et frontend ont validé les fonctionnalités prioritaires. Le bilan est de **1 208 tests automatisés** (413 backend et 795 frontend), avec **100 % de réussite**. La couverture atteint 61,6 % des lignes côté backend et 63,3 % côté frontend ; sur le cœur métier, elle est de 84,8 % pour le domaine, 84,1 % pour la sécurité et 68,3 % pour les services. Les scénarios fonctionnels ont couvert l'authentification, le changement obligatoire de mot de passe, le blocage temporaire, la saisie des notes, les paiements, les inscriptions et l'archivage des élèves. Les anomalies détectées ont été corrigées et des tests de non-régression ont été ajoutés.
+Les tests backend et frontend ont validé les fonctionnalités prioritaires. Le bilan est de **1 208 tests automatisés** (413 backend et 795 frontend), avec **100 % de réussite**. La couverture atteint 63,9 % des lignes côté backend et 63,3 % côté frontend ; sur le cœur métier, elle est de 83,3 % pour le domaine, 84,1 % pour la sécurité et 75,3 % pour les services. Les scénarios fonctionnels ont couvert l'authentification, le changement obligatoire de mot de passe, le blocage temporaire, la saisie des notes, les paiements, les inscriptions et l'archivage des élèves. Les anomalies détectées ont été corrigées et des tests de non-régression ont été ajoutés.
 
 
 ## 4.2. Discussion et limites
@@ -1501,7 +1506,7 @@ Les tests backend et frontend ont validé les fonctionnalités prioritaires. Le 
 
 Plusieurs difficultés ont jalonné le projet.
 
-**L'intégrité référentielle et la traçabilité.** La suppression d'une entité référencée par d'autres tables provoquait des erreurs, et la suppression en cascade d'un élève effaçait ses notes et ses paiements. La solution a consisté à remplacer cette cascade par un **archivage** : l'élève est masqué, son compte est désactivé, mais ses données scolaires et financières restent disponibles. Les autres suppressions sont encadrées par des contrôles et des avertissements.
+**L'intégrité référentielle et la traçabilité.** La suppression d'une entité référencée par d'autres tables provoquait des erreurs, et la suppression en cascade d'un élève effaçait ses notes et ses paiements. La solution a consisté à généraliser l'**archivage** : toutes les entités métier sont conservées, masquées des listes courantes, et leurs dépendances sont archivées sans suppression physique. Seuls les comptes de connexion sont désactivés.
 
 **La conciliation sécurité et simplicité d'usage.** Le mot de passe initial unique et les identifiants prévisibles facilitaient la distribution des comptes, mais affaiblissaient la sécurité. Le changement obligatoire à la première connexion, contrôlé côté serveur, a permis de conserver la simplicité de création tout en supprimant l'accès durable avec un mot de passe connu. Le blocage temporaire a remplacé la désactivation définitive pour éviter qu'un tiers ne bloque un compte.
 
@@ -1553,7 +1558,7 @@ Les hypothèses formulées au point 1.1.5 peuvent être confrontées aux résult
 
 **Hypothèse 3 — la sécurité doit être intégrée dès la conception.** Elle est confirmée par la présence de la sécurité à chaque couche : modèle de compte, hachage, chiffrement, RBAC, filtre de changement obligatoire, blocage temporaire et archivage. La nuance est que la sécurité n'est jamais définitive : elle dépend de la clé, du SMTP, de la configuration HTTPS et d'une surveillance continue.
 
-**Hypothèse 4 — une démarche agile et des tests réguliers valident progressivement la solution.** Elle est confirmée par les 1 208 tests automatisés, les scénarios fonctionnels et les corrections issues des anomalies. La limite est que la couverture reste partielle (61,6 % des lignes backend) et que les tests de charge et d'intrusion n'ont pas été menés.
+**Hypothèse 4 — une démarche agile et des tests réguliers valident progressivement la solution.** Elle est confirmée par les 1 208 tests automatisés, les scénarios fonctionnels et les corrections issues des anomalies. La limite est que la couverture reste partielle (63,9 % des lignes backend) et que les tests de charge et d'intrusion n'ont pas été menés.
 
 ### 4.2.5. Limites
 
@@ -1589,7 +1594,7 @@ Ce mémoire avait pour objet la conception et la mise en œuvre de **Dou School*
 
 **État d'avancement et atteinte des objectifs.** Les objectifs définis au chapitre 1 et rappelés dans le tableau 23 ont été atteints. La plateforme couvre la gestion des élèves, des enseignants, des parents, des classes, des matières, des inscriptions, des notes, des bulletins, des absences, de l'emploi du temps et des paiements. Les règles métier sont effectivement appliquées : matricules automatiques, année scolaire d'octobre à juillet, notes de 0 à 20, coefficients de 1 à 6, calculs de moyennes et de rang, factures scolaires, archivage des élèves, annulation motivée des paiements et journal d'audit. La publication des bulletins par semestre, avec notification des élèves et des parents, est opérationnelle. La gestion des comptes associe l'administrateur et la direction, avec des restrictions qui empêchent toute élévation de privilèges. La politique de mot de passe impose un changement obligatoire à la première connexion et une adresse de récupération, et permet une réinitialisation par lien transmis par SMTP. Les 1 208 tests automatisés (413 backend, 795 frontend) et les scénarios fonctionnels confirment ces résultats, avec un taux de réussite de 100 %. Les éléments non réalisés — comptabilité générale, messagerie instantanée et application mobile native — relevaient du hors-périmètre défini au chapitre 1 et sont présentés comme des prolongements.
 
-**Difficultés rencontrées et analysées.** Plusieurs difficultés ont jalonné le projet. Sur le plan technique, l'intégrité référentielle et la traçabilité ont conduit à remplacer la suppression en cascade des élèves par un archivage conservant notes et paiements ; la migration des données existantes a imposé une procédure idempotente de chiffrement et de hachage ; la stabilité de la clé de chiffrement a exigé une politique de sauvegarde distincte de la base. L'alignement des droits entre l'administrateur et la direction a demandé une matrice explicite, une vérification systématique des points d'accès et des contrôles serveur destinés à prévenir l'élévation de privilèges. La mise en place de la messagerie a conduit à externaliser la configuration SMTP et à prévoir un environnement de test. Sur le plan organisationnel, la clarification progressive des besoins et la qualité inégale des données de démonstration ont imposé des allers-retours entre spécification, modélisation et implémentation. Ces difficultés ont été traitées par la traçabilité besoins-modules-tests, des tests de non-régression et une documentation continue des choix.
+**Difficultés rencontrées et analysées.** Plusieurs difficultés ont jalonné le projet. Sur le plan technique, l'intégrité référentielle et la traçabilité ont conduit à généraliser l'archivage à toutes les entités métier, en conservant notes et paiements ; la migration des données existantes a imposé une procédure idempotente de chiffrement et de hachage ; la stabilité de la clé de chiffrement a exigé une politique de sauvegarde distincte de la base. L'alignement des droits entre l'administrateur et la direction a demandé une matrice explicite, une vérification systématique des points d'accès et des contrôles serveur destinés à prévenir l'élévation de privilèges. La mise en place de la messagerie a conduit à externaliser la configuration SMTP et à prévoir un environnement de test. Sur le plan organisationnel, la clarification progressive des besoins et la qualité inégale des données de démonstration ont imposé des allers-retours entre spécification, modélisation et implémentation. Ces difficultés ont été traitées par la traçabilité besoins-modules-tests, des tests de non-régression et une documentation continue des choix.
 
 **Valeur ajoutée du travail.** Au-delà des fonctionnalités livrées, le projet a produit des artefacts réutilisables : projet StarUML, dictionnaire de données, matrice des droits, jeu de cas de tests et guide d'installation. La contribution principale réside dans la traduction de règles métier en contraintes vérifiables et dans l'articulation entre simplicité d'usage et exigences de sécurité. Le travail a notamment consisté à arbitrer entre l'ouverture fonctionnelle offerte à la direction et le cloisonnement de l'administration technique, à choisir des mécanismes de sécurité proportionnés aux données scolaires et à documenter chaque décision afin qu'elle reste maintenable. La part respective du générateur JHipster et des développements propres est explicitée au point 3.1.4 : le socle technique et le modèle de compte sont générés, tandis que le modèle métier, les règles de gestion, le cloisonnement des rôles, la sécurité ajoutée, l'archivage et l'évaluation constituent l'apport personnel.
 
@@ -1723,7 +1728,7 @@ Les références sont classées par ordre alphabétique d'auteur. Les mentions e
 | TC11 | Notes existantes | Modifier l'appréciation | Appréciation enregistrée |
 | TC12 | Facture non payée | Enregistrer un paiement | 201, statut payé, total mis à jour |
 | TC13 | Facture déjà payée | Enregistrer un paiement | 400, paiement refusé |
-| TC14 | Classe avec inscriptions | Supprimer la classe | Avertissement, cascade, suppression |
+| TC14 | Classe avec inscriptions | Archiver la classe | Classe, inscriptions et emploi du temps archivés |
 | TC15 | Élève avec notes et paiements | Archiver l'élève | Élève archivé, compte désactivé, notes et paiements conservés |
 | TC16 | Compte direction | Accéder à un endpoint d'administration technique (/management/metrics) | 403, accès refusé |
 | TC17 | Élève avec notes | Consulter Mon espace | Notes et absences filtrées |
@@ -1731,7 +1736,7 @@ Les références sont classées par ordre alphabétique d'auteur. Les mentions e
 | TC19 | Parent absent | Créer un parent avec un téléphone à 8 chiffres | 400, validation refusée |
 | TC20 | Parent inexistant | Créer un parent avec un téléphone à 9 chiffres | 201, compte ROLE_PARENT, login = téléphone |
 | TC21 | Parent et élève existants | Lier l'élève au parent puis publier S1 | Le parent voit son enfant et reçoit une notification |
-| TC22 | Parent avec compte | Supprimer le parent | Élèves détachés et compte supprimé |
+| TC22 | Parent avec compte | Archiver le parent | Élèves conservés et compte désactivé |
 | TC23 | Compte direction | Créer un compte professeur | 201, login = matricule, mot de passe `Passer123`, changement obligatoire à la première connexion |
 | TC24 | Compte professeur | Créer un compte | 403, accès refusé |
 | TC25 | Compte direction | Attribuer `ROLE_ADMIN` à un compte | 403, rôle refusé |

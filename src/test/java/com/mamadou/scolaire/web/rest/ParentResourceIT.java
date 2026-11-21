@@ -147,9 +147,10 @@ class ParentResourceIT {
         restParentMockMvc.perform(delete("/api/parents/" + parent.getId())).andExpect(status().isNoContent());
         parentRepository.flush();
 
-        assertThat(parentRepository.findById(parent.getId())).isEmpty();
-        assertThat(jdbcTemplate.queryForObject("select parent_id from eleve where id = 9999102", Long.class)).isNull();
-        assertThat(jdbcTemplate.queryForObject("select parent_login from eleve where id = 9999102", String.class)).isNull();
+        Parent archived = parentRepository.findById(parent.getId()).orElseThrow();
+        assertThat(archived.isArchive()).isTrue();
+        assertThat(jdbcTemplate.queryForObject("select parent_id from eleve where id = 9999102", Long.class)).isEqualTo(parent.getId());
+        assertThat(jdbcTemplate.queryForObject("select parent_login from eleve where id = 9999102", String.class)).isEqualTo("770000006");
     }
 
     @Test

@@ -461,7 +461,7 @@ class EnseignantResourceIT {
     }
 
     protected void assertDecrementedRepositoryCount(long countBefore) {
-        assertThat(countBefore - 1).isEqualTo(getRepositoryCount());
+        assertThat(countBefore).isEqualTo(getRepositoryCount());
     }
 
     protected void assertSameRepositoryCount(long countBefore) {

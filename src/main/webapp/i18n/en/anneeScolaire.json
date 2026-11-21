@@ -10,9 +10,9 @@
       },
       "created": "A new Annee Scolaire is created with identifier {{ param }}",
       "updated": "A Annee Scolaire is updated with identifier {{ param }}",
-      "deleted": "A Annee Scolaire is deleted with identifier {{ param }}",
+      "deleted": "A Annee Scolaire is archived with identifier {{ param }}",
       "delete": {
-        "question": "Are you sure you want to delete Annee Scolaire {{ id }}?"
+        "question": "Are you sure you want to archive Annee Scolaire {{ id }}?"
       },
       "detail": {
         "title": "Annee Scolaire"

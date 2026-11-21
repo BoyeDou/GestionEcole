@@ -10,11 +10,11 @@
       },
       "created": "Un nouveau Matiere a été créé avec l'identifiant {{ param }}",
       "updated": "Le Matiere avec l'identifiant {{ param }} a été mis à jour",
-      "deleted": "Le Matiere avec l'identifiant {{ param }} a été supprimé",
+      "deleted": "Le Matiere avec l'identifiant {{ param }} a été archivé",
       "delete": {
-        "question": "Êtes-vous certain de vouloir supprimer le Matiere {{ id }} ?",
+        "question": "Êtes-vous certain de vouloir archiver le Matiere {{ id }} ?",
         "warningTitle": "Attention",
-        "warning": "Les notes et les cours de l'emploi du temps liés à cette matière seront également supprimés. Cette action est irréversible."
+        "warning": "Les notes et les cours de l'emploi du temps liés à cette matière seront également archivés. Cette action reste réversible."
       },
       "detail": {
         "title": "Matiere"

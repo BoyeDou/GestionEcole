@@ -147,7 +147,11 @@ public class InscriptionResource {
     @GetMapping("")
     public List<Inscription> getAllInscriptions() {
         LOG.debug("REST request to get all Inscriptions");
-        return inscriptionRepository.findAllWithEagerRelationships();
+        return inscriptionRepository
+            .findAllWithEagerRelationships()
+            .stream()
+            .filter(inscription -> !inscription.isArchive())
+            .toList();
     }
 
     /**
@@ -172,7 +176,11 @@ public class InscriptionResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteInscription(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Inscription : {}", id);
-        inscriptionRepository.deleteById(id);
+        Inscription entity = inscriptionRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        entity.setArchive(true);
+        inscriptionRepository.save(entity);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();

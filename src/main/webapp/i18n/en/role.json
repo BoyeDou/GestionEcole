@@ -10,9 +10,9 @@
       },
       "created": "A new Role is created with identifier {{ param }}",
       "updated": "A Role is updated with identifier {{ param }}",
-      "deleted": "A Role is deleted with identifier {{ param }}",
+      "deleted": "A Role is archived with identifier {{ param }}",
       "delete": {
-        "question": "Are you sure you want to delete Role {{ id }}?"
+        "question": "Are you sure you want to archive Role {{ id }}?"
       },
       "detail": {
         "title": "Role"

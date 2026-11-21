@@ -173,7 +173,11 @@ public class UtilisateurResource {
     @GetMapping("")
     public List<Utilisateur> getAllUtilisateurs() {
         LOG.debug("REST request to get all Utilisateurs");
-        return utilisateurRepository.findAll();
+        return utilisateurRepository
+            .findAll()
+            .stream()
+            .filter(utilisateur -> !utilisateur.isArchive())
+            .toList();
     }
 
     /**
@@ -198,7 +202,11 @@ public class UtilisateurResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUtilisateur(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Utilisateur : {}", id);
-        utilisateurRepository.deleteById(id);
+        Utilisateur entity = utilisateurRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        entity.setArchive(true);
+        utilisateurRepository.save(entity);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();

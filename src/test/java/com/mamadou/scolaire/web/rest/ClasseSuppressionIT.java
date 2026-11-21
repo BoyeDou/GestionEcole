@@ -16,8 +16,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Verifie qu'une classe utilisee par des inscriptions ou l'emploi du temps ne peut
- * pas etre supprimee (message clair au lieu d'une erreur interne).
+ * Verifie qu'une classe est archivee avec ses inscriptions et son emploi du temps,
+ * sans suppression physique.
  */
 @IntegrationTest
 @AutoConfigureMockMvc
@@ -39,7 +39,7 @@ class ClasseSuppressionIT {
 
     @Test
     @Transactional
-    void deleteClasseShouldCascadeEnrollmentsAndSchedule() throws Exception {
+    void deleteClasseShouldArchiveEnrollmentsAndSchedule() throws Exception {
         insertClasse();
         jdbcTemplate.update(
             "insert into inscription (id, dateinscription, annee_scolaire, classe_id) values (?, ?, ?, ?)",
@@ -53,28 +53,37 @@ class ClasseSuppressionIT {
         restClasseMockMvc.perform(delete("/api/classes/{id}", CLASSE_ID)).andExpect(status().isNoContent());
         em.flush();
 
-        assertThat(count("classe", "id", CLASSE_ID)).isZero();
-        assertThat(count("inscription", "classe_id", CLASSE_ID)).isZero();
-        assertThat(count("emploi_du_temps", "classe_id", CLASSE_ID)).isZero();
+        assertThat(count("classe", "id", CLASSE_ID)).isEqualTo(1);
+        assertThat(isArchived("classe", CLASSE_ID)).isTrue();
+        assertThat(count("inscription", "classe_id", CLASSE_ID)).isEqualTo(1);
+        assertThat(isArchived("inscription", INSCRIPTION_ID)).isTrue();
+        assertThat(count("emploi_du_temps", "classe_id", CLASSE_ID)).isEqualTo(1);
+        assertThat(isArchived("emploi_du_temps", EMPLOI_ID)).isTrue();
     }
 
     @Test
     @Transactional
-    void deleteClasseShouldSucceedWhenNotUsed() throws Exception {
+    void deleteClasseShouldArchiveWhenNotUsed() throws Exception {
         insertClasse();
 
         restClasseMockMvc.perform(delete("/api/classes/{id}", CLASSE_ID)).andExpect(status().isNoContent());
         em.flush();
 
-        assertThat(count("classe", "id", CLASSE_ID)).isZero();
+        assertThat(count("classe", "id", CLASSE_ID)).isEqualTo(1);
+        assertThat(isArchived("classe", CLASSE_ID)).isTrue();
     }
 
     private void insertClasse() {
-        jdbcTemplate.update("insert into classe (id, nomclasse) values (?, ?)", CLASSE_ID, "Test suppression");
+        jdbcTemplate.update("insert into classe (id, nomclasse) values (?, ?)", CLASSE_ID, "Test archivage");
     }
 
     private long count(String table, String column, long value) {
         Long count = jdbcTemplate.queryForObject("select count(*) from " + table + " where " + column + " = ?", Long.class, value);
         return count == null ? 0L : count;
+    }
+
+    private boolean isArchived(String table, long id) {
+        Boolean archived = jdbcTemplate.queryForObject("select archive from " + table + " where id = ?", Boolean.class, id);
+        return Boolean.TRUE.equals(archived);
     }
 }

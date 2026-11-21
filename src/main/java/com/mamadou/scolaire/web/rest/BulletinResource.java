@@ -200,7 +200,11 @@ public class BulletinResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBulletin(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Bulletin : {}", id);
-        bulletinRepository.deleteById(id);
+        Bulletin entity = bulletinRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        entity.setArchive(true);
+        bulletinRepository.save(entity);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();

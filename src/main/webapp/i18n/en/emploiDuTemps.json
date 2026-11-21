@@ -31,10 +31,10 @@
     "empty": "No slot for this class. Create the first slot to get started.",
     "hours": "TIME",
     "edit": "Edit",
-    "delete": "Delete",
-    "deleteConfirm": "Delete this timetable slot?",
+    "delete": "Archive",
+    "deleteConfirm": "Archive this timetable slot?",
     "saved": "Slot saved.",
-    "deleted": "Slot deleted.",
+    "deleted": "Slot archived.",
     "loading": "Loading timetables…",
     "loadError": "The timetables could not be loaded.",
     "retry": "Retry",
@@ -43,7 +43,7 @@
       "required": "Fill in the day, times and subject.",
       "order": "The end time must be after the start time.",
       "save": "The slot could not be saved.",
-      "delete": "The slot could not be deleted."
+      "delete": "The slot could not be archived."
     },
     "days": {
       "lundi": "MONDAY",

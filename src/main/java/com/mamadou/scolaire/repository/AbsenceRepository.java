@@ -24,8 +24,4 @@ public interface AbsenceRepository extends JpaRepository<Absence, Long> {
 
     @EntityGraph(attributePaths = { "eleve" })
     List<Absence> findByEleveIdInOrderByDateabsenceDesc(Collection<Long> eleveIds);
-
-    @Modifying
-    @Query("delete from Absence absence where absence.eleve.id = :eleveId")
-    int deleteByEleveId(@Param("eleveId") Long eleveId);
 }

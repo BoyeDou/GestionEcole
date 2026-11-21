@@ -10,9 +10,9 @@
       },
       "created": "Un nouveau Bulletin a été créé avec l'identifiant {{ param }}",
       "updated": "Le Bulletin avec l'identifiant {{ param }} a été mis à jour",
-      "deleted": "Le Bulletin avec l'identifiant {{ param }} a été supprimé",
+      "deleted": "Le Bulletin avec l'identifiant {{ param }} a été archivé",
       "delete": {
-        "question": "Êtes-vous certain de vouloir supprimer le Bulletin {{ id }} ?"
+        "question": "Êtes-vous certain de vouloir archiver le Bulletin {{ id }} ?"
       },
       "detail": {
         "title": "Bulletin"

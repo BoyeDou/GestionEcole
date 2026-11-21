@@ -185,9 +185,13 @@ public class NoteResource {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteNote(@PathVariable("id") Long id) {
-        LOG.debug("REST request to delete Note : {}", id);
-        noteRepository.findById(id).ifPresent(note -> auditService.record("DELETE", "NOTE", id, detailsNote("Suppression", note)));
-        noteRepository.deleteById(id);
+        LOG.debug("REST request to archive Note : {}", id);
+        Note entity = noteRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        entity.setArchive(true);
+        noteRepository.save(entity);
+        auditService.record("ARCHIVE", "NOTE", id, detailsNote("Archivage", entity));
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();

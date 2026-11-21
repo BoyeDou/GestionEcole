@@ -11,15 +11,17 @@ import java.util.HashSet;
 import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.SQLDelete;
 
 /**
  * A Enseignant.
  */
 @Entity
 @Table(name = "enseignant")
+@SQLDelete(sql = "UPDATE enseignant SET archive = true WHERE id = ?")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @SuppressWarnings("common-java:DuplicatedBlocks")
-public class Enseignant implements Serializable {
+public class Enseignant extends AbstractArchivableEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;

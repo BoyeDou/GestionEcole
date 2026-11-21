@@ -142,7 +142,11 @@ public class RoleResource {
     @GetMapping("")
     public List<Role> getAllRoles() {
         LOG.debug("REST request to get all Roles");
-        return roleRepository.findAll();
+        return roleRepository
+            .findAll()
+            .stream()
+            .filter(role -> !role.isArchive())
+            .toList();
     }
 
     /**
@@ -167,7 +171,11 @@ public class RoleResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteRole(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Role : {}", id);
-        roleRepository.deleteById(id);
+        Role entity = roleRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        entity.setArchive(true);
+        roleRepository.save(entity);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();

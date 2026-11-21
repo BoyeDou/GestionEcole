@@ -167,13 +167,13 @@ class AuthorityResourceIT {
 
         long databaseSizeBeforeDelete = getRepositoryCount();
 
-        // Delete the authority
+        // La suppression des autorites techniques est desactivee
         restAuthorityMockMvc
             .perform(delete(ENTITY_API_URL_ID, authority.getName()).accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isNoContent());
+            .andExpect(status().isBadRequest());
 
-        // Validate the database contains one less item
-        assertDecrementedRepositoryCount(databaseSizeBeforeDelete);
+        // Validate the database is unchanged
+        assertSameRepositoryCount(databaseSizeBeforeDelete);
     }
 
     protected long getRepositoryCount() {

@@ -481,8 +481,10 @@ class UserResourceIT {
 
         assertThat(cacheManager.getCache(UserRepository.USERS_BY_LOGIN_CACHE).get(user.getLogin(), User.class)).isNull();
 
-        // Validate the database is empty
-        assertPersistedUsers(users -> assertThat(users).hasSize(databaseSizeBeforeDelete - 1));
+        // Validate the account is kept but deactivated
+        User archived = userRepository.findOneByLogin(user.getLogin()).orElseThrow();
+        assertThat(archived.isActivated()).isFalse();
+        assertPersistedUsers(users -> assertThat(users).hasSize(databaseSizeBeforeDelete));
     }
 
     @Test

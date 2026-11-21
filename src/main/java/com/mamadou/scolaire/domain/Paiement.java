@@ -12,12 +12,16 @@ import java.util.HashSet;
 import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.SQLDelete;
 
 /**
  * A Paiement.
  */
 @Entity
 @Table(name = "paiement")
+@SQLDelete(
+    sql = "UPDATE paiement SET annule = true, date_annulation = CURRENT_TIMESTAMP, motif_annulation = 'Suppression logique' WHERE id = ?"
+)
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @SuppressWarnings("common-java:DuplicatedBlocks")
 public class Paiement implements Serializable {

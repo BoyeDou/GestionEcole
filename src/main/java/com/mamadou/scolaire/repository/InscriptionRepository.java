@@ -21,11 +21,5 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Long> 
     @Query("select inscription from Inscription inscription where inscription.id = :id")
     Optional<Inscription> findOneWithEagerRelationships(@Param("id") Long id);
 
-    @Modifying
-    @Query("delete from Inscription inscription where inscription.eleve.id = :eleveId")
-    int deleteByEleveId(@Param("eleveId") Long eleveId);
-
-    @Modifying
-    @Query("delete from Inscription inscription where inscription.classe.id = :classeId")
-    int deleteByClasseId(@Param("classeId") Long classeId);
+    List<Inscription> findByClasseId(Long classeId);
 }

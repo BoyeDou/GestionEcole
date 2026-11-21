@@ -129,7 +129,11 @@ public class EmploiDuTempsResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEmploiDuTemps(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete EmploiDuTemps : {}", id);
-        emploiDuTempsRepository.deleteById(id);
+        EmploiDuTemps entity = emploiDuTempsRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        entity.setArchive(true);
+        emploiDuTempsRepository.save(entity);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();

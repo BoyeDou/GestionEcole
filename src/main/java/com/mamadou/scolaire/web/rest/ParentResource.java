@@ -175,7 +175,12 @@ public class ParentResource {
     @GetMapping("")
     public List<ParentDTO> getAllParents() {
         LOG.debug("REST request to get all Parents");
-        return parentRepository.findAllByOrderByNomAscPrenomAsc().stream().map(this::toDTO).toList();
+        return parentRepository
+            .findAllByOrderByNomAscPrenomAsc()
+            .stream()
+            .filter(parent -> !parent.isArchive())
+            .map(this::toDTO)
+            .toList();
     }
 
     /**
@@ -193,23 +198,19 @@ public class ParentResource {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteParent(@PathVariable("id") Long id) {
-        LOG.debug("REST request to delete Parent : {}", id);
+        LOG.debug("REST request to archive Parent : {}", id);
         Optional<Parent> parent = parentRepository.findById(id);
         if (parent.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
         Parent entity = parent.orElseThrow();
-        for (Eleve enfant : eleveRepository.findByParentId(id)) {
-            enfant.setParent(null);
-            enfant.setParentLogin(null);
-            eleveRepository.save(enfant);
-        }
         if (entity.getUserLogin() != null) {
-            userService.deleteUser(entity.getUserLogin());
+            userService.deactivateAccount(entity.getUserLogin());
         } else if (entity.getTelephone() != null) {
-            userService.deleteUser(entity.getTelephone());
+            userService.deactivateAccount(entity.getTelephone());
         }
-        parentRepository.delete(entity);
+        entity.setArchive(true);
+        parentRepository.save(entity);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();

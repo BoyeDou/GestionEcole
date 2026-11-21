@@ -165,7 +165,11 @@ public class EnseignantResource {
     @GetMapping("")
     public List<Enseignant> getAllEnseignants() {
         LOG.debug("REST request to get all Enseignants");
-        return enseignantRepository.findAll();
+        return enseignantRepository
+            .findAll()
+            .stream()
+            .filter(enseignant -> !enseignant.isArchive())
+            .toList();
     }
 
     /**
@@ -189,8 +193,15 @@ public class EnseignantResource {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEnseignant(@PathVariable("id") Long id) {
-        LOG.debug("REST request to delete Enseignant : {}", id);
-        enseignantRepository.deleteById(id);
+        LOG.debug("REST request to archive Enseignant : {}", id);
+        Enseignant enseignant = enseignantRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        if (enseignant.getUserLogin() != null) {
+            userService.deactivateAccount(enseignant.getUserLogin());
+        }
+        enseignant.setArchive(true);
+        enseignantRepository.save(enseignant);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();

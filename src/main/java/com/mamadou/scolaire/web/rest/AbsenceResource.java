@@ -2,6 +2,7 @@ package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.Absence;
 import com.mamadou.scolaire.repository.AbsenceRepository;
+import com.mamadou.scolaire.service.AuditService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -37,8 +38,11 @@ public class AbsenceResource {
 
     private final AbsenceRepository absenceRepository;
 
-    public AbsenceResource(AbsenceRepository absenceRepository) {
+    private final AuditService auditService;
+
+    public AbsenceResource(AbsenceRepository absenceRepository, AuditService auditService) {
         this.absenceRepository = absenceRepository;
+        this.auditService = auditService;
     }
 
     /**
@@ -171,7 +175,12 @@ public class AbsenceResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAbsence(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Absence : {}", id);
-        absenceRepository.deleteById(id);
+        Absence entity = absenceRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        entity.setArchive(true);
+        absenceRepository.save(entity);
+        auditService.record("ARCHIVE", "ABSENCE", id, "Archivage de l'absence " + id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();

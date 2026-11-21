@@ -7,15 +7,19 @@ import java.io.Serial;
 import java.io.Serializable;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
 /**
  * A EmploiDuTemps : un creneau de cours pour une classe.
  */
 @Entity
 @Table(name = "emploi_du_temps")
+@SQLDelete(sql = "UPDATE emploi_du_temps SET archive = true WHERE id = ?")
+@SQLRestriction("archive = false")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @SuppressWarnings("common-java:DuplicatedBlocks")
-public class EmploiDuTemps implements Serializable {
+public class EmploiDuTemps extends AbstractArchivableEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
