@@ -9,11 +9,10 @@
       "500": "Internal server error."
     },
     "concurrencyFailure": "Another user modified this data at the same time as you. Your changes were rejected.",
-    "matiereutilisee": "This subject cannot be deleted because it is used by grades or timetable lessons. Remove the related grades and lessons first.",
-    "eleveutilise": "This student cannot be deleted because they have enrollments, grades, payments, report cards or absences. Remove their school data first.",
-    "classeutilisee": "This class cannot be deleted because it has enrollments or timetable lessons. Remove the related enrollments and lessons first.",
     "telephoneinvalide": "The phone number must contain exactly 9 digits.",
     "telephoneexists": "This phone number is already used by another parent or account.",
+    "weakpassword": "The password must contain at least 12 characters, including a letter and a digit, and must not contain your login or name.",
+    "passwordalreadyused": "This password has already been used recently. Choose a password different from the last three.",
     "validation": "Validation error on the server."
   }
 }

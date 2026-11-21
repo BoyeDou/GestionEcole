@@ -7,7 +7,9 @@
         "createLabel": "Create a new student",
         "createOrEditLabel": "Create or edit a student",
         "notFound": "No student found",
-        "inclureArchives": "Show archived students"
+        "inclureArchives": "Show archived students",
+        "previousPage": "Previous",
+        "nextPage": "Next"
       },
       "created": "A new student has been created with identifier {{ param }}",
       "updated": "The student with identifier {{ param }} has been updated",

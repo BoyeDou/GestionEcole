@@ -16,6 +16,7 @@ export default defineConfig(
     },
   },
   { ignores: ['src/main/docker/'] },
+  { ignores: ['e2e/'] },
   { ignores: ['target/classes/static/', 'target/', 'dist/'] },
   eslint.configs.recommended,
   {

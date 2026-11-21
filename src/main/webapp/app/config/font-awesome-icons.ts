@@ -1,6 +1,7 @@
 import {
   faArchive,
   faArrowLeft,
+  faArrowRight,
   faAsterisk,
   faBan,
   faBars,
@@ -48,6 +49,7 @@ import {
 export const fontAwesomeIcons = [
   faArchive,
   faArrowLeft,
+  faArrowRight,
   faAsterisk,
   faBan,
   faBars,

@@ -3,6 +3,8 @@ package com.mamadou.scolaire.repository;
 import com.mamadou.scolaire.domain.Eleve;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.stereotype.Repository;
 
@@ -21,4 +23,6 @@ public interface EleveRepository extends JpaRepository<Eleve, Long> {
     List<Eleve> findByParentTelephone(String telephone);
 
     List<Eleve> findByParentId(Long parentId);
+
+    Page<Eleve> findByArchiveFalse(Pageable pageable);
 }

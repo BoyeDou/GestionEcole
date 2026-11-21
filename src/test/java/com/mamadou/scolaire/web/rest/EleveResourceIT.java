@@ -4,6 +4,7 @@ import static com.mamadou.scolaire.domain.EleveAsserts.*;
 import static com.mamadou.scolaire.web.rest.TestUtil.createUpdateProxyForBean;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -254,6 +255,19 @@ class EleveResourceIT {
             .andExpect(jsonPath("$.[*].sexe").value(hasItem(DEFAULT_SEXE)))
             .andExpect(jsonPath("$.[*].datnaiss").value(hasItem(DEFAULT_DATNAISS.toString())))
             .andExpect(jsonPath("$.[*].adresse").value(hasItem(DEFAULT_ADRESSE)));
+    }
+
+    @Test
+    @Transactional
+    void getAllElevesWithPagination() throws Exception {
+        insertedEleve = eleveRepository.saveAndFlush(eleve);
+
+        restEleveMockMvc
+            .perform(get(ENTITY_API_URL + "?page=0&size=1&sort=matricule,asc"))
+            .andExpect(status().isOk())
+            .andExpect(header().exists("X-Total-Count"))
+            .andExpect(jsonPath("$", hasSize(1)))
+            .andExpect(jsonPath("$.[0].id").value(eleve.getId().intValue()));
     }
 
     @Test

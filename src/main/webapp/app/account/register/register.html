@@ -68,7 +68,7 @@
 
                 @if (loginRef?.errors?.maxlength) {
                   <small class="form-text text-danger" jhiTranslate="register.messages.validate.login.maxlength"
-                    >Votre nom d&apos;utilisateur ne peut pas contenir plus de 50 caractères.</small
+                    >Votre nom d&apos;utilisateur ne peut pas contenir plus de 100 caractères.</small
                   >
                 }
 
@@ -116,7 +116,7 @@
 
                 @if (emailRef?.errors?.maxlength) {
                   <small class="form-text text-danger" jhiTranslate="global.messages.validate.email.maxlength"
-                    >Votre email ne doit pas comporter plus de 50 caractères.</small
+                    >Votre email ne doit pas comporter plus de 100 caractères.</small
                   >
                 }
               </div>
@@ -157,13 +157,13 @@
 
                 @if (passwordRef?.errors?.minlength) {
                   <small class="form-text text-danger" jhiTranslate="global.messages.validate.newpassword.minlength"
-                    >Votre mot de passe doit comporter au moins 4 caractères.</small
+                    >Votre mot de passe doit comporter au moins 12 caractères.</small
                   >
                 }
 
                 @if (passwordRef?.errors?.maxlength) {
                   <small class="form-text text-danger" jhiTranslate="global.messages.validate.newpassword.maxlength"
-                    >Votre mot de passe ne doit pas comporter plus de 50 caractères.</small
+                    >Votre mot de passe ne doit pas comporter plus de 100 caractères.</small
                   >
                 }
               </div>
@@ -208,13 +208,13 @@
 
                 @if (confirmPasswordRef?.errors?.minlength) {
                   <small class="form-text text-danger" jhiTranslate="global.messages.validate.confirmpassword.minlength"
-                    >Votre confirmation du mot de passe doit comporter au moins 4 caractères.</small
+                    >Votre confirmation du mot de passe doit comporter au moins 12 caractères.</small
                   >
                 }
 
                 @if (confirmPasswordRef?.errors?.maxlength) {
                   <small class="form-text text-danger" jhiTranslate="global.messages.validate.confirmpassword.maxlength"
-                    >Votre confirmation du mot de passe ne doit pas comporter plus de 50 caractères.</small
+                    >Votre confirmation du mot de passe ne doit pas comporter plus de 100 caractères.</small
                   >
                 }
               </div>

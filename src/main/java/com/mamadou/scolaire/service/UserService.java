@@ -2,8 +2,10 @@ package com.mamadou.scolaire.service;
 
 import com.mamadou.scolaire.config.Constants;
 import com.mamadou.scolaire.domain.Authority;
+import com.mamadou.scolaire.domain.PasswordHistory;
 import com.mamadou.scolaire.domain.User;
 import com.mamadou.scolaire.repository.AuthorityRepository;
+import com.mamadou.scolaire.repository.PasswordHistoryRepository;
 import com.mamadou.scolaire.repository.UserRepository;
 import com.mamadou.scolaire.security.AuthoritiesConstants;
 import com.mamadou.scolaire.security.SecurityUtils;
@@ -43,16 +45,24 @@ public class UserService {
 
     private final CacheManager cacheManager;
 
+    private final PasswordPolicyService passwordPolicyService;
+
+    private final PasswordHistoryRepository passwordHistoryRepository;
+
     public UserService(
         UserRepository userRepository,
         PasswordEncoder passwordEncoder,
         AuthorityRepository authorityRepository,
-        CacheManager cacheManager
+        CacheManager cacheManager,
+        PasswordPolicyService passwordPolicyService,
+        PasswordHistoryRepository passwordHistoryRepository
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authorityRepository = authorityRepository;
         this.cacheManager = cacheManager;
+        this.passwordPolicyService = passwordPolicyService;
+        this.passwordHistoryRepository = passwordHistoryRepository;
     }
 
     public Optional<User> activateRegistration(String key) {
@@ -76,12 +86,16 @@ public class UserService {
             .findOneByResetKey(key)
             .filter(user -> user.getResetDate().isAfter(Instant.now().minus(1, ChronoUnit.DAYS)))
             .map(user -> {
-                user.setPassword(passwordEncoder.encode(newPassword));
+                passwordPolicyService.validate(newPassword, user);
+                verifierHistorique(user, newPassword);
+                String encryptedPassword = passwordEncoder.encode(newPassword);
+                user.setPassword(encryptedPassword);
                 user.setFailedLoginAttempts(0);
                 user.setLockedUntil(null);
                 user.setMustChangePassword(false);
                 user.setResetKey(null);
                 user.setResetDate(null);
+                enregistrerHistorique(user, encryptedPassword);
                 this.clearUserCaches(user);
                 return user;
             });
@@ -154,7 +168,9 @@ public class UserService {
         Set<Authority> authorities = new HashSet<>();
         authorityRepository.findById(AuthoritiesConstants.USER).ifPresent(authorities::add);
         newUser.setAuthorities(authorities);
+        passwordPolicyService.validate(password, newUser);
         userRepository.save(newUser);
+        enregistrerHistorique(newUser, encryptedPassword);
         this.clearUserCaches(newUser);
         LOG.debug("Created Information for User: {}", newUser);
         return newUser;
@@ -202,6 +218,7 @@ public class UserService {
             user.setAuthorities(authorities);
         }
         userRepository.save(user);
+        enregistrerHistorique(user, user.getPassword());
         this.clearUserCaches(user);
         LOG.debug("Created Information for User: {}", user);
         return user;
@@ -243,6 +260,7 @@ public class UserService {
                     );
                 user.setAuthorities(authorities);
                 userRepository.save(user);
+                enregistrerHistorique(user, user.getPassword());
                 this.clearUserCaches(user);
                 LOG.debug("Created account for {} with authority {}", normalisedLogin, authority);
                 return user;
@@ -398,6 +416,8 @@ public class UserService {
                 if (!passwordEncoder.matches(currentClearTextPassword, currentEncryptedPassword)) {
                     throw new InvalidPasswordException();
                 }
+                passwordPolicyService.validate(newPassword, user);
+                verifierHistorique(user, newPassword);
                 String encryptedPassword = passwordEncoder.encode(newPassword);
                 user.setPassword(encryptedPassword);
                 user.setFailedLoginAttempts(0);
@@ -406,6 +426,7 @@ public class UserService {
                 if (recoveryEmail != null && !recoveryEmail.isBlank()) {
                     user.setRecoveryEmail(recoveryEmail.trim().toLowerCase(Locale.ROOT));
                 }
+                enregistrerHistorique(user, encryptedPassword);
                 this.clearUserCaches(user);
                 LOG.debug("Changed password for User: {}", user);
             });
@@ -454,6 +475,30 @@ public class UserService {
     @Transactional(readOnly = true)
     public List<String> getAuthorities() {
         return authorityRepository.findAll().stream().map(Authority::getName).toList();
+    }
+
+    private void verifierHistorique(User user, String newPassword) {
+        if (user.getId() == null) {
+            return;
+        }
+        boolean dejaUtilise = passwordHistoryRepository
+            .findTop3ByUserIdOrderByCreatedDateDesc(user.getId())
+            .stream()
+            .anyMatch(history -> passwordEncoder.matches(newPassword, history.getPasswordHash()));
+        if (dejaUtilise) {
+            throw new PasswordAlreadyUsedException();
+        }
+    }
+
+    private void enregistrerHistorique(User user, String passwordHash) {
+        if (user.getId() == null || passwordHash == null) {
+            return;
+        }
+        PasswordHistory history = new PasswordHistory();
+        history.setUserId(user.getId());
+        history.setPasswordHash(passwordHash);
+        history.setCreatedDate(Instant.now());
+        passwordHistoryRepository.save(history);
     }
 
     private void clearUserCaches(User user) {

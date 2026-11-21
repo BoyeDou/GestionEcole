@@ -9,6 +9,7 @@ import com.mamadou.scolaire.service.AuditService;
 import com.mamadou.scolaire.service.MatriculeGenerator;
 import com.mamadou.scolaire.service.UserService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
+import com.mamadou.scolaire.web.rest.support.PageRequestFactory;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
@@ -17,10 +18,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -38,6 +42,8 @@ public class EleveResource {
     private static final Logger LOG = LoggerFactory.getLogger(EleveResource.class);
 
     private static final String ENTITY_NAME = "eleve";
+
+    private static final Set<String> SORTABLE_PROPERTIES = Set.of("id", "matricule", "prenom", "nom", "sexe", "datnaiss");
 
     @Value("${jhipster.clientApp.name:gestionEcole}")
     private String applicationName;
@@ -183,19 +189,35 @@ public class EleveResource {
     /**
      * {@code GET  /eleves} : get all the Eleves.
      *
+     * <p>Sans parametre de pagination, la liste complete est renvoyee afin de
+     * rester compatible avec les usages existants. Avec {@code page} ou
+     * {@code size}, une page est renvoyee et le total est expose dans l'en-tete
+     * {@code X-Total-Count}.</p>
+     *
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Eleves in body.
      */
     @GetMapping("")
-    public List<Eleve> getAllEleves(@RequestParam(name = "inclureArchives", defaultValue = "false") boolean inclureArchives) {
-        LOG.debug("REST request to get all Eleves (inclureArchives={})", inclureArchives);
-        if (inclureArchives) {
-            return eleveRepository.findAll();
+    public ResponseEntity<List<Eleve>> getAllEleves(
+        @RequestParam(name = "inclureArchives", defaultValue = "false") boolean inclureArchives,
+        @RequestParam(name = "page", required = false) Integer page,
+        @RequestParam(name = "size", required = false) Integer size,
+        @RequestParam(name = "sort", required = false) List<String> sort
+    ) {
+        LOG.debug("REST request to get all Eleves (inclureArchives={}, page={}, size={})", inclureArchives, page, size);
+        if (!PageRequestFactory.isPaginationRequested(page, size)) {
+            List<Eleve> eleves = inclureArchives
+                ? eleveRepository.findAll()
+                : eleveRepository
+                      .findAll()
+                      .stream()
+                      .filter(eleve -> !eleve.isArchive())
+                      .toList();
+            return ResponseEntity.ok(eleves);
         }
-        return eleveRepository
-            .findAll()
-            .stream()
-            .filter(eleve -> !eleve.isArchive())
-            .toList();
+
+        var pageable = PageRequestFactory.build(page, size, sort, SORTABLE_PROPERTIES, Sort.by("id").ascending());
+        Page<Eleve> result = inclureArchives ? eleveRepository.findAll(pageable) : eleveRepository.findByArchiveFalse(pageable);
+        return ResponseEntity.ok().header("X-Total-Count", String.valueOf(result.getTotalElements())).body(result.getContent());
     }
 
     /**

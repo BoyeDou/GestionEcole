@@ -9,11 +9,10 @@
       "500": "Erreur interne du serveur."
     },
     "concurrencyFailure": "Un autre utilisateur a modifié ces données en même temps que vous. Vos changements n'ont pas été sauvegardés.",
-    "matiereutilisee": "Impossible de supprimer cette matière : elle est utilisée par des notes ou des cours de l'emploi du temps. Supprimez d'abord les notes et les cours associés.",
     "telephoneinvalide": "Le numéro de téléphone doit contenir exactement 9 chiffres.",
     "telephoneexists": "Ce numéro de téléphone est déjà utilisé par un autre parent ou compte.",
-    "eleveutilise": "Impossible de supprimer cet élève : il possède des inscriptions, notes, paiements, bulletins ou absences. Supprimez d'abord ses données scolaires.",
-    "classeutilisee": "Impossible de supprimer cette classe : elle possède des inscriptions ou des cours dans l'emploi du temps. Supprimez d'abord les inscriptions et les cours associés.",
+    "weakpassword": "Le mot de passe doit contenir au moins 12 caractères, dont une lettre et un chiffre, sans reprendre votre identifiant ou votre nom.",
+    "passwordalreadyused": "Ce mot de passe a déjà été utilisé récemment. Choisissez un mot de passe différent des trois derniers.",
     "validation": "Erreur de validation côté serveur."
   }
 }

@@ -131,5 +131,31 @@
         </tbody>
       </table>
     </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <span class="text-muted" data-cy="paginationInfo">Page {{ page() + 1 }}</span>
+      <div class="btn-group">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          data-cy="previousPageButton"
+          (click)="previousPage()"
+          [disabled]="page() === 0 || isLoading()"
+        >
+          <fa-icon icon="arrow-left" />
+          <span jhiTranslate="gestionEcoleApp.paiement.home.previousPage">Précédent</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          data-cy="nextPageButton"
+          (click)="nextPage()"
+          [disabled]="!hasNext() || isLoading()"
+        >
+          <span jhiTranslate="gestionEcoleApp.paiement.home.nextPage">Suivant</span>
+          <fa-icon icon="arrow-right" />
+        </button>
+      </div>
+    </div>
   }
 </div>

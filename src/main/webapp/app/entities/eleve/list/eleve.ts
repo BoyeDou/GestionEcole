@@ -1,4 +1,4 @@
-import { Component, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
 
@@ -36,6 +36,9 @@ import { EleveService } from '../service/eleve.service';
 export class Eleve implements OnInit {
   subscription: Subscription | null = null;
   readonly eleves = signal<IEleve[]>([]);
+  readonly page = signal(0);
+  readonly pageSize = 20;
+  readonly hasNext = computed(() => this.eleves().length >= this.pageSize);
   inclureArchives = false;
 
   sortState = sortStateSignal({});
@@ -99,7 +102,27 @@ export class Eleve implements OnInit {
     this.queryBackend();
   }
 
+  resetPage(): void {
+    this.page.set(0);
+    this.load();
+  }
+
+  previousPage(): void {
+    if (this.page() > 0) {
+      this.page.update(value => value - 1);
+      this.load();
+    }
+  }
+
+  nextPage(): void {
+    if (this.hasNext()) {
+      this.page.update(value => value + 1);
+      this.load();
+    }
+  }
+
   navigateToWithComponentValues(event: SortState): void {
+    this.page.set(0);
     this.handleNavigation(event);
   }
 
@@ -120,6 +143,8 @@ export class Eleve implements OnInit {
     const queryObject: any = {
       sort: this.sortService.buildSortParam(this.sortState()),
       inclureArchives: this.inclureArchives,
+      page: this.page(),
+      size: this.pageSize,
     };
     this.eleveService.elevesParams.set(queryObject);
   }

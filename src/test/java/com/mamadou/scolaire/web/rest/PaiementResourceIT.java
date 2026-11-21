@@ -4,6 +4,7 @@ import static com.mamadou.scolaire.domain.PaiementAsserts.*;
 import static com.mamadou.scolaire.web.rest.TestUtil.createUpdateProxyForBean;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -196,6 +197,19 @@ class PaiementResourceIT {
             .andExpect(jsonPath("$.[*].datepaiement").value(hasItem(DEFAULT_DATEPAIEMENT.toString())))
             .andExpect(jsonPath("$.[*].modepaiement").value(hasItem(DEFAULT_MODEPAIEMENT)))
             .andExpect(jsonPath("$.[*].libelle").value(hasItem(DEFAULT_LIBELLE)));
+    }
+
+    @Test
+    @Transactional
+    void getAllPaiementsWithPagination() throws Exception {
+        insertedPaiement = paiementRepository.saveAndFlush(paiement);
+
+        restPaiementMockMvc
+            .perform(get(ENTITY_API_URL + "?page=0&size=1&sort=datepaiement,asc"))
+            .andExpect(status().isOk())
+            .andExpect(header().exists("X-Total-Count"))
+            .andExpect(jsonPath("$", hasSize(1)))
+            .andExpect(jsonPath("$.[0].id").value(paiement.getId().intValue()));
     }
 
     @Test

@@ -97,6 +97,13 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         if (
             ex instanceof com.mamadou.scolaire.service.InvalidPasswordException
         ) return (ProblemDetailWithCause) new InvalidPasswordException().getBody();
+        if (
+            ex instanceof com.mamadou.scolaire.service.PasswordPolicyException passwordPolicyException
+        ) return (ProblemDetailWithCause) new BadRequestAlertException(
+            passwordPolicyException.getMessage(),
+            "account",
+            passwordPolicyException.getErrorKey()
+        ).getBody();
 
         if (
             ex instanceof ErrorResponseException exp && exp.getBody() instanceof ProblemDetailWithCause problemDetailWithCause

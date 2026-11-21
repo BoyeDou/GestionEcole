@@ -6,7 +6,9 @@
         "refreshListLabel": "Actualiser la liste",
         "createLabel": "Créer un nouveau Paiement",
         "createOrEditLabel": "Créer ou éditer un Paiement",
-        "notFound": "Aucun Paiement trouvé"
+        "notFound": "Aucun Paiement trouvé",
+        "previousPage": "Précédent",
+        "nextPage": "Suivant"
       },
       "created": "Un nouveau Paiement a été créé avec l'identifiant {{ param }}",
       "updated": "Le Paiement avec l'identifiant {{ param }} a été mis à jour",

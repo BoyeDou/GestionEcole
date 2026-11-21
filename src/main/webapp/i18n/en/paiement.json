@@ -6,7 +6,9 @@
         "refreshListLabel": "Refresh list",
         "createLabel": "Create a new Paiement",
         "createOrEditLabel": "Create or edit a Paiement",
-        "notFound": "No Paiements found"
+        "notFound": "No Paiements found",
+        "previousPage": "Previous",
+        "nextPage": "Next"
       },
       "created": "A new Paiement is created with identifier {{ param }}",
       "updated": "A Paiement is updated with identifier {{ param }}",

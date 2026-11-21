@@ -23,19 +23,18 @@ export default class Password {
   readonly showCurrentPassword = signal(false);
   readonly showNewPassword = signal(false);
   readonly showConfirmPassword = signal(false);
-  private readonly accountService = inject(AccountService);
-  readonly account = this.accountService.account;
+  readonly account = inject(AccountService).account;
   /** Vrai lorsque le changement est impose par la politique de securite. */
   readonly forcedChange = computed(() => this.account()?.mustChangePassword === true);
   passwordForm = new FormGroup({
     currentPassword: new FormControl('', { nonNullable: true, validators: Validators.required }),
     newPassword: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(4), Validators.maxLength(50)],
+      validators: [Validators.required, Validators.minLength(12), Validators.maxLength(100)],
     }),
     confirmPassword: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(4), Validators.maxLength(50)],
+      validators: [Validators.required, Validators.minLength(12), Validators.maxLength(100)],
     }),
     recoveryEmail: new FormControl('', {
       nonNullable: true,
@@ -43,6 +42,7 @@ export default class Password {
     }),
   });
 
+  private readonly accountService = inject(AccountService);
   private readonly passwordService = inject(PasswordService);
   private readonly router = inject(Router);
 
@@ -70,7 +70,9 @@ export default class Password {
           if (this.forcedChange()) {
             // Le serveur a leve l'obligation : on rafraichit le compte puis on
             // redirige vers l'espace de l'utilisateur.
-            this.accountService.identity(true).subscribe(() => this.router.navigate(['/']));
+            this.accountService.identity(true).subscribe(() => {
+              this.router.navigate(['/']);
+            });
           }
         },
         error: () => this.error.set(true),
