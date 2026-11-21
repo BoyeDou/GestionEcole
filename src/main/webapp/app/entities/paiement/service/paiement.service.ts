@@ -92,6 +92,12 @@ export class PaiementService extends PaiementsService {
     return this.http.delete<undefined>(`${this.resourceUrl}/${encodeURIComponent(id)}`);
   }
 
+  annuler(id: number, motif: string): Observable<IPaiement> {
+    return this.http
+      .put<RestPaiement>(`${this.resourceUrl}/${encodeURIComponent(id)}/annuler`, { motif })
+      .pipe(map(res => this.convertResponseFromServer(res)));
+  }
+
   factures(matricule: string): Observable<IFacturesEleve> {
     return this.http.get<IFacturesEleve>(`${this.resourceUrl}/factures`, { params: { matricule } });
   }

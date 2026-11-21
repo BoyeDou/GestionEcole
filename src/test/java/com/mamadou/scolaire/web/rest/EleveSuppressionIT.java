@@ -1,8 +1,12 @@
 package com.mamadou.scolaire.web.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.mamadou.scolaire.IntegrationTest;
@@ -72,6 +76,24 @@ class EleveSuppressionIT {
         em.flush();
 
         assertThat(isArchived()).isFalse();
+    }
+
+    @Test
+    @Transactional
+    void listShouldHideArchivedByDefaultAndIncludeThemOnRequest() throws Exception {
+        insertEleve();
+        jdbcTemplate.update("update eleve set archive = true where id = ?", ELEVE_ID);
+
+        restEleveMockMvc
+            .perform(get("/api/eleves"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(not(containsString("\"id\":" + ELEVE_ID))));
+
+        restEleveMockMvc
+            .perform(get("/api/eleves").param("inclureArchives", "true"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("\"id\":" + ELEVE_ID)))
+            .andExpect(content().string(containsString("\"archive\":true")));
     }
 
     private boolean isArchived() {

@@ -1,0 +1,45 @@
+{
+  "audit": {
+    "title": "Journal d'audit",
+    "subtitle": "Historique des actions sensibles réalisées sur la plateforme.",
+    "filters": {
+      "login": "Utilisateur",
+      "action": "Action",
+      "entityType": "Entité",
+      "all": "Toutes",
+      "search": "Rechercher",
+      "reset": "Réinitialiser"
+    },
+    "table": {
+      "date": "Date",
+      "login": "Utilisateur",
+      "action": "Action",
+      "entity": "Entité",
+      "entityId": "ID",
+      "details": "Détails",
+      "ip": "Adresse IP"
+    },
+    "actions": {
+      "CREATE": "Création",
+      "UPDATE": "Modification",
+      "DELETE": "Suppression",
+      "ARCHIVE": "Archivage",
+      "RESTORE": "Restauration",
+      "CANCEL": "Annulation"
+    },
+    "entities": {
+      "ELEVE": "Élève",
+      "PAIEMENT": "Paiement",
+      "NOTE": "Note",
+      "UTILISATEUR": "Utilisateur",
+      "PARENT": "Parent",
+      "BULLETIN": "Bulletin"
+    },
+    "empty": "Aucun événement d'audit.",
+    "error": "Impossible de charger le journal d'audit.",
+    "loading": "Chargement...",
+    "total": "{{count}} événement(s)",
+    "previous": "Précédent",
+    "next": "Suivant"
+  }
+}

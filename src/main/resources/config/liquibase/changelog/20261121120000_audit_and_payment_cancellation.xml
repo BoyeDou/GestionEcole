@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <!-- Annulation des paiements : le paiement est conserve pour la tracabilite. -->
+    <changeSet id="20261121120000-1" author="dou-school">
+        <addColumn tableName="paiement">
+            <column name="annule" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="motif_annulation" type="varchar(500)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="date_annulation" type="timestamp">
+                <constraints nullable="true"/>
+            </column>
+            <column name="annule_par" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <!-- Journal d'audit metier. -->
+    <changeSet id="20261121120000-2" author="dou-school">
+        <createTable tableName="audit_event">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="event_date" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="login" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="action" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="entity_type" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="entity_id" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="details" type="varchar(2000)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="ip_address" type="varchar(45)">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+        <createIndex tableName="audit_event" indexName="idx_audit_event_date">
+            <column name="event_date"/>
+        </createIndex>
+        <createIndex tableName="audit_event" indexName="idx_audit_event_login">
+            <column name="login"/>
+        </createIndex>
+        <createIndex tableName="audit_event" indexName="idx_audit_event_action">
+            <column name="action"/>
+        </createIndex>
+        <createIndex tableName="audit_event" indexName="idx_audit_event_entity_type">
+            <column name="entity_type"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

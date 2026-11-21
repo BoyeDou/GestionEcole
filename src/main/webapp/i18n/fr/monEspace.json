@@ -33,6 +33,7 @@
       "absences": "Absences",
       "noAbsences": "Aucune absence enregistrée pour cet élève.",
       "payments": "Paiements",
+      "audit": "Journal d'audit",
       "timetable": "Emploi du temps",
       "accountsTitle": "Gestion des comptes",
       "accountsText": "Vous êtes le seul à pouvoir créer les comptes des professeurs, élèves et parents.",

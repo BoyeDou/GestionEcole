@@ -18,6 +18,7 @@ export interface IEleve {
   userLogin?: string | null;
   parentLogin?: string | null;
   parent?: IEleveParent | null;
+  archive?: boolean | null;
 }
 
 export type NewEleve = Omit<IEleve, 'id'> & { id: null };

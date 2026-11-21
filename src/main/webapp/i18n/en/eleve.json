@@ -6,11 +6,14 @@
         "refreshListLabel": "Refresh list",
         "createLabel": "Create a new student",
         "createOrEditLabel": "Create or edit a student",
-        "notFound": "No student found"
+        "notFound": "No student found",
+        "inclureArchives": "Show archived students"
       },
       "created": "A new student has been created with identifier {{ param }}",
       "updated": "The student with identifier {{ param }} has been updated",
       "deleted": "The student with identifier {{ param }} has been archived",
+      "archive": "Archived",
+      "restaurer": "Restore",
       "delete": {
         "title": "Archive confirmation",
         "question": "Are you sure you want to archive the student {{ id }}?",

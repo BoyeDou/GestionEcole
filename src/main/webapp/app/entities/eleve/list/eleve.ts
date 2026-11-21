@@ -36,6 +36,7 @@ import { EleveService } from '../service/eleve.service';
 export class Eleve implements OnInit {
   subscription: Subscription | null = null;
   readonly eleves = signal<IEleve[]>([]);
+  inclureArchives = false;
 
   sortState = sortStateSignal({});
 
@@ -90,6 +91,10 @@ export class Eleve implements OnInit {
       .subscribe();
   }
 
+  restaurer(eleve: IEleve): void {
+    this.eleveService.restaurer(eleve.id).subscribe(() => this.load());
+  }
+
   load(): void {
     this.queryBackend();
   }
@@ -114,6 +119,7 @@ export class Eleve implements OnInit {
   protected queryBackend(): void {
     const queryObject: any = {
       sort: this.sortService.buildSortParam(this.sortState()),
+      inclureArchives: this.inclureArchives,
     };
     this.eleveService.elevesParams.set(queryObject);
   }

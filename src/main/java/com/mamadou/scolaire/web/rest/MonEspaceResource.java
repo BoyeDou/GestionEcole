@@ -131,7 +131,10 @@ public class MonEspaceResource {
                 enseignantRepository.count(),
                 classeRepository.count(),
                 noteRepository.count(),
-                paiementRepository.count(),
+                paiements
+                    .stream()
+                    .filter(p -> !p.isAnnule())
+                    .count(),
                 publications
             );
         }
@@ -448,7 +451,11 @@ public class MonEspaceResource {
             classes.stream().map(this::toClasseInfo).toList(),
             eleves.stream().map(this::toEleveInfo).toList(),
             notes.stream().map(this::toNoteInfo).toList(),
-            paiements.stream().map(this::toPaiementInfo).toList(),
+            paiements
+                .stream()
+                .filter(p -> !p.isAnnule())
+                .map(this::toPaiementInfo)
+                .toList(),
             cours.stream().map(this::toCoursInfo).toList(),
             absences.stream().map(this::toAbsenceInfo).toList(),
             classesDetail(classes, eleves, cours),
@@ -621,7 +628,7 @@ public class MonEspaceResource {
     private List<PaiementEleve> paiementsParEleve(Collection<Eleve> eleves, List<Paiement> paiements) {
         Map<Long, List<Paiement>> paiementsParEleve = new HashMap<>();
         for (Paiement paiement : paiements) {
-            if (paiement.getEleve() != null && paiement.getEleve().getId() != null) {
+            if (!paiement.isAnnule() && paiement.getEleve() != null && paiement.getEleve().getId() != null) {
                 paiementsParEleve.computeIfAbsent(paiement.getEleve().getId(), key -> new ArrayList<>()).add(paiement);
             }
         }

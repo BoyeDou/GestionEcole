@@ -1,0 +1,97 @@
+@if (error()) {
+  <div class="alert alert-danger" role="alert" jhiTranslate="audit.error">Impossible de charger le journal d'audit.</div>
+}
+
+<div class="card">
+  <div class="card-body">
+    <h2 class="mb-1" jhiTranslate="audit.title">Journal d'audit</h2>
+    <p class="text-muted mb-4" jhiTranslate="audit.subtitle">Historique des actions sensibles réalisées sur la plateforme.</p>
+
+    <form class="row g-2 mb-4" (ngSubmit)="load(true)">
+      <div class="col-md-3">
+        <label class="form-label" for="audit-login" jhiTranslate="audit.filters.login">Utilisateur</label>
+        <input class="form-control" id="audit-login" name="login" [(ngModel)]="login" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="audit-action" jhiTranslate="audit.filters.action">Action</label>
+        <select class="form-select" id="audit-action" name="action" [(ngModel)]="action">
+          <option value="" jhiTranslate="audit.filters.all">Toutes</option>
+          <option value="CREATE" jhiTranslate="audit.actions.CREATE">Création</option>
+          <option value="UPDATE" jhiTranslate="audit.actions.UPDATE">Modification</option>
+          <option value="DELETE" jhiTranslate="audit.actions.DELETE">Suppression</option>
+          <option value="ARCHIVE" jhiTranslate="audit.actions.ARCHIVE">Archivage</option>
+          <option value="RESTORE" jhiTranslate="audit.actions.RESTORE">Restauration</option>
+          <option value="CANCEL" jhiTranslate="audit.actions.CANCEL">Annulation</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="audit-entity" jhiTranslate="audit.filters.entityType">Entité</label>
+        <select class="form-select" id="audit-entity" name="entityType" [(ngModel)]="entityType">
+          <option value="" jhiTranslate="audit.filters.all">Toutes</option>
+          <option value="ELEVE" jhiTranslate="audit.entities.ELEVE">Élève</option>
+          <option value="PAIEMENT" jhiTranslate="audit.entities.PAIEMENT">Paiement</option>
+          <option value="NOTE" jhiTranslate="audit.entities.NOTE">Note</option>
+          <option value="UTILISATEUR" jhiTranslate="audit.entities.UTILISATEUR">Utilisateur</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary me-2" [disabled]="loading()">
+          {{ 'audit.filters.search' | translate }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" (click)="reset()">
+          {{ 'audit.filters.reset' | translate }}
+        </button>
+      </div>
+    </form>
+
+    @if (loading()) {
+      <div class="text-muted" jhiTranslate="audit.loading">Chargement...</div>
+    } @else if (events().length === 0) {
+      <div class="alert alert-warning" jhiTranslate="audit.empty">Aucun événement d'audit.</div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle">
+          <thead>
+            <tr>
+              <th scope="col" jhiTranslate="audit.table.date">Date</th>
+              <th scope="col" jhiTranslate="audit.table.login">Utilisateur</th>
+              <th scope="col" jhiTranslate="audit.table.action">Action</th>
+              <th scope="col" jhiTranslate="audit.table.entity">Entité</th>
+              <th scope="col" jhiTranslate="audit.table.entityId">ID</th>
+              <th scope="col" jhiTranslate="audit.table.details">Détails</th>
+              <th scope="col" jhiTranslate="audit.table.ip">Adresse IP</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (event of events(); track event.id) {
+              <tr>
+                <td class="text-nowrap">{{ event.eventDate | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+                <td>{{ event.login ?? '—' }}</td>
+                <td>
+                  <span [class]="'badge ' + actionClass(event.action)">{{ actionKey(event.action) | translate }}</span>
+                </td>
+                <td>{{ entityKey(event.entityType) | translate }}</td>
+                <td>{{ event.entityId ?? '—' }}</td>
+                <td class="audit-details">{{ event.details ?? '—' }}</td>
+                <td class="text-nowrap">{{ event.ipAddress ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mt-3">
+        <small class="text-muted">{{ 'audit.total' | translate: { count: totalElements() } }}</small>
+        <div class="btn-group">
+          <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="page() === 0" (click)="previous()">
+            {{ 'audit.previous' | translate }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" disabled>{{ page() + 1 }} / {{ totalPages() }}</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="page() + 1 >= totalPages()" (click)="next()">
+            {{ 'audit.next' | translate }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

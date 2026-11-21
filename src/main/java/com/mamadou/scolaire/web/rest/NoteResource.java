@@ -2,6 +2,7 @@ package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.Note;
 import com.mamadou.scolaire.repository.NoteRepository;
+import com.mamadou.scolaire.service.AuditService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -37,8 +38,11 @@ public class NoteResource {
 
     private final NoteRepository noteRepository;
 
-    public NoteResource(NoteRepository noteRepository) {
+    private final AuditService auditService;
+
+    public NoteResource(NoteRepository noteRepository, AuditService auditService) {
         this.noteRepository = noteRepository;
+        this.auditService = auditService;
     }
 
     /**
@@ -56,6 +60,7 @@ public class NoteResource {
         }
         note.setTypenote(normaliserTypeNote(note.getTypenote()));
         note = noteRepository.save(note);
+        auditService.record("CREATE", "NOTE", note.getId(), detailsNote("Creation", note));
         return ResponseEntity.created(new URI("/api/notes/" + note.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, note.getId().toString()))
             .body(note);
@@ -88,6 +93,7 @@ public class NoteResource {
 
         note.setTypenote(normaliserTypeNote(note.getTypenote()));
         note = noteRepository.save(note);
+        auditService.record("UPDATE", "NOTE", note.getId(), detailsNote("Modification", note));
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, note.getId().toString()))
             .body(note);
@@ -139,6 +145,7 @@ public class NoteResource {
                 return existingNote;
             })
             .map(noteRepository::save);
+        result.ifPresent(saved -> auditService.record("UPDATE", "NOTE", saved.getId(), detailsNote("Modification", saved)));
 
         return ResponseUtil.wrapOrNotFound(
             result,
@@ -179,6 +186,7 @@ public class NoteResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteNote(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Note : {}", id);
+        noteRepository.findById(id).ifPresent(note -> auditService.record("DELETE", "NOTE", id, detailsNote("Suppression", note)));
         noteRepository.deleteById(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
@@ -196,5 +204,11 @@ public class NoteResource {
      */
     private String normaliserTypeNote(String typenote) {
         return typenote != null && "Composition".equalsIgnoreCase(typenote.trim()) ? "Composition" : "Devoir";
+    }
+
+    private String detailsNote(String prefixe, Note note) {
+        String matricule = note.getEleve() == null ? null : note.getEleve().getMatricule();
+        String matiere = note.getMatiere() == null ? null : note.getMatiere().getNommatiere();
+        return prefixe + " - eleve " + matricule + " - matiere " + matiere + " - valeur " + note.getValeur();
     }
 }

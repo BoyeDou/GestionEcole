@@ -4,12 +4,15 @@ import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.domain.Paiement;
 import com.mamadou.scolaire.repository.EleveRepository;
 import com.mamadou.scolaire.repository.PaiementRepository;
+import com.mamadou.scolaire.security.SecurityUtils;
+import com.mamadou.scolaire.service.AuditService;
 import com.mamadou.scolaire.service.FactureService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -46,9 +49,12 @@ public class PaiementResource {
 
     private final EleveRepository eleveRepository;
 
-    public PaiementResource(PaiementRepository paiementRepository, EleveRepository eleveRepository) {
+    private final AuditService auditService;
+
+    public PaiementResource(PaiementRepository paiementRepository, EleveRepository eleveRepository, AuditService auditService) {
         this.paiementRepository = paiementRepository;
         this.eleveRepository = eleveRepository;
+        this.auditService = auditService;
     }
 
     /**
@@ -66,7 +72,12 @@ public class PaiementResource {
         }
         appliquerFacture(paiement);
         verifierFactureNonPayee(paiement, null);
+        paiement.setAnnule(false);
+        paiement.setMotifAnnulation(null);
+        paiement.setDateAnnulation(null);
+        paiement.setAnnulePar(null);
         paiement = paiementRepository.save(paiement);
+        auditService.record("CREATE", "PAIEMENT", paiement.getId(), detailsPaiement("Creation", paiement));
         return ResponseEntity.created(new URI("/api/paiements/" + paiement.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, paiement.getId().toString()))
             .body(paiement);
@@ -98,10 +109,15 @@ public class PaiementResource {
         if (!paiementRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
+        Paiement existant = paiementRepository.findById(id).orElseThrow();
+        if (existant.isAnnule()) {
+            throw new BadRequestAlertException("Un paiement annule ne peut plus etre modifie", ENTITY_NAME, "paiementannule");
+        }
 
         appliquerFacture(paiement);
         verifierFactureNonPayee(paiement, id);
         paiement = paiementRepository.save(paiement);
+        auditService.record("UPDATE", "PAIEMENT", paiement.getId(), detailsPaiement("Modification", paiement));
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, paiement.getId().toString()))
             .body(paiement);
@@ -138,6 +154,9 @@ public class PaiementResource {
         Optional<Paiement> result = paiementRepository
             .findById(paiement.getId())
             .map(existingPaiement -> {
+                if (existingPaiement.isAnnule()) {
+                    throw new BadRequestAlertException("Un paiement annule ne peut plus etre modifie", ENTITY_NAME, "paiementannule");
+                }
                 updateIfPresent(existingPaiement::setMontant, paiement.getMontant());
                 updateIfPresent(existingPaiement::setDatepaiement, paiement.getDatepaiement());
                 updateIfPresent(existingPaiement::setModepaiement, paiement.getModepaiement());
@@ -148,6 +167,7 @@ public class PaiementResource {
                 return existingPaiement;
             })
             .map(paiementRepository::save);
+        result.ifPresent(saved -> auditService.record("UPDATE", "PAIEMENT", saved.getId(), detailsPaiement("Modification", saved)));
 
         return ResponseUtil.wrapOrNotFound(
             result,
@@ -181,7 +201,11 @@ public class PaiementResource {
             return ResponseEntity.notFound().build();
         }
         Eleve eleveTrouve = eleve.orElseThrow();
-        List<Paiement> paiements = paiementRepository.findByEleveId(eleveTrouve.getId());
+        List<Paiement> paiements = paiementRepository
+            .findByEleveId(eleveTrouve.getId())
+            .stream()
+            .filter(p -> !p.isAnnule())
+            .toList();
         Map<String, Paiement> paiementsParFacture = paiements
             .stream()
             .filter(paiement -> paiement.getFacture() != null && !paiement.getFacture().isBlank())
@@ -222,18 +246,60 @@ public class PaiementResource {
     }
 
     /**
-     * {@code DELETE  /paiements/:id} : delete the "id" paiement.
+     * {@code PUT  /paiements/:id/annuler} : annule le paiement en conservant sa trace.
      *
-     * @param id the id of the paiement to delete.
+     * @param id the id of the paiement to cancel.
+     * @param request the cancellation reason.
+     * @return the updated paiement.
+     */
+    @PutMapping("/{id}/annuler")
+    public ResponseEntity<Paiement> annulerPaiement(@PathVariable("id") Long id, @RequestBody(required = false) AnnulationRequest request) {
+        LOG.debug("REST request to cancel Paiement : {}", id);
+        String motif =
+            request == null || request.motif() == null || request.motif().isBlank() ? "Annulation manuelle" : request.motif().trim();
+        Paiement paiement = marquerAnnule(id, motif);
+        return ResponseEntity.ok()
+            .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, paiement.getId().toString()))
+            .body(paiement);
+    }
+
+    /**
+     * {@code DELETE  /paiements/:id} : annule le "id" paiement.
+     *
+     * <p>Le paiement n'est plus supprime physiquement : il reste dans
+     * l'historique avec le statut annule pour preserver la tracabilite.</p>
+     *
+     * @param id the id of the paiement to cancel.
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePaiement(@PathVariable("id") Long id) {
-        LOG.debug("REST request to delete Paiement : {}", id);
-        paiementRepository.deleteById(id);
+        LOG.debug("REST request to cancel Paiement : {}", id);
+        marquerAnnule(id, "Annulation depuis la liste des paiements");
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    private Paiement marquerAnnule(Long id, String motif) {
+        Paiement paiement = paiementRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        if (paiement.isAnnule()) {
+            throw new BadRequestAlertException("Ce paiement est deja annule", ENTITY_NAME, "paiementdejaannule");
+        }
+        paiement.setAnnule(true);
+        paiement.setMotifAnnulation(motif);
+        paiement.setDateAnnulation(Instant.now());
+        paiement.setAnnulePar(SecurityUtils.getCurrentUserLogin().orElse("system"));
+        Paiement saved = paiementRepository.save(paiement);
+        auditService.record("CANCEL", "PAIEMENT", saved.getId(), detailsPaiement("Annulation (" + motif + ")", saved));
+        return saved;
+    }
+
+    private String detailsPaiement(String prefixe, Paiement paiement) {
+        String matricule = paiement.getEleve() == null ? null : paiement.getEleve().getMatricule();
+        return prefixe + " - facture " + paiement.getFacture() + " - montant " + paiement.getMontant() + " - eleve " + matricule;
     }
 
     private <T> void updateIfPresent(Consumer<T> setter, T value) {
@@ -271,7 +337,7 @@ public class PaiementResource {
             return;
         }
         paiementRepository
-            .findFirstByEleveIdAndFacture(paiement.getEleve().getId(), paiement.getFacture())
+            .findFirstByEleveIdAndFactureAndAnnuleFalse(paiement.getEleve().getId(), paiement.getFacture())
             .filter(existant -> idPaiement == null || !idPaiement.equals(existant.getId()))
             .ifPresent(existant -> {
                 throw new BadRequestAlertException("Cette facture est deja payee", ENTITY_NAME, "facturepayee");
@@ -279,6 +345,8 @@ public class PaiementResource {
     }
 
     public record EleveInfo(Long id, String matricule, String prenom, String nom) {}
+
+    public record AnnulationRequest(String motif) {}
 
     public record FactureInfo(String code, String libelle, Double montant, boolean payee, Long paiementId, LocalDate datepaiement) {}
 

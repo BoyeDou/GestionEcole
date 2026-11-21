@@ -43,6 +43,15 @@ const routes: Routes = [
     canActivate: [UserRouteAccessService],
   },
   {
+    path: 'audit',
+    loadComponent: () => import('./entities/audit/list/audit'),
+    title: 'audit.title',
+    data: {
+      authorities: [Authority.ADMIN, Authority.DIRECTION],
+    },
+    canActivate: [UserRouteAccessService],
+  },
+  {
     path: '',
     loadChildren: () => import('./entities/entity.routes'),
   },

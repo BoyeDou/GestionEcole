@@ -420,19 +420,41 @@ class PaiementResourceIT {
 
     @Test
     @Transactional
-    void deletePaiement() throws Exception {
+    void deletePaiementShouldCancelAndKeepTrace() throws Exception {
         // Initialize the database
         insertedPaiement = paiementRepository.saveAndFlush(paiement);
 
         long databaseSizeBeforeDelete = getRepositoryCount();
 
-        // Delete the paiement
+        // Cancel the paiement (no physical deletion)
         restPaiementMockMvc
             .perform(delete(ENTITY_API_URL_ID, paiement.getId()).accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isNoContent());
 
-        // Validate the database contains one less item
-        assertDecrementedRepositoryCount(databaseSizeBeforeDelete);
+        // Validate the payment is kept and marked as cancelled
+        assertSameRepositoryCount(databaseSizeBeforeDelete);
+        Paiement cancelled = getPersistedPaiement(paiement);
+        assertThat(cancelled.isAnnule()).isTrue();
+        assertThat(cancelled.getMotifAnnulation()).isNotBlank();
+        assertThat(cancelled.getAnnulePar()).isNotBlank();
+    }
+
+    @Test
+    @Transactional
+    void annulerPaiementShouldStoreMotif() throws Exception {
+        insertedPaiement = paiementRepository.saveAndFlush(paiement);
+
+        restPaiementMockMvc
+            .perform(
+                put(ENTITY_API_URL_ID + "/annuler", paiement.getId())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"motif\":\"Erreur de saisie\"}")
+            )
+            .andExpect(status().isOk());
+
+        Paiement cancelled = getPersistedPaiement(paiement);
+        assertThat(cancelled.isAnnule()).isTrue();
+        assertThat(cancelled.getMotifAnnulation()).isEqualTo("Erreur de saisie");
     }
 
     protected long getRepositoryCount() {

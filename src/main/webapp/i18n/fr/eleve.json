@@ -6,11 +6,14 @@
         "refreshListLabel": "Actualiser la liste",
         "createLabel": "Créer un nouvel élève",
         "createOrEditLabel": "Créer ou éditer un élève",
-        "notFound": "Aucun élève trouvé"
+        "notFound": "Aucun élève trouvé",
+        "inclureArchives": "Afficher les archivés"
       },
       "created": "Un nouvel élève a été créé avec l'identifiant {{ param }}",
       "updated": "L'élève avec l'identifiant {{ param }} a été mis à jour",
       "deleted": "L'élève avec l'identifiant {{ param }} a été archivé",
+      "archive": "Archivé",
+      "restaurer": "Restaurer",
       "delete": {
         "title": "Confirmation d'archivage",
         "question": "Êtes-vous certain de vouloir archiver l'élève {{ id }} ?",

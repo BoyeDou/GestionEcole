@@ -88,6 +88,12 @@ export class EleveService extends ElevesService {
     return this.http.delete<undefined>(`${this.resourceUrl}/${encodeURIComponent(id)}`);
   }
 
+  restaurer(id: number): Observable<IEleve> {
+    return this.http
+      .put<RestEleve>(`${this.resourceUrl}/${encodeURIComponent(id)}/restaurer`, {})
+      .pipe(map(res => this.convertResponseFromServer(res)));
+  }
+
   getEleveIdentifier(eleve: Pick<IEleve, 'id'>): number {
     return eleve.id;
   }

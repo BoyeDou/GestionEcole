@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serial;
 import java.io.Serializable;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
@@ -49,6 +50,19 @@ public class Paiement implements Serializable {
     /** Code de la facture payee (INSCRIPTION, MENSUALITE_10, ...). */
     @Column(name = "facture", length = 50)
     private String facture;
+
+    /** Le paiement est conserve mais n'est plus compte dans les totaux. */
+    @Column(name = "annule", nullable = false)
+    private boolean annule = false;
+
+    @Column(name = "motif_annulation", length = 500)
+    private String motifAnnulation;
+
+    @Column(name = "date_annulation")
+    private Instant dateAnnulation;
+
+    @Column(name = "annule_par", length = 50)
+    private String annulePar;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "paiement")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
@@ -139,6 +153,43 @@ public class Paiement implements Serializable {
         this.facture = facture;
     }
 
+    public boolean isAnnule() {
+        return this.annule;
+    }
+
+    public void setAnnule(boolean annule) {
+        this.annule = annule;
+    }
+
+    public Paiement annule(boolean annule) {
+        this.setAnnule(annule);
+        return this;
+    }
+
+    public String getMotifAnnulation() {
+        return this.motifAnnulation;
+    }
+
+    public void setMotifAnnulation(String motifAnnulation) {
+        this.motifAnnulation = motifAnnulation;
+    }
+
+    public Instant getDateAnnulation() {
+        return this.dateAnnulation;
+    }
+
+    public void setDateAnnulation(Instant dateAnnulation) {
+        this.dateAnnulation = dateAnnulation;
+    }
+
+    public String getAnnulePar() {
+        return this.annulePar;
+    }
+
+    public void setAnnulePar(String annulePar) {
+        this.annulePar = annulePar;
+    }
+
     public Set<AnneeScolaire> getAnneeScolaires() {
         return this.anneeScolaires;
     }
@@ -212,6 +263,7 @@ public class Paiement implements Serializable {
             ", modepaiement='" + getModepaiement() + "'" +
             ", libelle='" + getLibelle() + "'" +
             ", facture='" + getFacture() + "'" +
+            ", annule='" + isAnnule() + "'" +
             "}";
     }
 }

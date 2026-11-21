@@ -74,6 +74,9 @@
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
+            <th scope="col">
+              <span jhiTranslate="gestionEcoleApp.paiement.statut">Statut</span>
+            </th>
             <th scope="col"></th>
           </tr>
         </thead>
@@ -96,6 +99,13 @@
                   </div>
                 }
               </td>
+              <td>
+                @if (paiement.annule) {
+                  <span class="badge bg-danger" jhiTranslate="gestionEcoleApp.paiement.annule">Annulé</span>
+                } @else {
+                  <span class="badge bg-success" jhiTranslate="gestionEcoleApp.paiement.paye">Payé</span>
+                }
+              </td>
               <td class="text-end">
                 <div class="btn-group">
                   <a [routerLink]="['/paiement', paiement.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
@@ -103,15 +113,17 @@
                     <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Voir</span>
                   </a>
 
-                  <a [routerLink]="['/paiement', paiement.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
-                    <fa-icon icon="pencil-alt" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editer</span>
-                  </a>
+                  @if (!paiement.annule) {
+                    <a [routerLink]="['/paiement', paiement.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                      <fa-icon icon="pencil-alt" />
+                      <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editer</span>
+                    </a>
 
-                  <button type="submit" (click)="delete(paiement)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
-                    <fa-icon icon="times" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Supprimer</span>
-                  </button>
+                    <button type="submit" (click)="annuler(paiement)" class="btn btn-warning btn-sm" data-cy="entityCancelButton">
+                      <fa-icon icon="times" />
+                      <span class="d-none d-md-inline" jhiTranslate="gestionEcoleApp.paiement.annuler">Annuler</span>
+                    </button>
+                  }
                 </div>
               </td>
             </tr>

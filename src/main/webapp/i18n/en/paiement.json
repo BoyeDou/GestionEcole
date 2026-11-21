@@ -10,9 +10,18 @@
       },
       "created": "A new Paiement is created with identifier {{ param }}",
       "updated": "A Paiement is updated with identifier {{ param }}",
-      "deleted": "A Paiement is deleted with identifier {{ param }}",
+      "deleted": "A Paiement is cancelled with identifier {{ param }}",
       "delete": {
-        "question": "Are you sure you want to delete Paiement {{ id }}?"
+        "question": "Are you sure you want to cancel Paiement {{ id }}?"
+      },
+      "annulation": {
+        "title": "Payment cancellation",
+        "warningTitle": "Traceability",
+        "warning": "The payment remains in the history with the Cancelled status. It is no longer counted in totals.",
+        "question": "Payment {{ id }} will be marked as cancelled.",
+        "motif": "Cancellation reason",
+        "motifPlaceholder": "E.g. data entry error, duplicate, refund...",
+        "confirm": "Cancel the payment"
       },
       "detail": {
         "title": "Paiement"
@@ -29,6 +38,10 @@
       "facture": "Invoice to pay",
       "facturesEleve": "Student invoices",
       "statut": "Status",
+      "annule": "Cancelled",
+      "paye": "Paid",
+      "motifAnnulation": "Cancellation reason",
+      "annuler": "Cancel the payment",
       "aPayer": "To pay",
       "payer": "Pay",
       "selectionnee": "Selected",

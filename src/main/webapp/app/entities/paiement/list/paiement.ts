@@ -68,7 +68,7 @@ export class Paiement implements OnInit {
       .subscribe();
   }
 
-  delete(paiement: IPaiement): void {
+  annuler(paiement: IPaiement): void {
     const modalRef = this.modalService.open(PaiementDeleteDialog, { size: 'lg', backdrop: 'static' });
     modalRef.componentInstance.paiement = paiement;
     // unsubscribe not needed because closed completes on modal close

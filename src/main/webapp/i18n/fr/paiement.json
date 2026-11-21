@@ -10,9 +10,18 @@
       },
       "created": "Un nouveau Paiement a été créé avec l'identifiant {{ param }}",
       "updated": "Le Paiement avec l'identifiant {{ param }} a été mis à jour",
-      "deleted": "Le Paiement avec l'identifiant {{ param }} a été supprimé",
+      "deleted": "Le Paiement avec l'identifiant {{ param }} a été annulé",
       "delete": {
-        "question": "Êtes-vous certain de vouloir supprimer le Paiement {{ id }} ?"
+        "question": "Êtes-vous certain de vouloir annuler le Paiement {{ id }} ?"
+      },
+      "annulation": {
+        "title": "Annulation du paiement",
+        "warningTitle": "Traçabilité",
+        "warning": "Le paiement restera dans l'historique avec le statut Annulé. Il ne sera plus compté dans les totaux.",
+        "question": "Le paiement {{ id }} sera marqué comme annulé.",
+        "motif": "Motif de l'annulation",
+        "motifPlaceholder": "Ex. erreur de saisie, doublon, remboursement...",
+        "confirm": "Annuler le paiement"
       },
       "detail": {
         "title": "Paiement"
@@ -29,6 +38,10 @@
       "facture": "Facture à payer",
       "facturesEleve": "Factures de l'élève",
       "statut": "Statut",
+      "annule": "Annulé",
+      "paye": "Payé",
+      "motifAnnulation": "Motif d'annulation",
+      "annuler": "Annuler le paiement",
       "aPayer": "À payer",
       "payer": "Payer",
       "selectionnee": "Sélectionnée",

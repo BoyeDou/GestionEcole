@@ -2,7 +2,21 @@
   <h2 id="page-heading" data-cy="EleveHeading">
     <span jhiTranslate="gestionEcoleApp.eleve.home.title">Elèves</span>
 
-    <div class="d-flex justify-content-end">
+    <div class="d-flex justify-content-end align-items-center">
+      <div class="form-check form-switch me-3">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          id="inclureArchives"
+          name="inclureArchives"
+          [checked]="inclureArchives"
+          (change)="inclureArchives = !inclureArchives; load()"
+        />
+        <label class="form-check-label" for="inclureArchives" jhiTranslate="gestionEcoleApp.eleve.home.inclureArchives">
+          Afficher les archivés
+        </label>
+      </div>
+
       <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
         <span jhiTranslate="gestionEcoleApp.eleve.home.refreshListLabel">Actualiser la liste</span>
@@ -76,6 +90,9 @@
             <tr data-cy="entityTable">
               <td>
                 <a [routerLink]="['/eleve', eleve.id, 'view']">{{ eleve.matricule }}</a>
+                @if (eleve.archive) {
+                  <span class="badge bg-secondary ms-2" jhiTranslate="gestionEcoleApp.eleve.archive">Archivé</span>
+                }
               </td>
               <td>{{ eleve.prenom }}</td>
               <td>{{ eleve.nom }}</td>
@@ -93,10 +110,17 @@
                     <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editer</span>
                   </a>
 
-                  <button type="submit" (click)="delete(eleve)" class="btn btn-warning btn-sm" data-cy="entityDeleteButton">
-                    <fa-icon icon="archive" />
-                    <span class="d-none d-md-inline" jhiTranslate="gestionEcoleApp.eleve.delete.confirm">Archiver</span>
-                  </button>
+                  @if (eleve.archive) {
+                    <button type="button" (click)="restaurer(eleve)" class="btn btn-success btn-sm" data-cy="entityRestoreButton">
+                      <fa-icon icon="sync" />
+                      <span class="d-none d-md-inline" jhiTranslate="gestionEcoleApp.eleve.restaurer">Restaurer</span>
+                    </button>
+                  } @else {
+                    <button type="submit" (click)="delete(eleve)" class="btn btn-warning btn-sm" data-cy="entityDeleteButton">
+                      <fa-icon icon="archive" />
+                      <span class="d-none d-md-inline" jhiTranslate="gestionEcoleApp.eleve.delete.confirm">Archiver</span>
+                    </button>
+                  }
                 </div>
               </td>
             </tr>

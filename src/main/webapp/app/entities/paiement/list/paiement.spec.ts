@@ -132,7 +132,7 @@ describe('Paiement Management Component', () => {
       vitest.spyOn(comp, 'load');
 
       // WHEN
-      comp.delete(sampleWithRequiredData);
+      comp.annuler(sampleWithRequiredData);
       deleteModalMock.closed.next('deleted');
 
       // THEN
@@ -145,7 +145,7 @@ describe('Paiement Management Component', () => {
       vitest.spyOn(comp, 'load');
 
       // WHEN
-      comp.delete(sampleWithRequiredData);
+      comp.annuler(sampleWithRequiredData);
       deleteModalMock.closed.next();
 
       // THEN

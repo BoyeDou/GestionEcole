@@ -20,6 +20,10 @@ public interface PaiementRepository extends JpaRepository<Paiement, Long> {
 
     Optional<Paiement> findFirstByEleveIdAndFacture(Long eleveId, String facture);
 
+    Optional<Paiement> findFirstByEleveIdAndFactureAndAnnuleFalse(Long eleveId, String facture);
+
+    long countByAnnuleFalse();
+
     @EntityGraph(attributePaths = { "eleve" })
     @Query("select paiement from Paiement paiement")
     List<Paiement> findAllWithEagerRelationships();

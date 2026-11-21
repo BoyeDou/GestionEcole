@@ -1,0 +1,45 @@
+{
+  "audit": {
+    "title": "Audit log",
+    "subtitle": "History of sensitive actions performed on the platform.",
+    "filters": {
+      "login": "User",
+      "action": "Action",
+      "entityType": "Entity",
+      "all": "All",
+      "search": "Search",
+      "reset": "Reset"
+    },
+    "table": {
+      "date": "Date",
+      "login": "User",
+      "action": "Action",
+      "entity": "Entity",
+      "entityId": "ID",
+      "details": "Details",
+      "ip": "IP address"
+    },
+    "actions": {
+      "CREATE": "Creation",
+      "UPDATE": "Update",
+      "DELETE": "Deletion",
+      "ARCHIVE": "Archiving",
+      "RESTORE": "Restoration",
+      "CANCEL": "Cancellation"
+    },
+    "entities": {
+      "ELEVE": "Student",
+      "PAIEMENT": "Payment",
+      "NOTE": "Grade",
+      "UTILISATEUR": "User",
+      "PARENT": "Parent",
+      "BULLETIN": "Report card"
+    },
+    "empty": "No audit event.",
+    "error": "Unable to load the audit log.",
+    "loading": "Loading...",
+    "total": "{{count}} event(s)",
+    "previous": "Previous",
+    "next": "Next"
+  }
+}

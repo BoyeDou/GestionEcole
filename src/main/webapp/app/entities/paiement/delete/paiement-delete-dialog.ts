@@ -17,6 +17,7 @@ import { PaiementService } from '../service/paiement.service';
 })
 export class PaiementDeleteDialog {
   paiement?: IPaiement;
+  motif = '';
 
   protected readonly paiementService = inject(PaiementService);
   protected readonly activeModal = inject(NgbActiveModal);
@@ -25,8 +26,8 @@ export class PaiementDeleteDialog {
     this.activeModal.dismiss();
   }
 
-  confirmDelete(id: number): void {
-    this.paiementService.delete(id).subscribe(() => {
+  confirmAnnuler(id: number): void {
+    this.paiementService.annuler(id, this.motif.trim()).subscribe(() => {
       this.activeModal.close(ITEM_DELETED_EVENT);
     });
   }

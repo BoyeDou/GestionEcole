@@ -5,6 +5,7 @@ import com.mamadou.scolaire.domain.Parent;
 import com.mamadou.scolaire.repository.EleveRepository;
 import com.mamadou.scolaire.repository.ParentRepository;
 import com.mamadou.scolaire.security.AuthoritiesConstants;
+import com.mamadou.scolaire.service.AuditService;
 import com.mamadou.scolaire.service.MatriculeGenerator;
 import com.mamadou.scolaire.service.UserService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
@@ -47,10 +48,18 @@ public class EleveResource {
 
     private final ParentRepository parentRepository;
 
-    public EleveResource(EleveRepository eleveRepository, UserService userService, ParentRepository parentRepository) {
+    private final AuditService auditService;
+
+    public EleveResource(
+        EleveRepository eleveRepository,
+        UserService userService,
+        ParentRepository parentRepository,
+        AuditService auditService
+    ) {
         this.eleveRepository = eleveRepository;
         this.userService = userService;
         this.parentRepository = parentRepository;
+        this.auditService = auditService;
     }
 
     /**
@@ -70,6 +79,7 @@ public class EleveResource {
         creerCompte(eleve);
         synchroniserParent(eleve);
         eleve = eleveRepository.save(eleve);
+        auditService.record("CREATE", "ELEVE", eleve.getId(), "Creation de l'eleve " + eleve.getMatricule());
         return ResponseEntity.created(new URI("/api/eleves/" + eleve.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, eleve.getId().toString()))
             .body(eleve);
@@ -107,6 +117,7 @@ public class EleveResource {
         }
         synchroniserParent(eleve);
         eleve = eleveRepository.save(eleve);
+        auditService.record("UPDATE", "ELEVE", eleve.getId(), "Modification de l'eleve " + eleve.getMatricule());
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, eleve.getId().toString()))
             .body(eleve);
@@ -161,6 +172,7 @@ public class EleveResource {
                 return existingEleve;
             })
             .map(eleveRepository::save);
+        result.ifPresent(saved -> auditService.record("UPDATE", "ELEVE", saved.getId(), "Modification de l'eleve " + saved.getMatricule()));
 
         return ResponseUtil.wrapOrNotFound(
             result,
@@ -222,6 +234,7 @@ public class EleveResource {
             userService.deactivateAccount(eleve.getUserLogin());
         }
         eleveRepository.save(eleve);
+        auditService.record("ARCHIVE", "ELEVE", eleve.getId(), "Archivage de l'eleve " + eleve.getMatricule());
 
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
@@ -243,6 +256,7 @@ public class EleveResource {
             userService.reactivateAccount(eleve.getUserLogin());
         }
         eleveRepository.save(eleve);
+        auditService.record("RESTORE", "ELEVE", eleve.getId(), "Restauration de l'eleve " + eleve.getMatricule());
         return ResponseEntity.ok().body(eleve);
     }
 

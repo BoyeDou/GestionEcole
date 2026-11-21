@@ -5,6 +5,7 @@ import com.mamadou.scolaire.domain.User;
 import com.mamadou.scolaire.repository.UserRepository;
 import com.mamadou.scolaire.security.AuthoritiesConstants;
 import com.mamadou.scolaire.security.SecurityUtils;
+import com.mamadou.scolaire.service.AuditService;
 import com.mamadou.scolaire.service.UserService;
 import com.mamadou.scolaire.service.dto.AdminUserDTO;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
@@ -85,9 +86,12 @@ public class UserResource {
 
     private final UserRepository userRepository;
 
-    public UserResource(UserService userService, UserRepository userRepository) {
+    private final AuditService auditService;
+
+    public UserResource(UserService userService, UserRepository userRepository, AuditService auditService) {
         this.userService = userService;
         this.userRepository = userRepository;
+        this.auditService = auditService;
     }
 
     /**
@@ -117,6 +121,7 @@ public class UserResource {
             throw new EmailAlreadyUsedException();
         } else {
             User newUser = userService.createUser(userDTO);
+            auditService.record("CREATE", "UTILISATEUR", newUser.getLogin(), "Creation du compte " + newUser.getLogin());
             return ResponseEntity.created(new URI("/api/admin/users/" + newUser.getLogin()))
                 .headers(HeaderUtil.createAlert(applicationName, "userManagement.created", newUser.getLogin()))
                 .body(newUser);
@@ -150,6 +155,9 @@ public class UserResource {
             throw new LoginAlreadyUsedException();
         }
         Optional<AdminUserDTO> updatedUser = userService.updateUser(userDTO);
+        updatedUser.ifPresent(user ->
+            auditService.record("UPDATE", "UTILISATEUR", user.getLogin(), "Modification du compte " + user.getLogin())
+        );
 
         return ResponseUtil.wrapOrNotFound(
             updatedUser,
@@ -207,6 +215,7 @@ public class UserResource {
             throw new AccessDeniedException("Un compte administrateur ne peut etre supprime que par un administrateur.");
         }
         userService.deleteUser(login);
+        auditService.record("DELETE", "UTILISATEUR", login, "Suppression du compte " + login);
         return ResponseEntity.noContent().headers(HeaderUtil.createAlert(applicationName, "userManagement.deleted", login)).build();
     }
 

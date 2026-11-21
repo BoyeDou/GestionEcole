@@ -31,6 +31,20 @@
           <dd>
             <span>{{ paiementRef.libelle }}</span>
           </dd>
+          <dt><span jhiTranslate="gestionEcoleApp.paiement.statut">Statut</span></dt>
+          <dd>
+            @if (paiementRef.annule) {
+              <span class="badge bg-danger" jhiTranslate="gestionEcoleApp.paiement.annule">Annulé</span>
+            } @else {
+              <span class="badge bg-success" jhiTranslate="gestionEcoleApp.paiement.paye">Payé</span>
+            }
+          </dd>
+          @if (paiementRef.annule) {
+            <dt><span jhiTranslate="gestionEcoleApp.paiement.motifAnnulation">Motif d'annulation</span></dt>
+            <dd>
+              <span>{{ paiementRef.motifAnnulation }}</span>
+            </dd>
+          }
           <dt><span jhiTranslate="gestionEcoleApp.paiement.eleve">Eleve</span></dt>
           <dd>
             @if (paiement()!.eleve) {
@@ -47,7 +61,12 @@
           <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Retour</span>
         </button>
 
-        <button type="button" [routerLink]="['/paiement', paiementRef.id, 'edit']" class="btn btn-primary">
+        <button
+          type="button"
+          [routerLink]="['/paiement', paiementRef.id, 'edit']"
+          class="btn btn-primary"
+          [class.d-none]="paiementRef.annule"
+        >
           <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editer</span>
         </button>
       </div>

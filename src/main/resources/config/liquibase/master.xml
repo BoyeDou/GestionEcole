@@ -56,5 +56,6 @@
     <include file="config/liquibase/changelog/20261113170000_parent.xml" relativeToChangelogFile="false"/>
 <include file="config/liquibase/changelog/20261114150000_user_recovery_email.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261119120000_security_hardening.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261121120000_audit_and_payment_cancellation.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>

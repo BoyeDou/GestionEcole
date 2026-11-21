@@ -90,7 +90,7 @@ La démarche repose sur une approche incrémentale et sur une modélisation UML 
 
 Les comptes sont administrés par l’administrateur et la direction : leur création est réservée à ces deux profils, l’identifiant correspond au matricule (ou au téléphone pour un parent) et le mot de passe initial est `Passer123`. La direction dispose des mêmes droits métier que l’administrateur, à l’exception des menus « Entités » et « Administration » et de la gestion des comptes administrateur, ce qui évite toute élévation de privilèges.
 
-La sécurité combine l’authentification JWT, le hachage BCrypt, le chiffrement AES-256-GCM de champs sensibles, un contrôle d’accès par rôle et une protection contre les tentatives répétées de connexion. Le mot de passe initial doit être changé à la première connexion, avec saisie d’une adresse de récupération utilisée pour la réinitialisation par SMTP. Après cinq échecs, le compte est bloqué temporairement pendant quinze minutes, puis se débloque automatiquement : la désactivation définitive est réservée à une décision d’administration. Le jeton est conservé dans le `sessionStorage` du navigateur et les données de mineurs sont traitées selon les principes de la loi sénégalaise n° 2008-12. Les élèves sont archivés plutôt que supprimés, afin de préserver la traçabilité des notes et des paiements. Le bilan compte 1 203 tests automatisés (408 backend, 795 frontend) avec un taux de réussite de 100 % et une couverture de 56,4 % des lignes backend ; les temps de réponse des listes restent inférieurs à 200 ms. Les principales limites concernent l’absence de messagerie généralisée, de comptabilité complète et d’application mobile native.
+La sécurité combine l’authentification JWT, le hachage BCrypt, le chiffrement AES-256-GCM de champs sensibles, un contrôle d’accès par rôle et une protection contre les tentatives répétées de connexion. Le mot de passe initial doit être changé à la première connexion, avec saisie d’une adresse de récupération utilisée pour la réinitialisation par SMTP. Après cinq échecs, le compte est bloqué temporairement pendant quinze minutes, puis se débloque automatiquement : la désactivation définitive est réservée à une décision d’administration. Le jeton est conservé dans le `sessionStorage` du navigateur et les données de mineurs sont traitées selon les principes de la loi sénégalaise n° 2008-12. Les élèves sont archivés plutôt que supprimés, afin de préserver la traçabilité des notes et des paiements ; les paiements sont annulés avec un motif et les actions sensibles sont consignées dans un journal d’audit. Le bilan compte 1 208 tests automatisés (413 backend, 795 frontend) avec un taux de réussite de 100 % et une couverture de 61,6 % des lignes backend ; les temps de réponse des listes restent inférieurs à 200 ms. Les principales limites concernent l’absence de messagerie généralisée, de comptabilité complète et d’application mobile native.
 
 **Mots-clés :** gestion scolaire, ingénierie logicielle, UML, StarUML, Angular, Spring Boot, sécurité, JWT, chiffrement, récupération de mot de passe.
 
@@ -104,7 +104,7 @@ The approach follows an incremental process and uses UML to model actors, use ca
 
 Accounts are administered by the administrator and the management team: only these two profiles may create accounts, the identifier is the registration number (or the phone number for a parent) and the initial password is `Passer123`. The management team has the same business permissions as the administrator, except for the “Entities” and “Administration” menus and the management of administrator accounts, which prevents privilege escalation.
 
-Security combines JWT authentication, BCrypt password hashing, AES-256-GCM encryption of sensitive fields, role-based access control and protection against repeated login attempts. The initial password must be changed at first login, together with a recovery email address used for SMTP-based reset. After five failures, the account is temporarily locked for fifteen minutes and then unlocks automatically; permanent deactivation is reserved for an administrative decision. The token is kept in the browser `sessionStorage`, and minors’ data are processed according to the principles of Senegalese law No. 2008-12. Students are archived rather than deleted, so that grades and payments remain traceable. The assessment includes 1,203 automated tests (408 backend, 795 frontend) with a 100% pass rate and 56.4% backend line coverage; list response times remain below 200 ms. The main limitations concern the absence of general-purpose messaging, full accounting and a native mobile application.
+Security combines JWT authentication, BCrypt password hashing, AES-256-GCM encryption of sensitive fields, role-based access control and protection against repeated login attempts. The initial password must be changed at first login, together with a recovery email address used for SMTP-based reset. After five failures, the account is temporarily locked for fifteen minutes and then unlocks automatically; permanent deactivation is reserved for an administrative decision. The token is kept in the browser `sessionStorage`, and minors’ data are processed according to the principles of Senegalese law No. 2008-12. Students are archived rather than deleted, so that grades and payments remain traceable; payments are cancelled with a reason and sensitive actions are recorded in an audit log. The assessment includes 1,208 automated tests (413 backend, 795 frontend) with a 100% pass rate and 61.6% backend line coverage; list response times remain below 200 ms. The main limitations concern the absence of general-purpose messaging, full accounting and a native mobile application.
 
 **Keywords:** school management, software engineering, UML, StarUML, Angular, Spring Boot, security, JWT, encryption, password recovery.
 
@@ -667,6 +667,8 @@ Les règles de gestion structurant l'application sont présentées dans le table
 | RG15 | Le changement de mot de passe est obligatoire à la première connexion et exige une adresse de récupération valide, distincte de l'identifiant de connexion. |
 | RG16 | La réinitialisation d'un mot de passe s'effectue par un lien à usage unique envoyé à l'adresse de récupération et valable vingt-quatre heures. |
 | RG17 | L'archivage d'un élève conserve ses inscriptions, notes, bulletins, absences et paiements, désactive son compte et le masque des listes ; une restauration est possible. |
+| RG18 | Un paiement n'est jamais supprimé : il peut être annulé avec un motif, reste dans l'historique et n'est plus compté dans les totaux ; une facture annulée redevient payable. |
+| RG19 | Les actions sensibles (création, modification, archivage, restauration, annulation de paiement, gestion des notes et des comptes) sont consignées dans un journal d'audit consultable par l'administrateur et la direction. |
 
 ### 2.1.5. Traçabilité des besoins
 
@@ -1154,7 +1156,7 @@ L'interface de gestion des classes permet d'ajouter ou de retirer des matières,
 
 L'inscription associe un élève, une classe, une date et une année scolaire. L'année scolaire est obligatoire, préremplie avec l'année en cours et affichée dans la liste et le détail. Un contrôle empêche les inscriptions incohérentes.
 
-La suppression d'une classe entraîne la suppression des inscriptions liées, après un avertissement explicite. En revanche, un élève n'est plus supprimé physiquement : l'action « Supprimer » devient un **archivage**. L'élève disparaît des listes courantes, son compte de connexion est désactivé, mais ses inscriptions, notes, bulletins, absences et paiements sont conservés pour la traçabilité, notamment financière. Une action de restauration permet de le réintégrer.
+La suppression d'une classe entraîne la suppression des inscriptions liées, après un avertissement explicite. En revanche, un élève n'est plus supprimé physiquement : l'action « Supprimer » devient un **archivage**. L'élève disparaît des listes courantes, son compte de connexion est désactivé, mais ses inscriptions, notes, bulletins, absences et paiements sont conservés pour la traçabilité, notamment financière. L'écran élèves comporte une case « Afficher les archivés » et une action de restauration qui réactive le compte.
 
 ### 3.2.5. Module notes
 
@@ -1184,7 +1186,7 @@ L'emploi du temps est présenté sous forme de grille : jours de la semaine en c
 
 ### 3.2.9. Module paiements
 
-La recherche s'effectue par matricule. Le système affiche les dix factures : inscription et neuf mensualités d'octobre à juin. Le montant et le libellé sont recalculés côté serveur à partir du code de facture, ce qui évite les incohérences. Le paiement est enregistré avec la date et le mode choisis. Un contrôle empêche le double paiement.
+La recherche s'effectue par matricule. Le système affiche les dix factures : inscription et neuf mensualités d'octobre à juin. Le montant et le libellé sont recalculés côté serveur à partir du code de facture, ce qui évite les incohérences. Le paiement est enregistré avec la date et le mode choisis. Un contrôle empêche le double paiement. Un paiement erroné n'est plus supprimé : il est **annulé avec un motif**, conservé dans l'historique avec le statut « Annulé » et exclu des totaux ; la facture redevient alors payable. L'écran de liste affiche le statut de chaque paiement et permet l'annulation via une boîte de dialogue dédiée.
 
 ### 3.2.10. Module Mon espace
 
@@ -1213,7 +1215,7 @@ Le tableau 19 récapitule les modules et leurs fonctions.
 |---|---|---|
 | Comptes et rôles | Création, modification, désactivation, réactivation, rôles, changement obligatoire, adresse de récupération | Comptes, administration |
 | Mot de passe | Changement avec adresse de récupération, demande et finalisation de réinitialisation | Profil, mot de passe oublié |
-| Élèves | CRUD, matricule, compte, inscription, rattachement à un parent, archivage | Liste, détail, édition |
+| Élèves | CRUD, matricule, compte, inscription, rattachement à un parent, archivage, restauration | Liste, détail, édition |
 | Parents | CRUD, validation du téléphone, compte, liaison aux élèves | Liste, édition |
 | Enseignants | CRUD, matricule, spécialité, compte | Liste, détail, édition |
 | Classes | CRUD, matières, enseignants, effectif | Liste, détail, édition |
@@ -1224,7 +1226,8 @@ Le tableau 19 récapitule les modules et leurs fonctions.
 | Notifications | Création à la publication, lecture, compteur | Mon espace |
 | Absences | Saisie, consultation, suppression | Mon espace, liste |
 | Emploi du temps | CRUD, grille | Gestion, consultation |
-| Paiements | Factures, paiements, statuts | Liste, paiement |
+| Paiements | Factures, paiements, statuts, annulation motivée | Liste, paiement |
+| Journal d'audit | Consultation paginée et filtrée des actions sensibles | Audit |
 | Mon espace | Tableau de bord par rôle | Espaces |
 
 
@@ -1270,6 +1273,10 @@ Le changement de mot de passe exige une adresse de récupération, contrôlée p
 
 L'envoi repose sur un serveur SMTP configuré par variables d'environnement : hôte, port, identifiants, chiffrement TLS et adresse d'expédition. Le service de messagerie est asynchrone afin de ne pas ralentir la réponse HTTP. En environnement de développement dépourvu de serveur SMTP, le lien est tracé dans les journaux techniques pour permettre la vérification du parcours ; ce repli n'est pas activé en production. La réponse à une demande de réinitialisation est volontairement neutre, qu'un compte corresponde ou non, afin de limiter la divulgation d'informations.
 
+### 3.3.8. Journal d'audit
+
+Les actions sensibles sont enregistrées dans la table `audit_event` : date, utilisateur, action, type d'entité, identifiant, détails et adresse IP. Les actions couvertes sont la création, la modification, l'archivage et la restauration d'un élève ; la création, la modification et l'annulation d'un paiement ; la création, la modification et la suppression d'une note ; la gestion des comptes. Le journal est consultable par l'administrateur et la direction via `GET /api/audit-events`, avec pagination et filtres par utilisateur, action et type d'entité. L'écran « Journal d'audit », accessible depuis l'espace Direction, présente ces événements dans un tableau. Il complète les champs d'audit techniques (`createdBy`, `lastModifiedBy`) en conservant l'historique des opérations, ce qui répond au besoin de traçabilité exprimé au chapitre 1.
+
 
 ## 3.4. Tests et validation
 
@@ -1294,7 +1301,7 @@ Les tests backend couvrent les entités principales (élèves, enseignants, clas
 
 Les comptes et la sécurité font l'objet de tests dédiés : création réservée à l'administrateur et à la direction, refus de création par un professeur, refus d'attribution de `ROLE_ADMIN` par la direction, protection des comptes administrateur, changement de mot de passe avec adresse de récupération, réinitialisation par clé, blocage temporaire après cinq échecs et refus des appels métier tant que le mot de passe initial n'a pas été changé.
 
-Le bilan est le suivant : **408 tests backend**, répartis en **80 tests unitaires** (JUnit 5, Surefire) et **328 tests d'intégration** (Spring Boot Test, MockMvc, Failsafe), soit **408 réussites sur 408, un taux de réussite de 100 %**. La couverture mesurée par JaCoCo est de **56,4 % des lignes** (2 482 lignes couvertes sur 4 405), 51,1 % des instructions, 33,9 % des branches et 66,3 % des méthodes. La couverture est plus élevée sur le cœur métier : **82,0 % des lignes du domaine**, **83,2 % de la sécurité**, **67,1 % des services** et **78,7 % du filtre de changement de mot de passe**. Le taux global est abaissé par le code généré par JHipster (contrôleurs, DTO, configuration) qui n'est pas testé ligne à ligne.
+Le bilan est le suivant : **413 tests backend**, répartis en **80 tests unitaires** (JUnit 5, Surefire) et **333 tests d'intégration** (Spring Boot Test, MockMvc, Failsafe), soit **413 réussites sur 413, un taux de réussite de 100 %**. La couverture mesurée par JaCoCo est de **61,6 % des lignes** (2 801 lignes couvertes sur 4 549), 56,7 % des instructions, 38,3 % des branches et 70,8 % des méthodes. La couverture est plus élevée sur le cœur métier : **84,8 % des lignes du domaine**, **84,1 % de la sécurité**, **68,3 % des services** et **53,3 % du filtre de changement de mot de passe**. Le taux global est abaissé par le code généré par JHipster (contrôleurs, DTO, configuration) qui n'est pas testé ligne à ligne.
 
 Les tests de sécurité vérifient notamment :
 
@@ -1304,7 +1311,9 @@ Les tests de sécurité vérifient notamment :
 - le blocage temporaire après cinq échecs et l'absence de désactivation définitive ;
 - l'obligation de changer le mot de passe initial ;
 - le blocage des suppressions non autorisées ou des accès interdits ;
-- l'archivage d'un élève avec conservation de ses notes et inscriptions.
+- l'archivage d'un élève avec conservation de ses notes et inscriptions ;
+- l'annulation d'un paiement avec conservation de la trace et exclusion des totaux ;
+- le journal d'audit et ses restrictions d'accès.
 
 ### 3.4.3. Tests frontend
 
@@ -1344,6 +1353,9 @@ Le tableau 21 présente un extrait des cas de tests fonctionnels.
 | T22 | Modification ou suppression d'un compte administrateur par la direction | Refus (403) | Conforme |
 | T23 | Changement de mot de passe sans adresse de récupération | Refus (400), mot de passe inchangé | Conforme |
 | T24 | Réinitialisation avec le lien reçu à l'adresse de récupération | Nouveau mot de passe accepté, ancien mot de passe refusé | Conforme |
+| T25 | Annulation d'un paiement avec motif | Statut Annulé, paiement conservé, facture redevenue payable | Conforme |
+| T26 | Consultation du journal d'audit par la direction | Événements paginés et filtrables | Conforme |
+| T27 | Consultation du journal d'audit par un professeur | Accès refusé (403) | Conforme |
 
 ### 3.4.5. Résultats des tests
 
@@ -1351,13 +1363,13 @@ Les tests exécutés ont permis de valider les fonctionnalités prioritaires. Le
 
 Le bilan consolidé est le suivant :
 
-- **tests backend** : 408 tests (80 unitaires, 328 d'intégration), 408 réussis, 0 échec ;
+- **tests backend** : 413 tests (80 unitaires, 333 d'intégration), 413 réussis, 0 échec ;
 - **tests frontend** : 795 tests (144 fichiers), 795 réussis, 0 échec ;
-- **total** : 1 203 tests automatisés, **taux de réussite de 100 %** ;
-- **couverture backend** : 56,4 % des lignes, 51,1 % des instructions, 33,9 % des branches, 66,3 % des méthodes ;
+- **total** : 1 208 tests automatisés, **taux de réussite de 100 %** ;
+- **couverture backend** : 61,6 % des lignes, 56,7 % des instructions, 38,3 % des branches, 70,8 % des méthodes ;
 - **couverture frontend** : 63,3 % des lignes, 60,3 % des instructions, 62,3 % des branches, 75,3 % des fonctions.
 
-Ces résultats sont obtenus avec `mvn verify` pour le backend (JUnit 5, MockMvc, JaCoCo) et `ng test --coverage` pour le frontend (Vitest). La couverture globale est modérée parce qu'elle inclut le code généré par JHipster ; sur le cœur métier, elle atteint 82,0 % pour le domaine, 83,2 % pour la sécurité et 67,1 % pour les services. Les scénarios de gestion des comptes et de récupération ont également été exécutés : création d'un compte par la direction, refus de création par un professeur, refus d'attribution du rôle administrateur, protection des comptes administrateur, changement de mot de passe avec adresse de récupération, réinitialisation par lien SMTP, blocage temporaire et archivage d'un élève.
+Ces résultats sont obtenus avec `mvn verify` pour le backend (JUnit 5, MockMvc, JaCoCo) et `ng test --coverage` pour le frontend (Vitest). La couverture globale est modérée parce qu'elle inclut le code généré par JHipster ; sur le cœur métier, elle atteint 84,8 % pour le domaine, 84,1 % pour la sécurité et 68,3 % pour les services. Les scénarios de gestion des comptes et de récupération ont également été exécutés : création d'un compte par la direction, refus de création par un professeur, refus d'attribution du rôle administrateur, protection des comptes administrateur, changement de mot de passe avec adresse de récupération, réinitialisation par lien SMTP, blocage temporaire, archivage d'un élève, annulation motivée d'un paiement et consultation du journal d'audit.
 
 ### 3.4.6. Limites des tests
 
@@ -1431,9 +1443,10 @@ Le tableau 23 met en relation les objectifs et les résultats obtenus.
 | Gérer les bulletins | Calculs, rang, appréciation, publication par semestre, impression | Réalisé |
 | Gérer les absences | Saisie, consultation, suppression | Réalisé |
 | Gérer l'emploi du temps | Grille, cours, salles | Réalisé |
-| Gérer les paiements | Factures, statuts, anti-double paiement | Réalisé |
+| Gérer les paiements | Factures, statuts, anti-double paiement, annulation motivée | Réalisé |
+| Tracer les actions sensibles | Journal d'audit paginé et filtrable, accès administrateur et direction | Réalisé |
 | Sécuriser la plateforme | JWT, BCrypt, AES-256-GCM, RBAC, changement obligatoire, blocage temporaire | Réalisé |
-| Tester la solution | 1 203 tests automatisés, 100 % de réussite, couverture mesurée | Réalisé |
+| Tester la solution | 1 208 tests automatisés, 100 % de réussite, couverture mesurée | Réalisé |
 | Notifications de publication | Notification des élèves et parents à la publication | Réalisé |
 | Comptabilité et budgets | — | Non réalisé (perspective) |
 
@@ -1456,6 +1469,8 @@ Les mécanismes suivants ont été mis en œuvre et vérifiés :
 - restriction des accès de la direction aux fonctions métier et à la gestion des comptes, sans administration technique et sans gestion des comptes administrateur ;
 - adresse de récupération obligatoire au changement de mot de passe et réinitialisation par lien SMTP à durée limitée ;
 - validation des entrées, requêtes paramétrées et archivage des données financières ;
+- journal d'audit des actions sensibles, consultable par l'administrateur et la direction ;
+- annulation motivée des paiements avec conservation de l'historique et exclusion des totaux ;
 - prise en compte de la loi n° 2008-12 sur la protection des données personnelles, notamment pour les mineurs [SEN08].
 
 Ces mesures réduisent les risques de divulgation, d'usurpation, de blocage abusif et d'accès non autorisé. Elles ne dispensent pas d'un audit de sécurité indépendant ni d'une déclaration à la Commission des Données Personnelles avant un déploiement réel.
@@ -1476,7 +1491,7 @@ L'interface est par ailleurs responsive et organisée par rôle. Les messages d'
 
 ### 4.1.6. Validation par les tests
 
-Les tests backend et frontend ont validé les fonctionnalités prioritaires. Le bilan est de **1 203 tests automatisés** (408 backend et 795 frontend), avec **100 % de réussite**. La couverture atteint 56,4 % des lignes côté backend et 63,3 % côté frontend ; sur le cœur métier, elle est de 82,0 % pour le domaine, 83,2 % pour la sécurité et 67,1 % pour les services. Les scénarios fonctionnels ont couvert l'authentification, le changement obligatoire de mot de passe, le blocage temporaire, la saisie des notes, les paiements, les inscriptions et l'archivage des élèves. Les anomalies détectées ont été corrigées et des tests de non-régression ont été ajoutés.
+Les tests backend et frontend ont validé les fonctionnalités prioritaires. Le bilan est de **1 208 tests automatisés** (413 backend et 795 frontend), avec **100 % de réussite**. La couverture atteint 61,6 % des lignes côté backend et 63,3 % côté frontend ; sur le cœur métier, elle est de 84,8 % pour le domaine, 84,1 % pour la sécurité et 68,3 % pour les services. Les scénarios fonctionnels ont couvert l'authentification, le changement obligatoire de mot de passe, le blocage temporaire, la saisie des notes, les paiements, les inscriptions et l'archivage des élèves. Les anomalies détectées ont été corrigées et des tests de non-régression ont été ajoutés.
 
 
 ## 4.2. Discussion et limites
@@ -1511,6 +1526,8 @@ Le tableau 24 synthétise les avantages et les limites de la solution.
 | Sécurité renforcée (BCrypt, AES, JWT, RBAC, changement obligatoire, blocage temporaire) | Dépendance à la clé de chiffrement et au serveur SMTP |
 | Séparation claire des rôles | Audit métier et sauvegardes à compléter |
 | Archivage des élèves et conservation des données financières | Volume de données conservé plus important |
+| Journal d'audit des actions sensibles | Volume du journal à superviser et à archiver |
+| Annulation motivée des paiements avec historique | Les totaux doivent exclure explicitement les paiements annulés |
 | Architecture monolithique simple à déployer | Montée en charge limitée sans évolution architecturelle |
 | Interface adaptée aux profils | Application web uniquement, pas de version mobile native |
 
@@ -1536,7 +1553,7 @@ Les hypothèses formulées au point 1.1.5 peuvent être confrontées aux résult
 
 **Hypothèse 3 — la sécurité doit être intégrée dès la conception.** Elle est confirmée par la présence de la sécurité à chaque couche : modèle de compte, hachage, chiffrement, RBAC, filtre de changement obligatoire, blocage temporaire et archivage. La nuance est que la sécurité n'est jamais définitive : elle dépend de la clé, du SMTP, de la configuration HTTPS et d'une surveillance continue.
 
-**Hypothèse 4 — une démarche agile et des tests réguliers valident progressivement la solution.** Elle est confirmée par les 1 203 tests automatisés, les scénarios fonctionnels et les corrections issues des anomalies. La limite est que la couverture reste partielle (56,4 % des lignes backend) et que les tests de charge et d'intrusion n'ont pas été menés.
+**Hypothèse 4 — une démarche agile et des tests réguliers valident progressivement la solution.** Elle est confirmée par les 1 208 tests automatisés, les scénarios fonctionnels et les corrections issues des anomalies. La limite est que la couverture reste partielle (61,6 % des lignes backend) et que les tests de charge et d'intrusion n'ont pas été menés.
 
 ### 4.2.5. Limites
 
@@ -1570,7 +1587,7 @@ L'évolution vers une gestion multi-établissements et des tableaux de bord anal
 
 Ce mémoire avait pour objet la conception et la mise en œuvre de **Dou School**, une plateforme web destinée à la gestion intégrée d'un établissement scolaire, depuis l'analyse des besoins jusqu'à la validation de la solution. Le travail a suivi une démarche incrémentale : étude du contexte et des pratiques existantes, formalisation des besoins fonctionnels et non fonctionnels, modélisation UML, choix d'une architecture monolithique modulaire, développement des modules, sécurisation, tests et préparation du déploiement.
 
-**État d'avancement et atteinte des objectifs.** Les objectifs définis au chapitre 1 et rappelés dans le tableau 23 ont été atteints. La plateforme couvre la gestion des élèves, des enseignants, des parents, des classes, des matières, des inscriptions, des notes, des bulletins, des absences, de l'emploi du temps et des paiements. Les règles métier sont effectivement appliquées : matricules automatiques, année scolaire d'octobre à juillet, notes de 0 à 20, coefficients de 1 à 6, calculs de moyennes et de rang, factures scolaires, archivage des élèves et suppressions encadrées. La publication des bulletins par semestre, avec notification des élèves et des parents, est opérationnelle. La gestion des comptes associe l'administrateur et la direction, avec des restrictions qui empêchent toute élévation de privilèges. La politique de mot de passe impose un changement obligatoire à la première connexion et une adresse de récupération, et permet une réinitialisation par lien transmis par SMTP. Les 1 203 tests automatisés (408 backend, 795 frontend) et les scénarios fonctionnels confirment ces résultats, avec un taux de réussite de 100 %. Les éléments non réalisés — comptabilité générale, messagerie instantanée et application mobile native — relevaient du hors-périmètre défini au chapitre 1 et sont présentés comme des prolongements.
+**État d'avancement et atteinte des objectifs.** Les objectifs définis au chapitre 1 et rappelés dans le tableau 23 ont été atteints. La plateforme couvre la gestion des élèves, des enseignants, des parents, des classes, des matières, des inscriptions, des notes, des bulletins, des absences, de l'emploi du temps et des paiements. Les règles métier sont effectivement appliquées : matricules automatiques, année scolaire d'octobre à juillet, notes de 0 à 20, coefficients de 1 à 6, calculs de moyennes et de rang, factures scolaires, archivage des élèves, annulation motivée des paiements et journal d'audit. La publication des bulletins par semestre, avec notification des élèves et des parents, est opérationnelle. La gestion des comptes associe l'administrateur et la direction, avec des restrictions qui empêchent toute élévation de privilèges. La politique de mot de passe impose un changement obligatoire à la première connexion et une adresse de récupération, et permet une réinitialisation par lien transmis par SMTP. Les 1 208 tests automatisés (413 backend, 795 frontend) et les scénarios fonctionnels confirment ces résultats, avec un taux de réussite de 100 %. Les éléments non réalisés — comptabilité générale, messagerie instantanée et application mobile native — relevaient du hors-périmètre défini au chapitre 1 et sont présentés comme des prolongements.
 
 **Difficultés rencontrées et analysées.** Plusieurs difficultés ont jalonné le projet. Sur le plan technique, l'intégrité référentielle et la traçabilité ont conduit à remplacer la suppression en cascade des élèves par un archivage conservant notes et paiements ; la migration des données existantes a imposé une procédure idempotente de chiffrement et de hachage ; la stabilité de la clé de chiffrement a exigé une politique de sauvegarde distincte de la base. L'alignement des droits entre l'administrateur et la direction a demandé une matrice explicite, une vérification systématique des points d'accès et des contrôles serveur destinés à prévenir l'élévation de privilèges. La mise en place de la messagerie a conduit à externaliser la configuration SMTP et à prévoir un environnement de test. Sur le plan organisationnel, la clarification progressive des besoins et la qualité inégale des données de démonstration ont imposé des allers-retours entre spécification, modélisation et implémentation. Ces difficultés ont été traitées par la traçabilité besoins-modules-tests, des tests de non-régression et une documentation continue des choix.
 
@@ -1588,6 +1605,7 @@ Ce mémoire avait pour objet la conception et la mise en œuvre de **Dou School*
 |---|---|
 | Adresse de récupération | Adresse e-mail saisie au changement de mot de passe et utilisée pour la réinitialisation |
 | Année scolaire | Période d'octobre à juillet identifiant une année de scolarité |
+| Annulation | Action qui marque un paiement comme annulé sans le supprimer, avec un motif et un historique |
 | API REST | Interface de programmation exposant les ressources de l'application selon le style REST |
 | Archivage | Retrait d'un élève des listes courantes sans effacement de ses données scolaires et financières |
 | Authentification | Vérification de l'identité d'un utilisateur au moyen d'un identifiant et d'un mot de passe |
@@ -1601,6 +1619,7 @@ Ce mémoire avait pour objet la conception et la mise en œuvre de **Dou School*
 | Hachage | Transformation irréversible d'un mot de passe, utilisée pour le stocker sans le révéler |
 | Inscription | Rattachement d'un élève à une classe pour une année scolaire |
 | Jeton JWT | Jeton signé délivré après authentification, conservé dans `sessionStorage` et présenté à chaque requête |
+| Journal d'audit | Table des actions sensibles (utilisateur, action, entité, date, détails, adresse IP) |
 | Liquibase | Outil de gestion des migrations de base de données |
 | Loi n° 2008-12 | Loi sénégalaise du 25 janvier 2008 relative à la protection des données à caractère personnel |
 | Matricule | Identifiant unique d'un élève ou d'un enseignant |
@@ -1673,7 +1692,9 @@ Les références sont classées par ordre alphabétique d'auteur. Les mentions e
 | GET/POST/PUT/DELETE | /api/bulletins | Gestion des bulletins |
 | GET/POST/PUT/DELETE | /api/absences | Gestion des absences |
 | GET/POST/PUT/DELETE | /api/emploi-du-temps | Gestion de l'emploi du temps |
-| GET/POST/PUT/DELETE | /api/paiements | Gestion des paiements |
+| GET/POST/PUT/DELETE | /api/paiements | Gestion des paiements (annulation conservée) |
+| PUT | /api/paiements/{id}/annuler | Annulation motivée d'un paiement |
+| GET | /api/audit-events | Journal d'audit paginé et filtrable |
 | GET | /api/mon-espace | Données de l'espace personnel |
 | GET/POST/PUT/DELETE | /api/parents | Gestion des parents et du compte associé |
 | GET/PUT | /api/bulletin-publications | Consultation et publication d'un semestre |
@@ -1717,6 +1738,9 @@ Les références sont classées par ordre alphabétique d'auteur. Les mentions e
 | TC26 | Compte direction | Modifier ou supprimer le compte administrateur | 403, opération refusée |
 | TC27 | Utilisateur authentifié | Changer de mot de passe sans adresse de récupération | 400, mot de passe inchangé |
 | TC28 | Adresse de récupération enregistrée | Demander puis finaliser la réinitialisation | Lien reçu, nouveau mot de passe accepté, ancien refusé |
+| TC29 | Paiement actif | Annuler le paiement avec un motif | Statut Annulé, trace conservée, facture redevenue payable |
+| TC30 | Compte direction | Consulter `/api/audit-events` | 200, événements paginés et filtrables |
+| TC31 | Compte professeur | Consulter `/api/audit-events` | 403, accès refusé |
 
 ## Annexe C — Guide d'installation
 

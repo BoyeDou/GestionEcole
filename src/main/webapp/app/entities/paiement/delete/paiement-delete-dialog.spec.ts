@@ -24,23 +24,24 @@ describe('Paiement Management Delete Component', () => {
     mockActiveModal = TestBed.inject(NgbActiveModal);
   });
 
-  describe('confirmDelete', () => {
-    it('should call delete service on confirmDelete', () => {
+  describe('confirmAnnuler', () => {
+    it('should call annuler service on confirmAnnuler', () => {
       // GIVEN
-      vitest.spyOn(service, 'delete').mockReturnValue(of(undefined));
+      vitest.spyOn(service, 'annuler').mockReturnValue(of({} as any));
       vitest.spyOn(mockActiveModal, 'close');
+      comp.motif = 'Erreur de saisie';
 
       // WHEN
-      comp.confirmDelete(123);
+      comp.confirmAnnuler(123);
 
       // THEN
-      expect(service.delete).toHaveBeenCalledWith(123);
+      expect(service.annuler).toHaveBeenCalledWith(123, 'Erreur de saisie');
       expect(mockActiveModal.close).toHaveBeenCalledWith('deleted');
     });
 
-    it('should not call delete service on clear', () => {
+    it('should not call annuler service on clear', () => {
       // GIVEN
-      vitest.spyOn(service, 'delete');
+      vitest.spyOn(service, 'annuler');
       vitest.spyOn(mockActiveModal, 'close');
       vitest.spyOn(mockActiveModal, 'dismiss');
 
@@ -48,7 +49,7 @@ describe('Paiement Management Delete Component', () => {
       comp.cancel();
 
       // THEN
-      expect(service.delete).not.toHaveBeenCalled();
+      expect(service.annuler).not.toHaveBeenCalled();
       expect(mockActiveModal.close).not.toHaveBeenCalled();
       expect(mockActiveModal.dismiss).toHaveBeenCalled();
     });

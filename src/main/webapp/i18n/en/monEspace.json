@@ -33,6 +33,7 @@
       "absences": "Absences",
       "noAbsences": "No absences recorded for this student.",
       "payments": "Payments",
+      "audit": "Audit log",
       "timetable": "Timetable",
       "accountsTitle": "Account management",
       "accountsText": "You are the only one allowed to create teacher, student and parent accounts.",

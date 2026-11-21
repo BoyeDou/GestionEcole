@@ -9,6 +9,10 @@ export interface IPaiement {
   modepaiement?: string | null;
   libelle?: string | null;
   facture?: string | null;
+  annule?: boolean | null;
+  motifAnnulation?: string | null;
+  dateAnnulation?: string | null;
+  annulePar?: string | null;
   eleve?: IEleve | null;
 }
 

@@ -1,14 +1,39 @@
 @if (paiement) {
-  <form name="deleteForm" (ngSubmit)="confirmDelete(paiement.id!)">
+  <form name="cancelForm" (ngSubmit)="confirmAnnuler(paiement.id!)">
     <div class="modal-header">
-      <h4 class="modal-title" data-cy="paiementDeleteDialogHeading" jhiTranslate="entity.delete.title">Confirmation de suppression</h4>
+      <h4 class="modal-title" data-cy="paiementDeleteDialogHeading" jhiTranslate="gestionEcoleApp.paiement.annulation.title">
+        Annulation du paiement
+      </h4>
     </div>
 
     <div class="modal-body">
       <jhi-alert-error />
-      <p id="jhi-delete-paiement-heading" jhiTranslate="gestionEcoleApp.paiement.delete.question" [translateValues]="{ id: paiement.id }">
-        Êtes-vous certain de vouloir supprimer le Paiement {{ paiement.id }} ?
+      <div class="alert alert-warning" role="alert">
+        <strong>{{ 'gestionEcoleApp.paiement.annulation.warningTitle' | translate }} :</strong>
+        {{ 'gestionEcoleApp.paiement.annulation.warning' | translate }}
+      </div>
+      <p
+        id="jhi-cancel-paiement-heading"
+        jhiTranslate="gestionEcoleApp.paiement.annulation.question"
+        [translateValues]="{ id: paiement.id }"
+      >
+        Le paiement {{ paiement.id }} sera marqué comme annulé et restera dans l'historique.
       </p>
+      <div class="mb-3">
+        <label class="form-label" for="motifAnnulation" jhiTranslate="gestionEcoleApp.paiement.annulation.motif"
+          >Motif de l'annulation</label
+        >
+        <textarea
+          class="form-control"
+          id="motifAnnulation"
+          name="motifAnnulation"
+          rows="3"
+          [(ngModel)]="motif"
+          [placeholder]="'gestionEcoleApp.paiement.annulation.motifPlaceholder' | translate"
+          required
+          maxlength="500"
+        ></textarea>
+      </div>
     </div>
 
     <div class="modal-footer">
@@ -16,8 +41,14 @@
         <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Annuler</span>
       </button>
 
-      <button id="jhi-confirm-delete-paiement" data-cy="entityConfirmDeleteButton" type="submit" class="btn btn-danger">
-        <fa-icon icon="times" />&nbsp;<span jhiTranslate="entity.action.delete">Supprimer</span>
+      <button
+        id="jhi-confirm-cancel-paiement"
+        data-cy="entityConfirmDeleteButton"
+        type="submit"
+        class="btn btn-warning"
+        [disabled]="!motif.trim()"
+      >
+        <fa-icon icon="times" />&nbsp;<span jhiTranslate="gestionEcoleApp.paiement.annulation.confirm">Annuler le paiement</span>
       </button>
     </div>
   </form>
