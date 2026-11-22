@@ -1348,7 +1348,7 @@ Une messagerie interne permet aux utilisateurs d'échanger des messages directs.
 
 ### 3.3.26. Notes par classe au format bulletin
 
-L'écran « Notes par classe » présente désormais les notes comme le tableau du bulletin : Matière, Devoir 1, Devoir 2 et Composition, sans coefficient ni moyenne. Un sélecteur de semestre permet de basculer entre le semestre 1 et le semestre 2. Lorsqu'une matière est choisie, les lignes sont regroupées par élève et par matière ; les devoirs sont classés par identifiant pour distinguer le premier et le deuxième devoir. Le même format est utilisé par l'enseignant pour la saisie : chaque élève dispose de trois champs (Devoir 1, Devoir 2, Composition), et l'enregistrement met à jour ou crée les trois notes en une seule opération via `POST /api/mon-espace/notes/bulk`. L'enseignant choisit la matière, la date et le semestre ; les notes existantes sont préremplies et peuvent être corrigées.
+L'écran « Notes par classe » présente désormais les notes comme le tableau du bulletin : Matière, Devoir 1, Devoir 2 et Composition, sans coefficient ni moyenne. Un sélecteur de semestre permet de basculer entre le semestre 1 et le semestre 2. Lorsqu'une matière est choisie, les lignes sont regroupées par élève et par matière ; les devoirs sont classés par identifiant pour distinguer le premier et le deuxième devoir. Le même format est utilisé par l'enseignant pour la saisie : chaque élève dispose de trois champs (Devoir 1, Devoir 2, Composition). Un seul bouton « Enregistrer toutes les notes » remplace les enregistrements ligne par ligne : il valide l'ensemble des valeurs de la classe, puis met à jour ou crée toutes les notes en une seule requête via `POST /api/mon-espace/notes/bulk`. L'enseignant choisit la matière, la date et le semestre ; les notes existantes sont préremplies et peuvent être corrigées.
 
 
 ## 3.4. Tests et validation
@@ -1451,6 +1451,7 @@ Le tableau 21 présente un extrait des cas de tests fonctionnels.
 | T45 | Message à soi-même ou destinataire inconnu | Refus (400) | Conforme |
 | T46 | Notes par classe au semestre 1 | Colonnes Devoir 1, Devoir 2 et Composition | Conforme |
 | T47 | Saisie groupée des trois notes | Notes créées puis mises à jour sans doublon | Conforme |
+| T48 | Enregistrement global des notes de la classe | Toutes les notes saisies enregistrées en un clic | Conforme |
 
 ### 3.4.5. Résultats des tests
 
@@ -1604,7 +1605,7 @@ L'interface est par ailleurs responsive et organisée par rôle. Les messages d'
 
 ### 4.1.6. Validation par les tests
 
-Les tests backend et frontend ont validé les fonctionnalités prioritaires. Le bilan est de **1 263 tests automatisés** (448 backend et 815 frontend), avec **100 % de réussite**. La couverture atteint 75,2 % des lignes côté backend et 62,8 % côté frontend ; sur le cœur métier, elle est de 89,9 % pour le domaine, 90,7 % pour la sécurité et 78,7 % pour les services. Les scénarios fonctionnels ont couvert l'authentification, le changement obligatoire de mot de passe, le blocage temporaire, la saisie des notes, les notes par classe au format bulletin, les paiements, les inscriptions, l'archivage des élèves, la pagination des listes, le tableau de bord et ses graphiques, la recherche globale, le contrôle des conflits d'emploi du temps, les exports CSV, les reçus et bulletins PDF, les notifications internes, les SMS, la messagerie interne, la justification des absences et les relances d'impayés manuelles ou automatiques. Les anomalies détectées ont été corrigées et des tests de non-régression ont été ajoutés.
+Les tests backend et frontend ont validé les fonctionnalités prioritaires. Le bilan est de **1 263 tests automatisés** (448 backend et 815 frontend), avec **100 % de réussite**. La couverture atteint 75,2 % des lignes côté backend et 62,8 % côté frontend ; sur le cœur métier, elle est de 89,9 % pour le domaine, 90,7 % pour la sécurité et 78,7 % pour les services. Les scénarios fonctionnels ont couvert l'authentification, le changement obligatoire de mot de passe, le blocage temporaire, la saisie des notes, les notes par classe au format bulletin, l'enregistrement global des notes, les paiements, les inscriptions, l'archivage des élèves, la pagination des listes, le tableau de bord et ses graphiques, la recherche globale, le contrôle des conflits d'emploi du temps, les exports CSV, les reçus et bulletins PDF, les notifications internes, les SMS, la messagerie interne, la justification des absences et les relances d'impayés manuelles ou automatiques. Les anomalies détectées ont été corrigées et des tests de non-régression ont été ajoutés.
 
 
 ## 4.2. Discussion et limites

@@ -169,8 +169,9 @@ export default class MonEspace implements OnInit {
   });
 
   readonly noteDrafts = signal<Record<string, string>>({});
-  readonly savingEleveId = signal<number | null>(null);
+  readonly savingAll = signal(false);
   readonly feedback = signal<NoteFeedback | null>(null);
+  readonly notesBulkFeedback = signal<string | null>(null);
 
   readonly absenceMeta = inject(FormBuilder).group({
     dateabsence: inject(FormBuilder).nonNullable.control(this.today()),
@@ -262,6 +263,7 @@ export default class MonEspace implements OnInit {
     this.noteMeta.controls.matiereId.setValue(classe ? (this.matieresPourClasse(classe)[0]?.id ?? null) : null);
     this.noteDrafts.set({});
     this.feedback.set(null);
+    this.notesBulkFeedback.set(null);
     this.absenceFeedback.set(null);
   }
 
@@ -300,13 +302,16 @@ export default class MonEspace implements OnInit {
   onNoteMetaChange(): void {
     this.noteDrafts.set({});
     this.feedback.set(null);
+    this.notesBulkFeedback.set(null);
   }
 
-  saveNote(eleve: EleveInfo): void {
+  saveAllNotes(): void {
     this.feedback.set(null);
+    this.notesBulkFeedback.set(null);
+    const classe = this.selectedClasse();
     const meta = this.noteMeta.getRawValue();
-    if (meta.matiereId === null) {
-      this.feedback.set({ eleveId: eleve.id, type: 'error' });
+    if (!classe || meta.matiereId === null) {
+      this.notesBulkFeedback.set('monEspace.teacher.notesErrorAll');
       return;
     }
 
@@ -316,49 +321,50 @@ export default class MonEspace implements OnInit {
       { typenote: 'Composition', index: 0 },
     ];
     const requests: NoteRequest[] = [];
-    for (const champ of champs) {
-      const raw = this.noteValue(eleve.id, champ.typenote, champ.index).trim().replace(',', '.');
-      if (raw === '') {
+    for (const eleve of classe.eleves ?? []) {
+      if (eleve.id === undefined) {
         continue;
       }
-      const valeur = Number(raw);
-      if (Number.isNaN(valeur) || valeur < 0 || valeur > 20) {
-        this.feedback.set({ eleveId: eleve.id, type: 'error' });
-        return;
+      for (const champ of champs) {
+        const raw = this.noteValue(eleve.id, champ.typenote, champ.index).trim().replace(',', '.');
+        if (raw === '') {
+          continue;
+        }
+        const valeur = Number(raw);
+        if (Number.isNaN(valeur) || valeur < 0 || valeur > 20) {
+          this.feedback.set({ eleveId: eleve.id, type: 'error' });
+          this.notesBulkFeedback.set('monEspace.teacher.notesErrorAll');
+          return;
+        }
+        const existante = this.noteExistante(eleve.id, champ.typenote, champ.index);
+        requests.push({
+          id: existante?.id ?? null,
+          eleveId: eleve.id,
+          valeur,
+          typenote: champ.typenote,
+          datenote: meta.datenote,
+          semestre: meta.semestre,
+          matiereId: meta.matiereId,
+        });
       }
-      const existante = this.noteExistante(eleve.id, champ.typenote, champ.index);
-      requests.push({
-        id: existante?.id ?? null,
-        eleveId: eleve.id,
-        valeur,
-        typenote: champ.typenote,
-        datenote: meta.datenote,
-        semestre: meta.semestre,
-        matiereId: meta.matiereId,
-      });
     }
+
     if (requests.length === 0) {
-      this.feedback.set({ eleveId: eleve.id, type: 'error' });
+      this.notesBulkFeedback.set('monEspace.teacher.noNotesToSave');
       return;
     }
 
-    this.savingEleveId.set(eleve.id);
+    this.savingAll.set(true);
     this.monEspaceService.saveNotes(requests).subscribe({
       next: () => {
-        this.savingEleveId.set(null);
-        this.feedback.set({ eleveId: eleve.id, type: 'success' });
-        this.noteDrafts.update(drafts => {
-          const copie = { ...drafts };
-          for (const champ of champs) {
-            delete copie[this.noteDraftKey(eleve.id, champ.typenote, champ.index)];
-          }
-          return copie;
-        });
+        this.savingAll.set(false);
+        this.noteDrafts.set({});
+        this.notesBulkFeedback.set('monEspace.teacher.notesSavedAll');
         this.refresh();
       },
       error: () => {
-        this.savingEleveId.set(null);
-        this.feedback.set({ eleveId: eleve.id, type: 'error' });
+        this.savingAll.set(false);
+        this.notesBulkFeedback.set('monEspace.teacher.notesErrorAll');
       },
     });
   }

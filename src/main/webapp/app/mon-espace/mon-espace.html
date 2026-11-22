@@ -471,6 +471,22 @@
             </p>
           </div>
 
+          <div class="d-flex justify-content-end align-items-center gap-3 mb-2">
+            @if (notesBulkFeedback()) {
+              <span class="espace-field__success" data-cy="notesBulkFeedback">{{ notesBulkFeedback() | translate }}</span>
+            }
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-cy="saveAllNotes"
+              [disabled]="savingAll() || !selectedClasse()?.eleves?.length"
+              (click)="saveAllNotes()"
+            >
+              <fa-icon icon="save" />
+              {{ (savingAll() ? 'monEspace.teacher.savingAll' : 'monEspace.teacher.saveAll') | translate }}
+            </button>
+          </div>
+
           @if (!selectedClasse()?.eleves?.length) {
             <p class="espace-empty" jhiTranslate="monEspace.teacher.noClassStudents">Aucun élève dans cette classe.</p>
           } @else {
@@ -483,7 +499,6 @@
                     <th jhiTranslate="monEspace.teacher.devoir1">Devoir 1</th>
                     <th jhiTranslate="monEspace.teacher.devoir2">Devoir 2</th>
                     <th jhiTranslate="monEspace.teacher.composition">Composition</th>
-                    <th class="text-end"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -533,19 +548,6 @@
                             La note doit être comprise entre 0 et 20.
                           </span>
                         }
-                        @if (feedback()?.eleveId === eleve.id && feedback()?.type === 'success') {
-                          <span class="espace-field__success" jhiTranslate="monEspace.teacher.noteSavedRow">Notes enregistrées.</span>
-                        }
-                      </td>
-                      <td class="text-end espace-table__actions">
-                        <button
-                          type="button"
-                          class="btn btn-sm btn-primary"
-                          [disabled]="savingEleveId() === eleve.id"
-                          (click)="saveNote(eleve)"
-                        >
-                          {{ (savingEleveId() === eleve.id ? 'monEspace.teacher.saving' : 'monEspace.teacher.saveShort') | translate }}
-                        </button>
                       </td>
                     </tr>
                   }
