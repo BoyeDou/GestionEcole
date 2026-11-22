@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <!-- Messagerie interne entre utilisateurs. -->
+    <changeSet id="20261123100000-1" author="dou-school">
+        <createTable tableName="message">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="expediteur_login" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="destinataire_login" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="contenu" type="varchar(2000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_envoi" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="lu" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="message" indexName="idx_message_expediteur">
+            <column name="expediteur_login"/>
+        </createIndex>
+        <createIndex tableName="message" indexName="idx_message_destinataire">
+            <column name="destinataire_login"/>
+        </createIndex>
+        <createIndex tableName="message" indexName="idx_message_date">
+            <column name="date_envoi"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

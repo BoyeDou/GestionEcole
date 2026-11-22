@@ -10,6 +10,7 @@
       "home": "Home",
       "monEspace": "My space",
       "pilotage": "Dashboard",
+      "messagerie": "Messages",
       "comptes": "Accounts",
       "jhipster-needle-menu-add-element": "JHipster will add additional menu entries here (do not translate!)",
       "entities": {

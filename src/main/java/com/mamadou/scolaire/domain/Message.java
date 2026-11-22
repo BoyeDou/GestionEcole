@@ -1,0 +1,96 @@
+package com.mamadou.scolaire.domain;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import java.io.Serial;
+import java.io.Serializable;
+import java.time.Instant;
+
+/**
+ * Message interne echange entre deux utilisateurs.
+ */
+@Entity
+@Table(name = "message")
+@SuppressWarnings("common-java:DuplicatedBlocks")
+public class Message implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
+    @SequenceGenerator(name = "sequenceGenerator")
+    @Column(name = "id")
+    private Long id;
+
+    @NotNull
+    @Size(max = 50)
+    @Column(name = "expediteur_login", nullable = false, length = 50)
+    private String expediteurLogin;
+
+    @NotNull
+    @Size(max = 50)
+    @Column(name = "destinataire_login", nullable = false, length = 50)
+    private String destinataireLogin;
+
+    @NotNull
+    @Size(max = 2000)
+    @Column(name = "contenu", nullable = false, length = 2000)
+    private String contenu;
+
+    @NotNull
+    @Column(name = "date_envoi", nullable = false)
+    private Instant dateEnvoi;
+
+    @NotNull
+    @Column(name = "lu", nullable = false)
+    private boolean lu = false;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getExpediteurLogin() {
+        return expediteurLogin;
+    }
+
+    public void setExpediteurLogin(String expediteurLogin) {
+        this.expediteurLogin = expediteurLogin;
+    }
+
+    public String getDestinataireLogin() {
+        return destinataireLogin;
+    }
+
+    public void setDestinataireLogin(String destinataireLogin) {
+        this.destinataireLogin = destinataireLogin;
+    }
+
+    public String getContenu() {
+        return contenu;
+    }
+
+    public void setContenu(String contenu) {
+        this.contenu = contenu;
+    }
+
+    public Instant getDateEnvoi() {
+        return dateEnvoi;
+    }
+
+    public void setDateEnvoi(Instant dateEnvoi) {
+        this.dateEnvoi = dateEnvoi;
+    }
+
+    public boolean isLu() {
+        return lu;
+    }
+
+    public void setLu(boolean lu) {
+        this.lu = lu;
+    }
+}

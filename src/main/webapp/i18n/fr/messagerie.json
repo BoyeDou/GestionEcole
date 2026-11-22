@@ -1,0 +1,17 @@
+{
+  "messagerie": {
+    "title": "Messagerie",
+    "subtitle": "Échangez avec les autres utilisateurs de la plateforme.",
+    "unread": "non lu(s)",
+    "conversations": "Conversations",
+    "noConversation": "Aucune conversation pour le moment.",
+    "newConversation": "Nouvelle conversation",
+    "searchRecipient": "Nom ou identifiant…",
+    "selectConversation": "Sélectionnez une conversation ou recherchez un utilisateur pour commencer.",
+    "loading": "Chargement des messages…",
+    "noMessage": "Aucun message. Écrivez le premier.",
+    "messagePlaceholder": "Votre message…",
+    "send": "Envoyer",
+    "error": "Une erreur est survenue lors du chargement de la messagerie."
+  }
+}

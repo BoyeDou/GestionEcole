@@ -1,0 +1,111 @@
+<div class="messagerie">
+  <div class="messagerie__header">
+    <div>
+      <h2 id="messagerie-title" data-cy="MessagerieHeading" jhiTranslate="messagerie.title">Messagerie</h2>
+      <p class="text-muted mb-0" jhiTranslate="messagerie.subtitle">Échangez avec les autres utilisateurs de la plateforme.</p>
+    </div>
+    <span class="badge bg-primary" data-cy="messagerieUnread"
+      >{{ unreadTotal() }} <span jhiTranslate="messagerie.unread">non lu(s)</span></span
+    >
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger" role="alert" jhiTranslate="messagerie.error">
+      Une erreur est survenue lors du chargement de la messagerie.
+    </div>
+  }
+
+  <div class="messagerie__grid">
+    <aside class="messagerie__sidebar card">
+      <div class="card-body">
+        <h3 class="h6 text-uppercase text-muted" jhiTranslate="messagerie.conversations">Conversations</h3>
+        <div class="list-group list-group-flush" data-cy="conversationList">
+          @for (conversation of conversations(); track conversation.otherLogin) {
+            <button
+              type="button"
+              class="list-group-item list-group-item-action messagerie__conversation"
+              [class.active]="selectedLogin() === conversation.otherLogin"
+              (click)="selectConversation(conversation)"
+            >
+              <div class="d-flex justify-content-between align-items-center">
+                <strong>{{ conversation.otherName }}</strong>
+                @if (conversation.unreadCount > 0) {
+                  <span class="badge bg-danger">{{ conversation.unreadCount }}</span>
+                }
+              </div>
+              <small class="text-muted text-truncate d-block">{{ conversation.lastMessage }}</small>
+            </button>
+          } @empty {
+            <p class="text-muted mb-0" jhiTranslate="messagerie.noConversation">Aucune conversation pour le moment.</p>
+          }
+        </div>
+
+        <hr />
+
+        <h3 class="h6 text-uppercase text-muted" jhiTranslate="messagerie.newConversation">Nouvelle conversation</h3>
+        <input
+          class="form-control form-control-sm"
+          type="search"
+          name="recipientQuery"
+          data-cy="recipientSearch"
+          [ngModel]="recipientQuery()"
+          (ngModelChange)="recipientQuery.set($event); searchRecipients()"
+          [placeholder]="'messagerie.searchRecipient' | translate"
+        />
+        @if (recipients().length > 0) {
+          <div class="list-group mt-2" data-cy="recipientList">
+            @for (recipient of recipients(); track recipient.login) {
+              <button type="button" class="list-group-item list-group-item-action" (click)="startConversation(recipient)">
+                <strong>{{ recipient.nom }}</strong>
+                <small class="text-muted d-block">{{ recipient.login }}</small>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </aside>
+
+    <section class="messagerie__thread card">
+      @if (selectedLogin()) {
+        <header class="card-header d-flex justify-content-between align-items-center">
+          <strong>{{ selectedName() }}</strong>
+          <small class="text-muted">{{ selectedLogin() }}</small>
+        </header>
+        <div class="card-body messagerie__messages" data-cy="messageThread">
+          @if (loading()) {
+            <p class="text-muted" jhiTranslate="messagerie.loading">Chargement des messages…</p>
+          }
+          @for (message of messages(); track message.id) {
+            <div class="messagerie__bubble" [class.messagerie__bubble--mine]="isMine(message)" data-cy="messageBubble">
+              <div class="messagerie__bubble-content">{{ message.contenu }}</div>
+              <small class="messagerie__bubble-date">{{ formatDateTime(message.dateEnvoi) }}</small>
+            </div>
+          } @empty {
+            <p class="text-muted mb-0" jhiTranslate="messagerie.noMessage">Aucun message. Écrivez le premier.</p>
+          }
+        </div>
+        <footer class="card-footer">
+          <form class="d-flex gap-2" (ngSubmit)="send()">
+            <input
+              class="form-control"
+              name="draft"
+              data-cy="messageInput"
+              maxlength="2000"
+              [ngModel]="draft()"
+              (ngModelChange)="draft.set($event)"
+              [placeholder]="'messagerie.messagePlaceholder' | translate"
+            />
+            <button class="btn btn-primary" type="submit" data-cy="sendMessage" [disabled]="sending() || !draft().trim()">
+              <fa-icon icon="paper-plane" />
+              <span jhiTranslate="messagerie.send">Envoyer</span>
+            </button>
+          </form>
+        </footer>
+      } @else {
+        <div class="card-body text-muted" jhiTranslate="messagerie.selectConversation">
+          Sélectionnez une conversation ou recherchez un utilisateur pour commencer.
+        </div>
+      }
+    </section>
+  </div>
+</div>

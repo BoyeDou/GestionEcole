@@ -64,6 +64,20 @@
           </a>
         </li>
         <li
+          *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_DIRECTION', 'ROLE_PROFESSEUR', 'ROLE_ELEVE', 'ROLE_PARENT']"
+          class="nav-item"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          data-cy="messagerieMenu"
+        >
+          <a class="nav-link" routerLink="/messagerie" (click)="collapseNavbar()">
+            <span>
+              <fa-icon icon="envelope" />
+              <span jhiTranslate="global.menu.messagerie">Messagerie</span>
+            </span>
+          </a>
+        </li>
+        <li
           *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_DIRECTION']"
           class="nav-item"
           routerLinkActive="active"

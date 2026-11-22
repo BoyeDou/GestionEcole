@@ -14,6 +14,10 @@
     "weakpassword": "The password must contain at least 12 characters, including a letter and a digit, and must not contain your login or name.",
     "passwordalreadyused": "This password has already been used recently. Choose a password different from the last three.",
     "conflitemploi": "This time slot overlaps another lesson: the class, teacher or room is already in use.",
+    "destinataireintrouvable": "The recipient cannot be found or the account is disabled.",
+    "messageinvalide": "This message cannot be sent.",
+    "messagevide": "The message cannot be empty.",
+    "messagetroplong": "The message must not exceed 2,000 characters.",
     "validation": "Validation error on the server."
   }
 }

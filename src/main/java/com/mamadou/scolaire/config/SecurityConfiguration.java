@@ -93,6 +93,8 @@ public class SecurityConfiguration {
                     .requestMatchers("/api/account/**").authenticated()
                     // Les notifications internes sont accessibles a tout utilisateur authentifie.
                     .requestMatchers("/api/notifications/**").authenticated()
+                    // La messagerie interne est accessible a tout utilisateur authentifie.
+                    .requestMatchers("/api/messages/**").authenticated()
                     // Le professeur, l'admin et la direction peuvent saisir une note depuis leur espace.
                     .requestMatchers(HttpMethod.POST, "/api/mon-espace/notes")
                         .hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.DIRECTION, AuthoritiesConstants.PROFESSEUR)
