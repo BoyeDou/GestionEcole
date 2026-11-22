@@ -12,9 +12,13 @@ import com.mamadou.scolaire.repository.PaiementRepository;
 import com.mamadou.scolaire.security.AuthoritiesConstants;
 import com.mamadou.scolaire.service.FactureService;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.TextStyle;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -102,6 +106,13 @@ public class PilotageResource {
             .map(this::toPaiementRecent)
             .toList();
 
+        List<RecetteMois> recettesParMois = recettesParMois();
+        List<AbsenceClasse> absencesParClasse = absenceRepository
+            .countAbsencesParClasse()
+            .stream()
+            .map(row -> new AbsenceClasse(((Number) row[0]).longValue(), (String) row[1], ((Number) row[2]).longValue()))
+            .toList();
+
         LOG.debug("Indicateurs de pilotage calcules : effectif={}, recettes={}", effectif, recettesEncaissees);
         return new PilotageDTO(
             effectif,
@@ -115,8 +126,21 @@ public class PilotageResource {
             absencesMois,
             moyenne == null ? null : arrondi(moyenne),
             effectifs,
-            derniersPaiements
+            derniersPaiements,
+            recettesParMois,
+            absencesParClasse
         );
+    }
+
+    private List<RecetteMois> recettesParMois() {
+        YearMonth courant = YearMonth.now();
+        List<RecetteMois> result = new ArrayList<>();
+        for (int i = 5; i >= 0; i--) {
+            YearMonth mois = courant.minusMonths(i);
+            double montant = valeur(paiementRepository.sumMontantEncaisseEntre(mois.atDay(1), mois.atEndOfMonth()));
+            result.add(new RecetteMois(mois.toString(), mois.getMonth().getDisplayName(TextStyle.SHORT, Locale.FRENCH), arrondi(montant)));
+        }
+        return result;
     }
 
     private PaiementRecent toPaiementRecent(Paiement paiement) {
@@ -157,10 +181,16 @@ public class PilotageResource {
         long absencesMois,
         Double moyenneGenerale,
         List<ClasseEffectif> effectifsParClasse,
-        List<PaiementRecent> derniersPaiements
+        List<PaiementRecent> derniersPaiements,
+        List<RecetteMois> recettesParMois,
+        List<AbsenceClasse> absencesParClasse
     ) {}
 
     public record ClasseEffectif(Long id, String nom, long effectif) {}
+
+    public record RecetteMois(String mois, String libelle, double montant) {}
+
+    public record AbsenceClasse(Long id, String nom, long nombre) {}
 
     public record PaiementRecent(
         Long id,

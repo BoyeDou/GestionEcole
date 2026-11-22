@@ -13,6 +13,7 @@
     "telephoneexists": "Ce numéro de téléphone est déjà utilisé par un autre parent ou compte.",
     "weakpassword": "Le mot de passe doit contenir au moins 12 caractères, dont une lettre et un chiffre, sans reprendre votre identifiant ou votre nom.",
     "passwordalreadyused": "Ce mot de passe a déjà été utilisé récemment. Choisissez un mot de passe différent des trois derniers.",
+    "conflitemploi": "Ce créneau chevauche un autre cours : la classe, l'enseignant ou la salle est déjà occupé.",
     "validation": "Erreur de validation côté serveur."
   }
 }

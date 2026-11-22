@@ -214,3 +214,19 @@ Responsive
     height: 38px;
   }
 }
+
+.ds-navbar-search {
+  min-width: 220px;
+
+  .form-control {
+    background: rgba(255, 255, 255, 0.95);
+    border: 0;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .ds-navbar-search {
+    width: 100%;
+    margin: 0.5rem 0;
+  }
+}

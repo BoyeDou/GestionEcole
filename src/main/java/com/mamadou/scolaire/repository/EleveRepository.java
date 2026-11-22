@@ -33,4 +33,9 @@ public interface EleveRepository extends JpaRepository<Eleve, Long> {
     Page<Eleve> findByClasseId(@Param("classeId") Long classeId, @Param("inclureArchives") boolean inclureArchives, Pageable pageable);
 
     long countByArchiveFalse();
+
+    @Query(
+        "select eleve from Eleve eleve where eleve.archive = false and (lower(eleve.nom) like lower(concat('%', :q, '%')) or lower(eleve.prenom) like lower(concat('%', :q, '%')) or lower(eleve.matricule) like lower(concat('%', :q, '%')))"
+    )
+    List<Eleve> search(@Param("q") String q, Pageable pageable);
 }

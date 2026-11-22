@@ -10,7 +10,9 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.time.LocalTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -52,6 +54,7 @@ public class EmploiDuTempsResource {
         if (emploiDuTemps.getId() != null) {
             throw new BadRequestAlertException("A new emploiDuTemps cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        verifierConflits(emploiDuTemps, null);
         emploiDuTemps = emploiDuTempsRepository.save(emploiDuTemps);
         return ResponseEntity.created(new URI("/api/emploi-du-temps/" + emploiDuTemps.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, emploiDuTemps.getId().toString()))
@@ -73,6 +76,7 @@ public class EmploiDuTempsResource {
         if (!emploiDuTempsRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
+        verifierConflits(emploiDuTemps, id);
         emploiDuTemps = emploiDuTempsRepository.save(emploiDuTemps);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, emploiDuTemps.getId().toString()))
@@ -104,6 +108,7 @@ public class EmploiDuTempsResource {
                 updateIfPresent(existing::setMatiere, emploiDuTemps.getMatiere());
                 updateIfPresent(existing::setClasse, emploiDuTemps.getClasse());
                 updateIfPresent(existing::setEnseignant, emploiDuTemps.getEnseignant());
+                verifierConflits(existing, existing.getId());
                 return existing;
             })
             .map(emploiDuTempsRepository::save)
@@ -137,6 +142,84 @@ public class EmploiDuTempsResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    /**
+     * Verifie qu'un creneau ne chevauche pas un autre creneau du meme jour pour
+     * la meme classe, le meme enseignant ou la meme salle.
+     */
+    private void verifierConflits(EmploiDuTemps candidat, Long idExclu) {
+        LocalTime debut = heure(candidat.getHeureDebut());
+        LocalTime fin = heure(candidat.getHeureFin());
+        if (candidat.getJour() == null || debut == null || fin == null || !debut.isBefore(fin)) {
+            return;
+        }
+        for (EmploiDuTemps existant : emploiDuTempsRepository.findByJour(candidat.getJour())) {
+            if (idExclu != null && idExclu.equals(existant.getId())) {
+                continue;
+            }
+            LocalTime debutExistant = heure(existant.getHeureDebut());
+            LocalTime finExistante = heure(existant.getHeureFin());
+            if (debutExistant == null || finExistante == null) {
+                continue;
+            }
+            boolean chevauche = debut.isBefore(finExistante) && debutExistant.isBefore(fin);
+            if (!chevauche) {
+                continue;
+            }
+            if (
+                memeId(
+                    candidat.getClasse() == null ? null : candidat.getClasse().getId(),
+                    existant.getClasse() == null ? null : existant.getClasse().getId()
+                )
+            ) {
+                throw conflit("la classe");
+            }
+            if (
+                memeId(
+                    candidat.getEnseignant() == null ? null : candidat.getEnseignant().getId(),
+                    existant.getEnseignant() == null ? null : existant.getEnseignant().getId()
+                )
+            ) {
+                throw conflit("l'enseignant");
+            }
+            if (memeSalle(candidat.getSalle(), existant.getSalle())) {
+                throw conflit("la salle");
+            }
+        }
+    }
+
+    private LocalTime heure(String valeur) {
+        if (valeur == null || valeur.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalTime.parse(valeur.trim());
+        } catch (RuntimeException exception) {
+            LOG.debug("Heure invalide ignoree pour le controle de conflit : {}", valeur);
+            return null;
+        }
+    }
+
+    private boolean memeId(Long premier, Long second) {
+        return premier != null && premier.equals(second);
+    }
+
+    private boolean memeSalle(String premiere, String seconde) {
+        return (
+            premiere != null &&
+            seconde != null &&
+            !premiere.isBlank() &&
+            premiere.trim().toLowerCase(Locale.ROOT).equals(seconde.trim().toLowerCase(Locale.ROOT))
+        );
+    }
+
+    private BadRequestAlertException conflit(String element) {
+        return new BadRequestAlertException(
+            "Conflit d'emploi du temps : " + element + " est deja occupee sur ce creneau",
+            ENTITY_NAME,
+            "conflitemploi"
+        );
     }
 
     private <T> void updateIfPresent(Consumer<T> setter, T value) {

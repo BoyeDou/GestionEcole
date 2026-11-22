@@ -12,5 +12,7 @@ test.describe('Pilotage', () => {
     await expect(page.locator('[data-cy="kpiEffectif"]')).toBeVisible();
     await expect(page.locator('[data-cy="kpiRecettes"]')).toBeVisible();
     await expect(page.locator('[data-cy="kpiImpayes"]')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Recettes des 6 derniers mois' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Absences par classe' })).toBeVisible();
   });
 });

@@ -13,6 +13,7 @@
     "telephoneexists": "This phone number is already used by another parent or account.",
     "weakpassword": "The password must contain at least 12 characters, including a letter and a digit, and must not contain your login or name.",
     "passwordalreadyused": "This password has already been used recently. Choose a password different from the last three.",
+    "conflitemploi": "This time slot overlaps another lesson: the class, teacher or room is already in use.",
     "validation": "Validation error on the server."
   }
 }

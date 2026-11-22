@@ -13,8 +13,10 @@ import {
   PublicationSemestre,
 } from 'app/mon-espace/mon-espace.model';
 import { MonEspaceService } from 'app/mon-espace/mon-espace.service';
+import { downloadBlob } from 'app/shared/util/download';
 
 import { BulletinAppreciationService } from '../service/bulletin-appreciation.service';
+import { BulletinPdfService } from '../service/bulletin-pdf.service';
 import { BulletinPublicationService } from '../service/bulletin-publication.service';
 
 interface BulletinRow {
@@ -121,6 +123,7 @@ export class Bulletin implements OnInit {
   private readonly monEspaceService = inject(MonEspaceService);
   private readonly appreciationService = inject(BulletinAppreciationService);
   private readonly publicationService = inject(BulletinPublicationService);
+  private readonly pdfService = inject(BulletinPdfService);
   private readonly translateService = inject(TranslateService);
 
   isPublie(semestre: number): boolean {
@@ -252,6 +255,12 @@ export class Bulletin implements OnInit {
 
   printSemestre(row: BulletinRow, semestre: number): void {
     this.printRows([row], semestre);
+  }
+
+  telechargerPdf(row: BulletinRow, semestre: number): void {
+    this.pdfService
+      .telecharger(row.eleve.id, semestre)
+      .subscribe(blob => downloadBlob(blob, `bulletin-${row.eleve.matricule ?? row.eleve.id}-S${semestre}.pdf`));
   }
 
   printClasse(): void {

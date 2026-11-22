@@ -21,6 +21,25 @@
       <fa-icon icon="bars" />
     </a>
     <div class="navbar-collapse collapse" id="navbarResponsive" [ngbCollapse]="isNavbarCollapsed()">
+      <form
+        *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_DIRECTION']"
+        class="d-flex ds-navbar-search my-2 my-lg-0 me-lg-3"
+        role="search"
+        (ngSubmit)="search()"
+      >
+        <input
+          class="form-control form-control-sm"
+          type="search"
+          name="globalSearch"
+          data-cy="globalSearchInput"
+          [(ngModel)]="searchTerm"
+          [placeholder]="'search.placeholder' | translate"
+          aria-label="Rechercher"
+        />
+        <button class="btn btn-sm btn-outline-light ms-2" type="submit" data-cy="globalSearchButton">
+          <fa-icon icon="search" />
+        </button>
+      </form>
       <ul class="navbar-nav ms-auto">
         <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
           <a class="nav-link" routerLink="/" (click)="collapseNavbar()">

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { faCalendarAlt, faCoins, faSync, faTriangleExclamation, faUsers } from '@fortawesome/free-solid-svg-icons';
+import { faBell, faCalendarAlt, faCoins, faSync, faTriangleExclamation, faUsers } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -25,6 +25,11 @@ const sample: PilotageData = {
   derniersPaiements: [
     { id: 1, eleve: 'Awa Test', matricule: 'E001', montant: 20000, datepaiement: '2026-11-01', libelle: 'Mensualité', annule: false },
   ],
+  recettesParMois: [
+    { mois: '2026-10', libelle: 'oct.', montant: 40000 },
+    { mois: '2026-11', libelle: 'nov.', montant: 60000 },
+  ],
+  absencesParClasse: [{ id: 1, nom: '6e A', nombre: 2 }],
 };
 
 describe('Pilotage Component', () => {
@@ -34,7 +39,7 @@ describe('Pilotage Component', () => {
       providers: [{ provide: PilotageService, useValue: { get: () => of(sample) } }],
     }).compileComponents();
 
-    TestBed.inject(FaIconLibrary).addIcons(faCalendarAlt, faCoins, faSync, faTriangleExclamation, faUsers);
+    TestBed.inject(FaIconLibrary).addIcons(faBell, faCalendarAlt, faCoins, faSync, faTriangleExclamation, faUsers);
   });
 
   it('should load indicators on init', () => {

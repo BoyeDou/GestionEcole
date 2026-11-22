@@ -118,6 +118,16 @@
                     <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Voir</span>
                   </a>
 
+                  <button
+                    type="button"
+                    (click)="telechargerRecu(paiement)"
+                    class="btn btn-outline-secondary btn-sm"
+                    data-cy="entityReceiptButton"
+                  >
+                    <fa-icon icon="file-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="gestionEcoleApp.paiement.recu">Reçu</span>
+                  </button>
+
                   @if (!paiement.annule) {
                     <a [routerLink]="['/paiement', paiement.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
                       <fa-icon icon="pencil-alt" />

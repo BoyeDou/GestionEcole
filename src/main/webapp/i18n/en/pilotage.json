@@ -5,6 +5,12 @@
     "refresh": "Refresh",
     "loading": "Loading indicators…",
     "error": "Unable to load the indicators.",
+    "relance": {
+      "button": "Send payment reminders",
+      "confirm": "Send a reminder to students and parents with unpaid invoices?",
+      "success": "{{ eleves }} student(s) notified for {{ factures }} unpaid invoice(s).",
+      "error": "Unable to send the reminders."
+    },
     "kpi": {
       "effectif": "Students",
       "classes": "class(es)",
@@ -21,6 +27,11 @@
       "classe": "Class",
       "effectif": "Students",
       "empty": "No class registered."
+    },
+    "charts": {
+      "recettesTitle": "Revenue over the last 6 months",
+      "absencesTitle": "Absences per class",
+      "emptyAbsences": "No absence recorded."
     },
     "paiements": {
       "title": "Latest payments",

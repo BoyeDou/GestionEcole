@@ -1,0 +1,51 @@
+<div class="search-page">
+  <h2 id="search-heading" data-cy="SearchHeading" jhiTranslate="search.title">Recherche globale</h2>
+  <p class="text-muted" jhiTranslate="search.subtitle">Recherchez un élève, un parent, une classe ou un enseignant.</p>
+
+  <form class="d-flex gap-2 mb-4" role="search" (ngSubmit)="submit()">
+    <input
+      class="form-control"
+      type="search"
+      name="q"
+      data-cy="searchInput"
+      [ngModel]="terme()"
+      (ngModelChange)="terme.set($event)"
+      [placeholder]="'search.placeholder' | translate"
+      aria-label="Rechercher"
+    />
+    <button class="btn btn-primary" type="submit" [disabled]="terme().trim().length < 2">
+      <fa-icon icon="search" />
+      <span jhiTranslate="search.submit">Rechercher</span>
+    </button>
+  </form>
+
+  @if (error()) {
+    <div class="alert alert-danger" role="alert" jhiTranslate="search.error">Impossible d'effectuer la recherche.</div>
+  }
+
+  @if (isLoading()) {
+    <div class="alert alert-info" role="status" jhiTranslate="search.loading">Recherche en cours…</div>
+  }
+
+  @if (searched() && !isLoading() && resultats().length === 0) {
+    <div class="alert alert-warning" data-cy="searchNoResult" jhiTranslate="search.noResult">Aucun résultat pour cette recherche.</div>
+  }
+
+  @if (resultats().length > 0) {
+    <div class="list-group" data-cy="searchResults">
+      @for (item of resultats(); track item.type + item.id) {
+        <a [routerLink]="item.lien" class="list-group-item list-group-item-action search-result">
+          <div class="d-flex justify-content-between align-items-start gap-3">
+            <div>
+              <div class="search-result__title">{{ item.libelle }}</div>
+              @if (item.detail) {
+                <div class="search-result__detail">{{ item.detail }}</div>
+              }
+            </div>
+            <span [class]="'badge ' + typeClass(item.type)">{{ typeLabel(item.type) }}</span>
+          </div>
+        </a>
+      }
+    </div>
+  }
+</div>

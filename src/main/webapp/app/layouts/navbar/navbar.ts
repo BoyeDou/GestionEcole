@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -25,6 +26,7 @@ import ActiveMenuDirective from './active-menu.directive';
   imports: [
     RouterLink,
     RouterLinkActive,
+    FormsModule,
     FontAwesomeModule,
     NgbCollapse,
     NgbDropdown,
@@ -44,6 +46,7 @@ export default class Navbar implements OnInit {
   readonly openAPIEnabled = signal(false);
   readonly version: string;
   readonly account = inject(AccountService).account;
+  searchTerm = '';
 
   private readonly loginService = inject(LoginService);
   private readonly translateService = inject(TranslateService);
@@ -70,6 +73,16 @@ export default class Navbar implements OnInit {
   changeLanguage(languageKey: string): void {
     this.stateStorageService.storeLocale(languageKey);
     this.translateService.use(languageKey);
+  }
+
+  search(): void {
+    const q = this.searchTerm.trim();
+    if (q.length < 2) {
+      return;
+    }
+    this.router.navigate(['/recherche'], { queryParams: { q } });
+    this.searchTerm = '';
+    this.collapseNavbar();
   }
 
   collapseNavbar(): void {

@@ -8,6 +8,7 @@ import com.mamadou.scolaire.security.SecurityUtils;
 import com.mamadou.scolaire.service.AuditService;
 import com.mamadou.scolaire.service.FactureService;
 import com.mamadou.scolaire.service.NotificationService;
+import com.mamadou.scolaire.service.PdfService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import com.mamadou.scolaire.web.rest.support.CsvExporter;
 import com.mamadou.scolaire.web.rest.support.PageRequestFactory;
@@ -64,16 +65,20 @@ public class PaiementResource {
 
     private final NotificationService notificationService;
 
+    private final PdfService pdfService;
+
     public PaiementResource(
         PaiementRepository paiementRepository,
         EleveRepository eleveRepository,
         AuditService auditService,
-        NotificationService notificationService
+        NotificationService notificationService,
+        PdfService pdfService
     ) {
         this.paiementRepository = paiementRepository;
         this.eleveRepository = eleveRepository;
         this.auditService = auditService;
         this.notificationService = notificationService;
+        this.pdfService = pdfService;
     }
 
     /**
@@ -263,6 +268,51 @@ public class PaiementResource {
     }
 
     /**
+     * {@code POST  /paiements/relances-impayes} : notifie les eleves et parents
+     * ayant au moins une facture non reglee.
+     */
+    @PostMapping("/relances-impayes")
+    public ResponseEntity<RelanceResult> relancerImpayes() {
+        List<Eleve> eleves = eleveRepository
+            .findAll()
+            .stream()
+            .filter(eleve -> !eleve.isArchive())
+            .toList();
+        int elevesNotifies = 0;
+        long facturesImpayees = 0;
+        for (Eleve eleve : eleves) {
+            Set<String> facturesPayees = paiementRepository
+                .findByEleveId(eleve.getId())
+                .stream()
+                .filter(paiement -> !paiement.isAnnule() && paiement.getFacture() != null)
+                .map(Paiement::getFacture)
+                .collect(Collectors.toSet());
+            long manquantes = FactureService.FACTURES.stream()
+                .filter(facture -> !facturesPayees.contains(facture.code()))
+                .count();
+            if (manquantes == 0) {
+                continue;
+            }
+            elevesNotifies++;
+            facturesImpayees += manquantes;
+            notificationService.notifierEleveEtParent(
+                eleve,
+                "Rappel de paiement",
+                "Vous avez " + manquantes + " facture(s) non reglee(s). Consultez votre espace pour connaitre le detail.",
+                "PAIEMENT",
+                "/mon-espace"
+            );
+        }
+        auditService.record(
+            "RELANCE",
+            "PAIEMENT",
+            null,
+            "Relance des impayes : " + elevesNotifies + " eleve(s), " + facturesImpayees + " facture(s)"
+        );
+        return ResponseEntity.ok(new RelanceResult(elevesNotifies, facturesImpayees));
+    }
+
+    /**
      * {@code GET  /paiements/factures?matricule=...} : liste les factures d'un eleve.
      * Chaque facture indique si elle est deja payee.
      */
@@ -319,6 +369,22 @@ public class PaiementResource {
         LOG.debug("REST request to get Paiement : {}", id);
         Optional<Paiement> paiement = paiementRepository.findOneWithEagerRelationships(id);
         return ResponseUtil.wrapOrNotFound(paiement);
+    }
+
+    /**
+     * {@code GET  /paiements/:id/recu} : reçu de paiement au format PDF.
+     */
+    @GetMapping("/{id}/recu")
+    public ResponseEntity<byte[]> getRecuPaiement(@PathVariable("id") Long id) {
+        Paiement paiement = paiementRepository
+            .findOneWithEagerRelationships(id)
+            .orElseThrow(() -> new BadRequestAlertException("Paiement introuvable", ENTITY_NAME, "idnotfound"));
+        byte[] pdf = pdfService.recuPaiement(paiement);
+        auditService.record("EXPORT", "PAIEMENT", id, "Reçu PDF du paiement " + id);
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"recu-paiement-" + id + ".pdf\"")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdf);
     }
 
     /**
@@ -442,4 +508,6 @@ public class PaiementResource {
     public record FactureInfo(String code, String libelle, Double montant, boolean payee, Long paiementId, LocalDate datepaiement) {}
 
     public record FacturesEleve(EleveInfo eleve, List<FactureInfo> factures) {}
+
+    public record RelanceResult(int elevesNotifies, long facturesImpayees) {}
 }

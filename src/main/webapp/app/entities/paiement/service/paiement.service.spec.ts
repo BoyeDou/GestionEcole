@@ -106,6 +106,17 @@ describe('Paiement Service', () => {
       expect(blob).not.toBeNull();
     });
 
+    it('should download a receipt PDF', () => {
+      let blob: Blob | null = null;
+      service.recuPdf(42).subscribe(resp => (blob = resp));
+
+      const req = httpMock.expectOne(request => request.url.endsWith('/42/recu'));
+      expect(req.request.method).toBe('GET');
+      req.flush(new Blob(['pdf']));
+
+      expect(blob).not.toBeNull();
+    });
+
     describe('addPaiementToCollectionIfMissing', () => {
       it('should add a Paiement to an empty array', () => {
         const paiement: IPaiement = sampleWithRequiredData;

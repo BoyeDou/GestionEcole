@@ -14,6 +14,18 @@ export interface PaiementRecent {
   annule: boolean;
 }
 
+export interface RecetteMois {
+  mois: string;
+  libelle: string;
+  montant: number;
+}
+
+export interface AbsenceClasse {
+  id: number;
+  nom: string;
+  nombre: number;
+}
+
 export interface PilotageData {
   effectif: number;
   enseignants: number;
@@ -27,4 +39,6 @@ export interface PilotageData {
   moyenneGenerale?: number | null;
   effectifsParClasse: ClasseEffectif[];
   derniersPaiements: PaiementRecent[];
+  recettesParMois: RecetteMois[];
+  absencesParClasse: AbsenceClasse[];
 }

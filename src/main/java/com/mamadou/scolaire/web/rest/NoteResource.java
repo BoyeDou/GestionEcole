@@ -4,6 +4,7 @@ import com.mamadou.scolaire.domain.Note;
 import com.mamadou.scolaire.repository.NoteRepository;
 import com.mamadou.scolaire.service.AuditService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
+import com.mamadou.scolaire.web.rest.support.PageRequestFactory;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
@@ -11,10 +12,13 @@ import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -32,6 +36,8 @@ public class NoteResource {
     private static final Logger LOG = LoggerFactory.getLogger(NoteResource.class);
 
     private static final String ENTITY_NAME = "note";
+
+    private static final Set<String> SORTABLE_PROPERTIES = Set.of("id", "valeur", "typenote", "datenote", "semestre");
 
     @Value("${jhipster.clientApp.name:gestionEcole}")
     private String applicationName;
@@ -159,9 +165,18 @@ public class NoteResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Notes in body.
      */
     @GetMapping("")
-    public List<Note> getAllNotes() {
-        LOG.debug("REST request to get all Notes");
-        return noteRepository.findAllWithEagerRelationships();
+    public ResponseEntity<List<Note>> getAllNotes(
+        @RequestParam(name = "page", required = false) Integer page,
+        @RequestParam(name = "size", required = false) Integer size,
+        @RequestParam(name = "sort", required = false) List<String> sort
+    ) {
+        LOG.debug("REST request to get all Notes (page={}, size={})", page, size);
+        if (!PageRequestFactory.isPaginationRequested(page, size)) {
+            return ResponseEntity.ok(noteRepository.findAllWithEagerRelationships());
+        }
+        var pageable = PageRequestFactory.build(page, size, sort, SORTABLE_PROPERTIES, Sort.by("id").ascending());
+        Page<Note> result = noteRepository.findAllPaged(pageable);
+        return ResponseEntity.ok().header("X-Total-Count", String.valueOf(result.getTotalElements())).body(result.getContent());
     }
 
     /**

@@ -4,11 +4,21 @@
       <h2 id="pilotage-heading" data-cy="PilotageHeading" jhiTranslate="pilotage.title">Tableau de bord</h2>
       <p class="text-muted mb-0" jhiTranslate="pilotage.subtitle">Indicateurs de pilotage de l'établissement.</p>
     </div>
-    <button type="button" class="btn btn-info" (click)="load()" [disabled]="isLoading()" data-cy="refreshPilotage">
-      <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
-      <span jhiTranslate="pilotage.refresh">Actualiser</span>
-    </button>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-warning" (click)="relancerImpayes()" data-cy="relancerImpayes">
+        <fa-icon icon="bell" />
+        <span jhiTranslate="pilotage.relance.button">Relancer les impayés</span>
+      </button>
+      <button type="button" class="btn btn-info" (click)="load()" [disabled]="isLoading()" data-cy="refreshPilotage">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="pilotage.refresh">Actualiser</span>
+      </button>
+    </div>
   </div>
+
+  @if (relanceMessage()) {
+    <div class="alert alert-success" role="status" data-cy="relanceMessage">{{ relanceMessage() }}</div>
+  }
 
   @if (error()) {
     <div class="alert alert-danger" role="alert" jhiTranslate="pilotage.error">Impossible de charger les indicateurs.</div>
@@ -83,6 +93,54 @@
               </div>
             </div>
             <div class="pilotage-card__icon"><fa-icon icon="calendar-alt" /></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-lg-7">
+        <div class="card h-100">
+          <div class="card-header">
+            <h3 class="h5 mb-0" jhiTranslate="pilotage.charts.recettesTitle">Recettes des 6 derniers mois</h3>
+          </div>
+          <div class="card-body">
+            <div class="pilotage-bars">
+              @for (item of d.recettesParMois; track item.mois) {
+                <div class="pilotage-bars__item">
+                  <div class="pilotage-bars__value">{{ formatMontant(item.montant) }}</div>
+                  <div class="pilotage-bars__track">
+                    <div
+                      class="pilotage-bars__bar pilotage-bars__bar--recette"
+                      [style.height]="barHeight(item.montant, maxRecette())"
+                    ></div>
+                  </div>
+                  <div class="pilotage-bars__label">{{ item.libelle }}</div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card h-100">
+          <div class="card-header">
+            <h3 class="h5 mb-0" jhiTranslate="pilotage.charts.absencesTitle">Absences par classe</h3>
+          </div>
+          <div class="card-body">
+            <div class="pilotage-hbars">
+              @for (item of d.absencesParClasse; track item.id) {
+                <div class="pilotage-hbars__row">
+                  <span class="pilotage-hbars__label">{{ item.nom }}</span>
+                  <div class="pilotage-hbars__track">
+                    <div class="pilotage-hbars__bar" [style.width]="barHeight(item.nombre, maxAbsences())"></div>
+                  </div>
+                  <span class="pilotage-hbars__value">{{ item.nombre }}</span>
+                </div>
+              } @empty {
+                <p class="text-muted mb-0" jhiTranslate="pilotage.charts.emptyAbsences">Aucune absence enregistrée.</p>
+              }
+            </div>
           </div>
         </div>
       </div>

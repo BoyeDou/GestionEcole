@@ -20,4 +20,6 @@ public interface EmploiDuTempsRepository extends JpaRepository<EmploiDuTemps, Lo
     List<EmploiDuTemps> findByEnseignantIdOrderByJourAscHeureDebutAsc(Long enseignantId);
 
     List<EmploiDuTemps> findByMatiereId(Long matiereId);
+
+    List<EmploiDuTemps> findByJour(String jour);
 }

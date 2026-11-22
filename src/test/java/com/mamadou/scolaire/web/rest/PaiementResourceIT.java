@@ -258,6 +258,21 @@ class PaiementResourceIT {
 
     @Test
     @Transactional
+    void getRecuPdf() throws Exception {
+        insertedPaiement = paiementRepository.saveAndFlush(paiement);
+
+        var result = restPaiementMockMvc
+            .perform(get(ENTITY_API_URL + "/" + paiement.getId() + "/recu"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+            .andExpect(header().string("Content-Disposition", containsString("recu-paiement")))
+            .andReturn();
+
+        assertThat(result.getResponse().getContentAsByteArray()).startsWith('%', 'P', 'D', 'F');
+    }
+
+    @Test
+    @Transactional
     void getPaiement() throws Exception {
         // Initialize the database
         insertedPaiement = paiementRepository.saveAndFlush(paiement);

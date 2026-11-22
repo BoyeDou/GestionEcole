@@ -92,6 +92,10 @@ export class Paiement implements OnInit {
     this.paiementService.exportCsv().subscribe(blob => downloadBlob(blob, 'paiements.csv'));
   }
 
+  telechargerRecu(paiement: IPaiement): void {
+    this.paiementService.recuPdf(paiement.id).subscribe(blob => downloadBlob(blob, `recu-paiement-${paiement.id}.pdf`));
+  }
+
   previousPage(): void {
     if (this.page() > 0) {
       this.page.update(value => value - 1);

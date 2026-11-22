@@ -109,6 +109,10 @@ export class PaiementService extends PaiementsService {
     });
   }
 
+  recuPdf(id: number): Observable<Blob> {
+    return this.http.get(`${this.resourceUrl}/${encodeURIComponent(id)}/recu`, { responseType: 'blob' });
+  }
+
   getPaiementIdentifier(paiement: Pick<IPaiement, 'id'>): number {
     return paiement.id;
   }

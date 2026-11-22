@@ -43,6 +43,7 @@
       "statut": "Status",
       "annule": "Cancelled",
       "paye": "Paid",
+      "recu": "PDF receipt",
       "motifAnnulation": "Cancellation reason",
       "annuler": "Cancel the payment",
       "aPayer": "To pay",

@@ -43,6 +43,7 @@
       "statut": "Statut",
       "annule": "Annulé",
       "paye": "Payé",
+      "recu": "Reçu PDF",
       "motifAnnulation": "Motif d'annulation",
       "annuler": "Annuler le paiement",
       "aPayer": "À payer",

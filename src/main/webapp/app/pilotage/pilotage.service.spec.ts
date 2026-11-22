@@ -21,6 +21,8 @@ const sample: PilotageData = {
   derniersPaiements: [
     { id: 1, eleve: 'Awa Test', matricule: 'E001', montant: 20000, datepaiement: '2026-11-01', libelle: 'Mensualité', annule: false },
   ],
+  recettesParMois: [{ mois: '2026-11', libelle: 'nov.', montant: 60000 }],
+  absencesParClasse: [{ id: 1, nom: '6e A', nombre: 2 }],
 };
 
 describe('PilotageService', () => {

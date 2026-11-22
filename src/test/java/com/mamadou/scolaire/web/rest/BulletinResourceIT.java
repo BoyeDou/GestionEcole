@@ -3,6 +3,7 @@ package com.mamadou.scolaire.web.rest;
 import static com.mamadou.scolaire.domain.BulletinAsserts.*;
 import static com.mamadou.scolaire.web.rest.TestUtil.createUpdateProxyForBean;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -10,8 +11,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mamadou.scolaire.IntegrationTest;
 import com.mamadou.scolaire.domain.Bulletin;
+import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.repository.BulletinRepository;
+import com.mamadou.scolaire.repository.EleveRepository;
 import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterEach;
@@ -55,6 +59,9 @@ class BulletinResourceIT {
 
     @Autowired
     private BulletinRepository bulletinRepository;
+
+    @Autowired
+    private EleveRepository eleveRepository;
 
     @Autowired
     private EntityManager em;
@@ -154,6 +161,23 @@ class BulletinResourceIT {
             .andExpect(jsonPath("$.[*].moyenne").value(hasItem(DEFAULT_MOYENNE)))
             .andExpect(jsonPath("$.[*].rang").value(hasItem(DEFAULT_RANG)))
             .andExpect(jsonPath("$.[*].appreciation").value(hasItem(DEFAULT_APPRECIATION)));
+    }
+
+    @Test
+    @Transactional
+    void getBulletinPdf() throws Exception {
+        Eleve eleve = eleveRepository.saveAndFlush(
+            new Eleve().matricule("EPDF001").prenom("Awa").nom("Pdf").datnaiss(LocalDate.of(2012, 1, 1))
+        );
+
+        var result = restBulletinMockMvc
+            .perform(get(ENTITY_API_URL + "/pdf").param("eleveId", eleve.getId().toString()).param("semestre", "1"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+            .andExpect(header().string("Content-Disposition", containsString("bulletin-")))
+            .andReturn();
+
+        assertThat(result.getResponse().getContentAsByteArray()).startsWith('%', 'P', 'D', 'F');
     }
 
     @Test

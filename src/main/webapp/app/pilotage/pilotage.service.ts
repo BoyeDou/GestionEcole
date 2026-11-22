@@ -16,4 +16,11 @@ export class PilotageService {
   get(): Observable<PilotageData> {
     return this.http.get<PilotageData>(this.resourceUrl);
   }
+
+  relancerImpayes(): Observable<{ elevesNotifies: number; facturesImpayees: number }> {
+    return this.http.post<{ elevesNotifies: number; facturesImpayees: number }>(
+      this.applicationConfigService.getEndpointFor('api/paiements') + '/relances-impayes',
+      {},
+    );
+  }
 }

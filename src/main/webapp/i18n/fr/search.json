@@ -1,0 +1,11 @@
+{
+  "search": {
+    "title": "Recherche globale",
+    "subtitle": "Recherchez un élève, un parent, une classe ou un enseignant.",
+    "placeholder": "Rechercher…",
+    "submit": "Rechercher",
+    "loading": "Recherche en cours…",
+    "error": "Impossible d'effectuer la recherche.",
+    "noResult": "Aucun résultat pour cette recherche."
+  }
+}

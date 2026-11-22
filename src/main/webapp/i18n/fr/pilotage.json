@@ -5,6 +5,12 @@
     "refresh": "Actualiser",
     "loading": "Chargement des indicateurs…",
     "error": "Impossible de charger les indicateurs.",
+    "relance": {
+      "button": "Relancer les impayés",
+      "confirm": "Envoyer un rappel aux élèves et parents ayant des factures impayées ?",
+      "success": "{{ eleves }} élève(s) notifié(s) pour {{ factures }} facture(s) impayée(s).",
+      "error": "Impossible d'envoyer les relances."
+    },
     "kpi": {
       "effectif": "Effectif",
       "classes": "classe(s)",
@@ -21,6 +27,11 @@
       "classe": "Classe",
       "effectif": "Effectif",
       "empty": "Aucune classe enregistrée."
+    },
+    "charts": {
+      "recettesTitle": "Recettes des 6 derniers mois",
+      "absencesTitle": "Absences par classe",
+      "emptyAbsences": "Aucune absence enregistrée."
     },
     "paiements": {
       "title": "Derniers paiements",

@@ -2,8 +2,11 @@ package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.Bulletin;
 import com.mamadou.scolaire.domain.Eleve;
+import com.mamadou.scolaire.domain.Note;
 import com.mamadou.scolaire.repository.BulletinRepository;
 import com.mamadou.scolaire.repository.EleveRepository;
+import com.mamadou.scolaire.repository.NoteRepository;
+import com.mamadou.scolaire.service.PdfService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -14,6 +17,8 @@ import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -37,10 +42,40 @@ public class BulletinResource {
 
     private final BulletinRepository bulletinRepository;
     private final EleveRepository eleveRepository;
+    private final NoteRepository noteRepository;
+    private final PdfService pdfService;
 
-    public BulletinResource(BulletinRepository bulletinRepository, EleveRepository eleveRepository) {
+    public BulletinResource(
+        BulletinRepository bulletinRepository,
+        EleveRepository eleveRepository,
+        NoteRepository noteRepository,
+        PdfService pdfService
+    ) {
         this.bulletinRepository = bulletinRepository;
         this.eleveRepository = eleveRepository;
+        this.noteRepository = noteRepository;
+        this.pdfService = pdfService;
+    }
+
+    /**
+     * Genere le bulletin d'un eleve au format PDF, avec en-tete, logo, signature et QR code.
+     */
+    @GetMapping("/pdf")
+    public ResponseEntity<byte[]> getBulletinPdf(@RequestParam("eleveId") Long eleveId, @RequestParam("semestre") Integer semestre) {
+        Eleve eleve = eleveRepository
+            .findById(eleveId)
+            .orElseThrow(() -> new BadRequestAlertException("Eleve introuvable", ENTITY_NAME, "elevenotfound"));
+        List<Note> notes = noteRepository
+            .findByEleveIdOrderByDatenoteDesc(eleveId)
+            .stream()
+            .filter(note -> Objects.equals(note.getSemestre(), semestre))
+            .toList();
+        Bulletin bulletin = bulletinRepository.findFirstByEleveIdAndSemestreOrderByIdAsc(eleveId, semestre).orElse(null);
+        byte[] pdf = pdfService.bulletin(eleve, semestre, notes, bulletin);
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"bulletin-" + eleveId + "-S" + semestre + ".pdf\"")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdf);
     }
 
     /**
