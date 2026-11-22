@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { faSync } from '@fortawesome/free-solid-svg-icons';
+import { faCalendarAlt, faCoins, faSync, faTriangleExclamation, faUsers } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -34,7 +34,7 @@ describe('Pilotage Component', () => {
       providers: [{ provide: PilotageService, useValue: { get: () => of(sample) } }],
     }).compileComponents();
 
-    TestBed.inject(FaIconLibrary).addIcons(faSync);
+    TestBed.inject(FaIconLibrary).addIcons(faCalendarAlt, faCoins, faSync, faTriangleExclamation, faUsers);
   });
 
   it('should load indicators on init', () => {

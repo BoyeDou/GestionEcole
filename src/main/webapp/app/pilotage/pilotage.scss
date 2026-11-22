@@ -1,27 +1,86 @@
 .pilotage {
   .pilotage-card {
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    --pilotage-accent: #2563eb;
+    --pilotage-soft: #eff6ff;
+    position: relative;
+    overflow: hidden;
+    border: 0;
+    border-left: 4px solid var(--pilotage-accent);
+    background: linear-gradient(135deg, #ffffff 58%, var(--pilotage-soft) 100%);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+    }
 
     &__label {
-      color: #5d6b82;
-      font-size: 0.85rem;
-      font-weight: 600;
+      color: #64748b;
+      font-size: 0.78rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
     }
 
     &__value {
-      color: #12355b;
+      color: var(--pilotage-accent);
       font-size: 1.7rem;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.2;
       margin: 0.35rem 0;
     }
 
     &__hint {
-      color: #6c7a90;
-      font-size: 0.85rem;
+      color: #64748b;
+      font-size: 0.82rem;
+    }
+
+    &__icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--pilotage-accent);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
+      color: #ffffff;
+      font-size: 1.2rem;
+    }
+
+    &__progress {
+      height: 7px;
+      background: var(--pilotage-soft);
+      border-radius: 999px;
+
+      .progress-bar {
+        background: var(--pilotage-accent);
+        border-radius: 999px;
+      }
+    }
+
+    &--effectif {
+      --pilotage-accent: #2563eb;
+      --pilotage-soft: #eff6ff;
+    }
+
+    &--recettes {
+      --pilotage-accent: #15803d;
+      --pilotage-soft: #ecfdf5;
+    }
+
+    &--impayes {
+      --pilotage-accent: #c2410c;
+      --pilotage-soft: #fff7ed;
+    }
+
+    &--absences {
+      --pilotage-accent: #7c3aed;
+      --pilotage-soft: #f5f3ff;
     }
   }
 }

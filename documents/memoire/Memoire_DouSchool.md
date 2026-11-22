@@ -1350,7 +1350,7 @@ Les tests de sécurité vérifient notamment :
 
 Les tests frontend vérifient les composants de liste, de détail et d'édition, les formulaires, les messages d'erreur et les espaces personnels. Ils contrôlent également les gardes de routes et les services HTTP, ainsi que le tableau de bord de pilotage et les méthodes d'export CSV.
 
-Le bilan est le suivant : **801 tests frontend** répartis dans **146 fichiers**, soit **801 réussites sur 801, un taux de réussite de 100 %**. La couverture mesurée par Vitest est de **63,6 % des lignes**, 60,8 % des instructions, 62,4 % des branches et 74,1 % des fonctions. Les tests sont exécutés avec `ng test --coverage` et les rapports sont produits aux formats texte et LCOV.
+Le bilan est le suivant : **801 tests frontend** répartis dans **146 fichiers**, soit **801 réussites sur 801, un taux de réussite de 100 %**. La couverture mesurée par Vitest est de **63,7 % des lignes**, 60,9 % des instructions, 62,4 % des branches et 74,1 % des fonctions. Les tests sont exécutés avec `ng test --coverage` et les rapports sont produits aux formats texte et LCOV.
 
 ### 3.4.4. Cas de tests fonctionnels
 
@@ -1403,7 +1403,7 @@ Le bilan consolidé est le suivant :
 - **tests frontend** : 801 tests (146 fichiers), 801 réussis, 0 échec ;
 - **total** : 1 231 tests automatisés, **taux de réussite de 100 %** ;
 - **couverture backend** : 72,6 % des lignes, 68,5 % des instructions, 47,7 % des branches, 76,4 % des méthodes ;
-- **couverture frontend** : 63,6 % des lignes, 60,8 % des instructions, 62,4 % des branches, 74,1 % des fonctions.
+- **couverture frontend** : 63,7 % des lignes, 60,9 % des instructions, 62,4 % des branches, 74,1 % des fonctions.
 
 Ces résultats sont obtenus avec `mvn verify` pour le backend (JUnit 5, MockMvc, JaCoCo) et `ng test --coverage` pour le frontend (Vitest). La couverture globale est modérée parce qu'elle inclut le code généré par JHipster ; sur le cœur métier, elle atteint 86,5 % pour le domaine, 90,7 % pour la sécurité et 80,7 % pour les services. Les scénarios de gestion des comptes et de récupération ont également été exécutés : création d'un compte par la direction, refus de création par un professeur, refus d'attribution du rôle administrateur, protection des comptes administrateur, changement de mot de passe avec adresse de récupération, réinitialisation par lien SMTP, blocage temporaire, archivage d'un élève, annulation motivée d'un paiement et consultation du journal d'audit.
 
@@ -1535,7 +1535,7 @@ L'interface est par ailleurs responsive et organisée par rôle. Les messages d'
 
 ### 4.1.6. Validation par les tests
 
-Les tests backend et frontend ont validé les fonctionnalités prioritaires. Le bilan est de **1 231 tests automatisés** (430 backend et 801 frontend), avec **100 % de réussite**. La couverture atteint 72,6 % des lignes côté backend et 63,6 % côté frontend ; sur le cœur métier, elle est de 86,5 % pour le domaine, 90,7 % pour la sécurité et 80,7 % pour les services. Les scénarios fonctionnels ont couvert l'authentification, le changement obligatoire de mot de passe, le blocage temporaire, la saisie des notes, les paiements, les inscriptions, l'archivage des élèves, la pagination des listes, le tableau de bord de pilotage, les exports CSV et les notifications. Les anomalies détectées ont été corrigées et des tests de non-régression ont été ajoutés.
+Les tests backend et frontend ont validé les fonctionnalités prioritaires. Le bilan est de **1 231 tests automatisés** (430 backend et 801 frontend), avec **100 % de réussite**. La couverture atteint 72,6 % des lignes côté backend et 63,7 % côté frontend ; sur le cœur métier, elle est de 86,5 % pour le domaine, 90,7 % pour la sécurité et 80,7 % pour les services. Les scénarios fonctionnels ont couvert l'authentification, le changement obligatoire de mot de passe, le blocage temporaire, la saisie des notes, les paiements, les inscriptions, l'archivage des élèves, la pagination des listes, le tableau de bord de pilotage, les exports CSV et les notifications. Les anomalies détectées ont été corrigées et des tests de non-régression ont été ajoutés.
 
 
 ## 4.2. Discussion et limites
