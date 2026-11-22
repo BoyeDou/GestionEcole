@@ -3,6 +3,7 @@ package com.mamadou.scolaire.web.rest;
 import static com.mamadou.scolaire.domain.PaiementAsserts.*;
 import static com.mamadou.scolaire.web.rest.TestUtil.createUpdateProxyForBean;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -10,7 +11,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mamadou.scolaire.IntegrationTest;
+import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.domain.Paiement;
+import com.mamadou.scolaire.repository.EleveRepository;
+import com.mamadou.scolaire.repository.NotificationRepository;
 import com.mamadou.scolaire.repository.PaiementRepository;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
@@ -58,6 +62,12 @@ class PaiementResourceIT {
 
     @Autowired
     private PaiementRepository paiementRepository;
+
+    @Autowired
+    private EleveRepository eleveRepository;
+
+    @Autowired
+    private NotificationRepository notificationRepository;
 
     @Autowired
     private EntityManager em;
@@ -210,6 +220,40 @@ class PaiementResourceIT {
             .andExpect(header().exists("X-Total-Count"))
             .andExpect(jsonPath("$", hasSize(1)))
             .andExpect(jsonPath("$.[0].id").value(paiement.getId().intValue()));
+    }
+
+    @Test
+    @Transactional
+    void exportPaiementsCsv() throws Exception {
+        insertedPaiement = paiementRepository.saveAndFlush(paiement);
+
+        restPaiementMockMvc
+            .perform(get(ENTITY_API_URL + "/export"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Content-Disposition", containsString("paiements.csv")))
+            .andExpect(content().string(containsString("ID;Matricule;Eleve")))
+            .andExpect(content().string(containsString("Paye")));
+    }
+
+    @Test
+    @Transactional
+    void createPaiementShouldNotifyStudentAndParent() throws Exception {
+        Eleve eleve = new Eleve()
+            .matricule("ENOTIFPAY001")
+            .prenom("Awa")
+            .nom("Paiement")
+            .datnaiss(LocalDate.of(2012, 1, 1))
+            .userLogin("e2e_paiement_eleve")
+            .parentLogin("e2e_paiement_parent");
+        eleve = eleveRepository.saveAndFlush(eleve);
+        paiement.setEleve(eleve);
+
+        restPaiementMockMvc
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(paiement)))
+            .andExpect(status().isCreated());
+
+        assertThat(notificationRepository.countByDestinataireLoginAndLueFalse("e2e_paiement_eleve")).isEqualTo(1);
+        assertThat(notificationRepository.countByDestinataireLoginAndLueFalse("e2e_paiement_parent")).isEqualTo(1);
     }
 
     @Test

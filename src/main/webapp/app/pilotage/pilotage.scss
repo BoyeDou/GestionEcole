@@ -1,0 +1,27 @@
+.pilotage {
+  .pilotage-card {
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+
+    &__label {
+      color: #5d6b82;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    &__value {
+      color: #12355b;
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0.35rem 0;
+    }
+
+    &__hint {
+      color: #6c7a90;
+      font-size: 0.85rem;
+    }
+  }
+}

@@ -9,7 +9,8 @@
         "notFound": "Aucun élève trouvé",
         "inclureArchives": "Afficher les archivés",
         "previousPage": "Précédent",
-        "nextPage": "Suivant"
+        "nextPage": "Suivant",
+        "exportCsv": "Exporter CSV"
       },
       "created": "Un nouvel élève a été créé avec l'identifiant {{ param }}",
       "updated": "L'élève avec l'identifiant {{ param }} a été mis à jour",

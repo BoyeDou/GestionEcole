@@ -20,4 +20,6 @@ public interface ClasseRepository extends JpaRepository<Classe, Long> {
     @EntityGraph(attributePaths = { "matieres", "matieres.matiere", "matieres.enseignant", "inscriptions", "inscriptions.eleve" })
     @Query("select classe from Classe classe where classe.id = :id")
     Optional<Classe> findOneWithEagerRelationships(@Param("id") Long id);
+
+    long countByArchiveFalse();
 }

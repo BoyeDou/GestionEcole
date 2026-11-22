@@ -1,0 +1,38 @@
+{
+  "pilotage": {
+    "title": "Tableau de bord",
+    "subtitle": "Indicateurs de pilotage de l'établissement.",
+    "refresh": "Actualiser",
+    "loading": "Chargement des indicateurs…",
+    "error": "Impossible de charger les indicateurs.",
+    "kpi": {
+      "effectif": "Effectif",
+      "classes": "classe(s)",
+      "enseignants": "enseignant(s)",
+      "recettes": "Recettes encaissées",
+      "paiementsMois": "Ce mois :",
+      "impayes": "Impayés estimés",
+      "taux": "Taux de recouvrement :",
+      "absences": "Absences du mois",
+      "moyenne": "Moyenne générale :"
+    },
+    "effectifs": {
+      "title": "Effectifs par classe",
+      "classe": "Classe",
+      "effectif": "Effectif",
+      "empty": "Aucune classe enregistrée."
+    },
+    "paiements": {
+      "title": "Derniers paiements",
+      "annules": "annulés",
+      "eleve": "Élève",
+      "libelle": "Libellé",
+      "montant": "Montant",
+      "date": "Date",
+      "statut": "Statut",
+      "annule": "Annulé",
+      "paye": "Payé",
+      "empty": "Aucun paiement enregistré."
+    }
+  }
+}

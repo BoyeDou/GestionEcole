@@ -26,6 +26,19 @@ public interface PaiementRepository extends JpaRepository<Paiement, Long> {
 
     long countByAnnuleFalse();
 
+    @Query("select coalesce(sum(paiement.montant), 0) from Paiement paiement where paiement.annule = false")
+    Double sumMontantEncaisse();
+
+    @Query("select coalesce(sum(paiement.montant), 0) from Paiement paiement where paiement.annule = true")
+    Double sumMontantAnnule();
+
+    @Query(
+        "select coalesce(sum(paiement.montant), 0) from Paiement paiement where paiement.annule = false and paiement.datepaiement between :debut and :fin"
+    )
+    Double sumMontantEncaisseEntre(@Param("debut") java.time.LocalDate debut, @Param("fin") java.time.LocalDate fin);
+
+    List<Paiement> findTop5ByOrderByDatepaiementDescIdDesc();
+
     @EntityGraph(attributePaths = { "eleve" })
     @Query("select paiement from Paiement paiement")
     List<Paiement> findAllWithEagerRelationships();

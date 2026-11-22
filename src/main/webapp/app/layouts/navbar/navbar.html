@@ -45,6 +45,20 @@
           </a>
         </li>
         <li
+          *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_DIRECTION']"
+          class="nav-item"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          data-cy="pilotageMenu"
+        >
+          <a class="nav-link" routerLink="/pilotage" (click)="collapseNavbar()">
+            <span>
+              <fa-icon icon="tachometer-alt" />
+              <span jhiTranslate="global.menu.pilotage">Pilotage</span>
+            </span>
+          </a>
+        </li>
+        <li
           *jhiHasAnyAuthority="'ROLE_DIRECTION'"
           class="nav-item"
           routerLinkActive="active"

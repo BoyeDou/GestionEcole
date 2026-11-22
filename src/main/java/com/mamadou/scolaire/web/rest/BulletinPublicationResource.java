@@ -2,13 +2,11 @@ package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.BulletinPublication;
 import com.mamadou.scolaire.domain.Eleve;
-import com.mamadou.scolaire.domain.Notification;
 import com.mamadou.scolaire.repository.BulletinPublicationRepository;
 import com.mamadou.scolaire.repository.EleveRepository;
-import com.mamadou.scolaire.repository.NotificationRepository;
 import com.mamadou.scolaire.security.AuthoritiesConstants;
+import com.mamadou.scolaire.service.NotificationService;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -37,16 +35,16 @@ public class BulletinPublicationResource {
 
     private final BulletinPublicationRepository repository;
     private final EleveRepository eleveRepository;
-    private final NotificationRepository notificationRepository;
+    private final NotificationService notificationService;
 
     public BulletinPublicationResource(
         BulletinPublicationRepository repository,
         EleveRepository eleveRepository,
-        NotificationRepository notificationRepository
+        NotificationService notificationService
     ) {
         this.repository = repository;
         this.eleveRepository = eleveRepository;
-        this.notificationRepository = notificationRepository;
+        this.notificationService = notificationService;
     }
 
     @GetMapping("")
@@ -96,12 +94,10 @@ public class BulletinPublicationResource {
             return;
         }
         String message = "Les bulletins du semestre " + semestre + " sont désormais disponibles.";
-        List<Notification> notifications = new ArrayList<>();
         for (String login : destinataires) {
-            notifications.add(new Notification(login, "Bulletins publiés", message, "BULLETIN", "/mon-espace"));
+            notificationService.notifier(login, "Bulletins publiés", message, "BULLETIN", "/mon-espace");
         }
-        notificationRepository.saveAll(notifications);
-        LOG.debug("{} notification(s) creee(s) pour la publication du semestre {}", notifications.size(), semestre);
+        LOG.debug("{} notification(s) creee(s) pour la publication du semestre {}", destinataires.size(), semestre);
     }
 
     private void assurerSemestres() {

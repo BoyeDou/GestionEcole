@@ -10,7 +10,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mamadou.scolaire.IntegrationTest;
 import com.mamadou.scolaire.domain.Absence;
+import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.repository.AbsenceRepository;
+import com.mamadou.scolaire.repository.EleveRepository;
+import com.mamadou.scolaire.repository.NotificationRepository;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -54,6 +57,12 @@ class AbsenceResourceIT {
 
     @Autowired
     private AbsenceRepository absenceRepository;
+
+    @Autowired
+    private EleveRepository eleveRepository;
+
+    @Autowired
+    private NotificationRepository notificationRepository;
 
     @Autowired
     private EntityManager em;
@@ -118,6 +127,27 @@ class AbsenceResourceIT {
         assertAbsenceUpdatableFieldsEquals(returnedAbsence, getPersistedAbsence(returnedAbsence));
 
         insertedAbsence = returnedAbsence;
+    }
+
+    @Test
+    @Transactional
+    void createAbsenceShouldNotifyStudentAndParent() throws Exception {
+        Eleve eleve = new Eleve()
+            .matricule("ENOTIFABS001")
+            .prenom("Awa")
+            .nom("Absence")
+            .datnaiss(LocalDate.of(2012, 1, 1))
+            .userLogin("e2e_absence_eleve")
+            .parentLogin("e2e_absence_parent");
+        eleve = eleveRepository.saveAndFlush(eleve);
+        absence.setEleve(eleve);
+
+        restAbsenceMockMvc
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(absence)))
+            .andExpect(status().isCreated());
+
+        assertThat(notificationRepository.countByDestinataireLoginAndLueFalse("e2e_absence_eleve")).isEqualTo(1);
+        assertThat(notificationRepository.countByDestinataireLoginAndLueFalse("e2e_absence_parent")).isEqualTo(1);
     }
 
     @Test

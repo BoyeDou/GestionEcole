@@ -95,6 +95,17 @@ describe('Paiement Service', () => {
       expect(requests.length).toBe(1);
     });
 
+    it('should export CSV', () => {
+      let blob: Blob | null = null;
+      service.exportCsv().subscribe(resp => (blob = resp));
+
+      const req = httpMock.expectOne(request => request.url.endsWith('/export'));
+      expect(req.request.method).toBe('GET');
+      req.flush(new Blob(['paiement']));
+
+      expect(blob).not.toBeNull();
+    });
+
     describe('addPaiementToCollectionIfMissing', () => {
       it('should add a Paiement to an empty array', () => {
         const paiement: IPaiement = sampleWithRequiredData;

@@ -1,0 +1,38 @@
+{
+  "pilotage": {
+    "title": "Dashboard",
+    "subtitle": "School management indicators.",
+    "refresh": "Refresh",
+    "loading": "Loading indicators…",
+    "error": "Unable to load the indicators.",
+    "kpi": {
+      "effectif": "Students",
+      "classes": "class(es)",
+      "enseignants": "teacher(s)",
+      "recettes": "Collected revenue",
+      "paiementsMois": "This month:",
+      "impayes": "Estimated unpaid",
+      "taux": "Collection rate:",
+      "absences": "Absences this month",
+      "moyenne": "Overall average:"
+    },
+    "effectifs": {
+      "title": "Students per class",
+      "classe": "Class",
+      "effectif": "Students",
+      "empty": "No class registered."
+    },
+    "paiements": {
+      "title": "Latest payments",
+      "annules": "cancelled",
+      "eleve": "Student",
+      "libelle": "Label",
+      "montant": "Amount",
+      "date": "Date",
+      "statut": "Status",
+      "annule": "Cancelled",
+      "paye": "Paid",
+      "empty": "No payment registered."
+    }
+  }
+}

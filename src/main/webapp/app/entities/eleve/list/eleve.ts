@@ -12,6 +12,7 @@ import { Alert } from 'app/shared/alert/alert';
 import { AlertError } from 'app/shared/alert/alert-error';
 import { FormatMediumDatePipe } from 'app/shared/date';
 import { TranslateDirective } from 'app/shared/language';
+import { downloadBlob } from 'app/shared/util/download';
 import { SortByDirective, SortDirective, SortService, type SortState, sortStateSignal } from 'app/shared/sort';
 import { EleveDeleteDialog } from '../delete/eleve-delete-dialog';
 import { IEleve } from '../eleve.model';
@@ -105,6 +106,10 @@ export class Eleve implements OnInit {
   resetPage(): void {
     this.page.set(0);
     this.load();
+  }
+
+  exportCsv(): void {
+    this.eleveService.exportCsv(this.inclureArchives).subscribe(blob => downloadBlob(blob, 'eleves.csv'));
   }
 
   previousPage(): void {

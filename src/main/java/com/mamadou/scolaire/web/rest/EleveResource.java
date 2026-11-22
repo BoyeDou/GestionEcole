@@ -9,11 +9,13 @@ import com.mamadou.scolaire.service.AuditService;
 import com.mamadou.scolaire.service.MatriculeGenerator;
 import com.mamadou.scolaire.service.UserService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
+import com.mamadou.scolaire.web.rest.support.CsvExporter;
 import com.mamadou.scolaire.web.rest.support.PageRequestFactory;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -25,6 +27,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -218,6 +222,46 @@ public class EleveResource {
         var pageable = PageRequestFactory.build(page, size, sort, SORTABLE_PROPERTIES, Sort.by("id").ascending());
         Page<Eleve> result = inclureArchives ? eleveRepository.findAll(pageable) : eleveRepository.findByArchiveFalse(pageable);
         return ResponseEntity.ok().header("X-Total-Count", String.valueOf(result.getTotalElements())).body(result.getContent());
+    }
+
+    /**
+     * {@code GET  /eleves/export} : exporte la liste des eleves au format CSV.
+     */
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> exportEleves(@RequestParam(name = "inclureArchives", defaultValue = "false") boolean inclureArchives) {
+        List<Eleve> eleves = inclureArchives
+            ? eleveRepository.findAll()
+            : eleveRepository
+                  .findAll()
+                  .stream()
+                  .filter(eleve -> !eleve.isArchive())
+                  .toList();
+
+        StringBuilder csv = new StringBuilder("\uFEFF");
+        csv.append(CsvExporter.line("Matricule", "Prenom", "Nom", "Sexe", "Date de naissance", "Adresse", "Parent", "Login", "Statut"));
+        csv.append('\n');
+        for (Eleve eleve : eleves) {
+            csv.append(
+                CsvExporter.line(
+                    eleve.getMatricule(),
+                    eleve.getPrenom(),
+                    eleve.getNom(),
+                    eleve.getSexe(),
+                    eleve.getDatnaiss(),
+                    eleve.getAdresse(),
+                    eleve.getParentLogin(),
+                    eleve.getUserLogin(),
+                    eleve.isArchive() ? "Archive" : "Actif"
+                )
+            );
+            csv.append('\n');
+        }
+
+        auditService.record("EXPORT", "ELEVE", null, "Export CSV de " + eleves.size() + " eleve(s)");
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"eleves.csv\"")
+            .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+            .body(csv.toString().getBytes(StandardCharsets.UTF_8));
     }
 
     /**

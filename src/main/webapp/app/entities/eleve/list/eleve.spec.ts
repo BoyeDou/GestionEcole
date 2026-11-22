@@ -9,6 +9,7 @@ import {
   faArrowLeft,
   faArrowRight,
   faEye,
+  faFileAlt,
   faPencilAlt,
   faPlus,
   faSort,
@@ -72,7 +73,20 @@ describe('Eleve Management Component', () => {
     routerNavigateSpy = vitest.spyOn(comp.router, 'navigate');
 
     const library = TestBed.inject(FaIconLibrary);
-    library.addIcons(faArchive, faArrowLeft, faArrowRight, faEye, faPencilAlt, faPlus, faSort, faSortDown, faSortUp, faSync, faTimes);
+    library.addIcons(
+      faArchive,
+      faArrowLeft,
+      faArrowRight,
+      faEye,
+      faFileAlt,
+      faPencilAlt,
+      faPlus,
+      faSort,
+      faSortDown,
+      faSortUp,
+      faSync,
+      faTimes,
+    );
     httpMock = TestBed.inject(HttpTestingController);
   });
 

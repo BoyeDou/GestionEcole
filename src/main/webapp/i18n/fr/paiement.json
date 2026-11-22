@@ -8,7 +8,8 @@
         "createOrEditLabel": "Créer ou éditer un Paiement",
         "notFound": "Aucun Paiement trouvé",
         "previousPage": "Précédent",
-        "nextPage": "Suivant"
+        "nextPage": "Suivant",
+        "exportCsv": "Exporter CSV"
       },
       "created": "Un nouveau Paiement a été créé avec l'identifiant {{ param }}",
       "updated": "Le Paiement avec l'identifiant {{ param }} a été mis à jour",

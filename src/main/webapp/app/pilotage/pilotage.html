@@ -1,0 +1,152 @@
+<div class="pilotage">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2 id="pilotage-heading" data-cy="PilotageHeading" jhiTranslate="pilotage.title">Tableau de bord</h2>
+      <p class="text-muted mb-0" jhiTranslate="pilotage.subtitle">Indicateurs de pilotage de l'établissement.</p>
+    </div>
+    <button type="button" class="btn btn-info" (click)="load()" [disabled]="isLoading()" data-cy="refreshPilotage">
+      <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+      <span jhiTranslate="pilotage.refresh">Actualiser</span>
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger" role="alert" jhiTranslate="pilotage.error">Impossible de charger les indicateurs.</div>
+  }
+
+  @if (isLoading()) {
+    <div class="alert alert-info" role="status" jhiTranslate="pilotage.loading">Chargement des indicateurs…</div>
+  }
+
+  @if (data(); as d) {
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="card pilotage-card h-100" data-cy="kpiEffectif">
+          <div class="card-body">
+            <div class="pilotage-card__label" jhiTranslate="pilotage.kpi.effectif">Effectif</div>
+            <div class="pilotage-card__value">{{ d.effectif }}</div>
+            <div class="pilotage-card__hint">
+              {{ d.classes }} <span jhiTranslate="pilotage.kpi.classes">classe(s)</span> · {{ d.enseignants }}
+              <span jhiTranslate="pilotage.kpi.enseignants">enseignant(s)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card pilotage-card h-100" data-cy="kpiRecettes">
+          <div class="card-body">
+            <div class="pilotage-card__label" jhiTranslate="pilotage.kpi.recettes">Recettes encaissées</div>
+            <div class="pilotage-card__value">{{ formatMontant(d.recettesEncaissees) }}</div>
+            <div class="pilotage-card__hint">
+              <span jhiTranslate="pilotage.kpi.paiementsMois">Ce mois :</span> {{ formatMontant(d.paiementsMois) }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card pilotage-card h-100" data-cy="kpiImpayes">
+          <div class="card-body">
+            <div class="pilotage-card__label" jhiTranslate="pilotage.kpi.impayes">Impayés estimés</div>
+            <div class="pilotage-card__value">{{ formatMontant(d.impayes) }}</div>
+            <div class="pilotage-card__hint">
+              <span jhiTranslate="pilotage.kpi.taux">Taux de recouvrement :</span> {{ formatTaux(d.tauxRecouvrement) }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card pilotage-card h-100" data-cy="kpiAbsences">
+          <div class="card-body">
+            <div class="pilotage-card__label" jhiTranslate="pilotage.kpi.absences">Absences du mois</div>
+            <div class="pilotage-card__value">{{ d.absencesMois }}</div>
+            <div class="pilotage-card__hint">
+              <span jhiTranslate="pilotage.kpi.moyenne">Moyenne générale :</span> {{ formatMoyenne(d.moyenneGenerale) }}/20
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header">
+            <h3 class="h5 mb-0" jhiTranslate="pilotage.effectifs.title">Effectifs par classe</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-striped mb-0">
+              <thead>
+                <tr>
+                  <th scope="col" jhiTranslate="pilotage.effectifs.classe">Classe</th>
+                  <th scope="col" class="text-end" jhiTranslate="pilotage.effectifs.effectif">Effectif</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (classe of d.effectifsParClasse; track classe.id) {
+                  <tr>
+                    <td>{{ classe.nom }}</td>
+                    <td class="text-end">{{ classe.effectif }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="2" class="text-muted" jhiTranslate="pilotage.effectifs.empty">Aucune classe enregistrée.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="h5 mb-0" jhiTranslate="pilotage.paiements.title">Derniers paiements</h3>
+            <span class="badge bg-secondary"
+              >{{ formatMontant(d.recettesAnnulees) }} <span jhiTranslate="pilotage.paiements.annules">annulés</span></span
+            >
+          </div>
+          <div class="table-responsive">
+            <table class="table table-striped mb-0">
+              <thead>
+                <tr>
+                  <th scope="col" jhiTranslate="pilotage.paiements.eleve">Élève</th>
+                  <th scope="col" jhiTranslate="pilotage.paiements.libelle">Libellé</th>
+                  <th scope="col" class="text-end" jhiTranslate="pilotage.paiements.montant">Montant</th>
+                  <th scope="col" jhiTranslate="pilotage.paiements.date">Date</th>
+                  <th scope="col" jhiTranslate="pilotage.paiements.statut">Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (paiement of d.derniersPaiements; track paiement.id) {
+                  <tr>
+                    <td>
+                      {{ paiement.eleve }}
+                      @if (paiement.matricule) {
+                        <small class="text-muted d-block">{{ paiement.matricule }}</small>
+                      }
+                    </td>
+                    <td>{{ paiement.libelle }}</td>
+                    <td class="text-end">{{ formatMontant(paiement.montant) }}</td>
+                    <td>{{ paiement.datepaiement | formatMediumDate }}</td>
+                    <td>
+                      @if (paiement.annule) {
+                        <span class="badge bg-danger" jhiTranslate="pilotage.paiements.annule">Annulé</span>
+                      } @else {
+                        <span class="badge bg-success" jhiTranslate="pilotage.paiements.paye">Payé</span>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="5" class="text-muted" jhiTranslate="pilotage.paiements.empty">Aucun paiement enregistré.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -8,6 +8,7 @@ import {
   faArrowLeft,
   faArrowRight,
   faEye,
+  faFileAlt,
   faPencilAlt,
   faPlus,
   faSort,
@@ -71,7 +72,7 @@ describe('Paiement Management Component', () => {
     routerNavigateSpy = vitest.spyOn(comp.router, 'navigate');
 
     const library = TestBed.inject(FaIconLibrary);
-    library.addIcons(faArrowLeft, faArrowRight, faEye, faPencilAlt, faPlus, faSort, faSortDown, faSortUp, faSync, faTimes);
+    library.addIcons(faArrowLeft, faArrowRight, faEye, faFileAlt, faPencilAlt, faPlus, faSort, faSortDown, faSortUp, faSync, faTimes);
     httpMock = TestBed.inject(HttpTestingController);
   });
 

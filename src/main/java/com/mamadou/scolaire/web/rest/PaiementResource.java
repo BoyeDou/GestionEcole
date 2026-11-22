@@ -7,12 +7,15 @@ import com.mamadou.scolaire.repository.PaiementRepository;
 import com.mamadou.scolaire.security.SecurityUtils;
 import com.mamadou.scolaire.service.AuditService;
 import com.mamadou.scolaire.service.FactureService;
+import com.mamadou.scolaire.service.NotificationService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
+import com.mamadou.scolaire.web.rest.support.CsvExporter;
 import com.mamadou.scolaire.web.rest.support.PageRequestFactory;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -28,6 +31,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -57,10 +62,18 @@ public class PaiementResource {
 
     private final AuditService auditService;
 
-    public PaiementResource(PaiementRepository paiementRepository, EleveRepository eleveRepository, AuditService auditService) {
+    private final NotificationService notificationService;
+
+    public PaiementResource(
+        PaiementRepository paiementRepository,
+        EleveRepository eleveRepository,
+        AuditService auditService,
+        NotificationService notificationService
+    ) {
         this.paiementRepository = paiementRepository;
         this.eleveRepository = eleveRepository;
         this.auditService = auditService;
+        this.notificationService = notificationService;
     }
 
     /**
@@ -84,6 +97,7 @@ public class PaiementResource {
         paiement.setAnnulePar(null);
         paiement = paiementRepository.save(paiement);
         auditService.record("CREATE", "PAIEMENT", paiement.getId(), detailsPaiement("Creation", paiement));
+        notifierPaiement(paiement);
         return ResponseEntity.created(new URI("/api/paiements/" + paiement.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, paiement.getId().toString()))
             .body(paiement);
@@ -203,6 +217,52 @@ public class PaiementResource {
     }
 
     /**
+     * {@code GET  /paiements/export} : exporte la liste des paiements au format CSV.
+     */
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> exportPaiements(@RequestParam(name = "inclureAnnules", defaultValue = "true") boolean inclureAnnules) {
+        List<Paiement> paiements = paiementRepository
+            .findAllWithEagerRelationships()
+            .stream()
+            .filter(paiement -> inclureAnnules || !paiement.isAnnule())
+            .toList();
+
+        StringBuilder csv = new StringBuilder("\uFEFF");
+        csv.append(
+            CsvExporter.line("ID", "Matricule", "Eleve", "Montant", "Date", "Mode", "Libelle", "Facture", "Statut", "Motif annulation")
+        );
+        csv.append('\n');
+        for (Paiement paiement : paiements) {
+            Eleve eleve = paiement.getEleve();
+            String nom =
+                eleve == null
+                    ? ""
+                    : ((eleve.getPrenom() == null ? "" : eleve.getPrenom() + " ") + (eleve.getNom() == null ? "" : eleve.getNom())).trim();
+            csv.append(
+                CsvExporter.line(
+                    paiement.getId(),
+                    eleve == null ? null : eleve.getMatricule(),
+                    nom,
+                    paiement.getMontant(),
+                    paiement.getDatepaiement(),
+                    paiement.getModepaiement(),
+                    paiement.getLibelle(),
+                    paiement.getFacture(),
+                    paiement.isAnnule() ? "Annule" : "Paye",
+                    paiement.getMotifAnnulation()
+                )
+            );
+            csv.append('\n');
+        }
+
+        auditService.record("EXPORT", "PAIEMENT", null, "Export CSV de " + paiements.size() + " paiement(s)");
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"paiements.csv\"")
+            .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+            .body(csv.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
      * {@code GET  /paiements/factures?matricule=...} : liste les factures d'un eleve.
      * Chaque facture indique si elle est deja payee.
      */
@@ -316,6 +376,21 @@ public class PaiementResource {
     private String detailsPaiement(String prefixe, Paiement paiement) {
         String matricule = paiement.getEleve() == null ? null : paiement.getEleve().getMatricule();
         return prefixe + " - facture " + paiement.getFacture() + " - montant " + paiement.getMontant() + " - eleve " + matricule;
+    }
+
+    private void notifierPaiement(Paiement paiement) {
+        if (paiement.getEleve() == null) {
+            return;
+        }
+        String libelle = FactureService.trouver(paiement.getFacture())
+            .map(FactureService.FactureDefinition::libelle)
+            .orElse(paiement.getLibelle());
+        String message =
+            "Un paiement de " +
+            paiement.getMontant() +
+            " F a ete enregistre" +
+            (libelle == null || libelle.isBlank() ? "." : " pour " + libelle + ".");
+        notificationService.notifierEleveEtParent(paiement.getEleve(), "Paiement enregistre", message, "PAIEMENT", "/mon-espace");
     }
 
     private <T> void updateIfPresent(Consumer<T> setter, T value) {

@@ -9,7 +9,8 @@
         "notFound": "No student found",
         "inclureArchives": "Show archived students",
         "previousPage": "Previous",
-        "nextPage": "Next"
+        "nextPage": "Next",
+        "exportCsv": "Export CSV"
       },
       "created": "A new student has been created with identifier {{ param }}",
       "updated": "The student with identifier {{ param }} has been updated",

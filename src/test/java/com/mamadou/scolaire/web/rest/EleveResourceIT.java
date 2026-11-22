@@ -3,6 +3,7 @@ package com.mamadou.scolaire.web.rest;
 import static com.mamadou.scolaire.domain.EleveAsserts.*;
 import static com.mamadou.scolaire.web.rest.TestUtil.createUpdateProxyForBean;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -268,6 +269,19 @@ class EleveResourceIT {
             .andExpect(header().exists("X-Total-Count"))
             .andExpect(jsonPath("$", hasSize(1)))
             .andExpect(jsonPath("$.[0].id").value(eleve.getId().intValue()));
+    }
+
+    @Test
+    @Transactional
+    void exportElevesCsv() throws Exception {
+        insertedEleve = eleveRepository.saveAndFlush(eleve);
+
+        restEleveMockMvc
+            .perform(get(ENTITY_API_URL + "/export"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Content-Disposition", containsString("eleves.csv")))
+            .andExpect(content().string(containsString("Matricule;Prenom;Nom")))
+            .andExpect(content().string(containsString(DEFAULT_MATRICULE)));
     }
 
     @Test

@@ -12,6 +12,7 @@ import { Alert } from 'app/shared/alert/alert';
 import { AlertError } from 'app/shared/alert/alert-error';
 import { FormatMediumDatePipe } from 'app/shared/date';
 import { TranslateDirective } from 'app/shared/language';
+import { downloadBlob } from 'app/shared/util/download';
 import { SortByDirective, SortDirective, SortService, type SortState, sortStateSignal } from 'app/shared/sort';
 import { PaiementDeleteDialog } from '../delete/paiement-delete-dialog';
 import { IPaiement } from '../paiement.model';
@@ -85,6 +86,10 @@ export class Paiement implements OnInit {
 
   load(): void {
     this.queryBackend();
+  }
+
+  exportCsv(): void {
+    this.paiementService.exportCsv().subscribe(blob => downloadBlob(blob, 'paiements.csv'));
   }
 
   previousPage(): void {

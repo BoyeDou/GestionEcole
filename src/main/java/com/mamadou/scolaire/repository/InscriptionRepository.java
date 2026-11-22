@@ -22,4 +22,6 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Long> 
     Optional<Inscription> findOneWithEagerRelationships(@Param("id") Long id);
 
     List<Inscription> findByClasseId(Long classeId);
+
+    long countByClasseIdAndArchiveFalse(Long classeId);
 }

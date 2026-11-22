@@ -3,6 +3,7 @@ package com.mamadou.scolaire.web.rest;
 import com.mamadou.scolaire.domain.Absence;
 import com.mamadou.scolaire.repository.AbsenceRepository;
 import com.mamadou.scolaire.service.AuditService;
+import com.mamadou.scolaire.service.NotificationService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -40,9 +41,12 @@ public class AbsenceResource {
 
     private final AuditService auditService;
 
-    public AbsenceResource(AbsenceRepository absenceRepository, AuditService auditService) {
+    private final NotificationService notificationService;
+
+    public AbsenceResource(AbsenceRepository absenceRepository, AuditService auditService, NotificationService notificationService) {
         this.absenceRepository = absenceRepository;
         this.auditService = auditService;
+        this.notificationService = notificationService;
     }
 
     /**
@@ -59,6 +63,7 @@ public class AbsenceResource {
             throw new BadRequestAlertException("A new absence cannot already have an ID", ENTITY_NAME, "idexists");
         }
         absence = absenceRepository.save(absence);
+        notifierAbsence(absence);
         return ResponseEntity.created(new URI("/api/absences/" + absence.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, absence.getId().toString()))
             .body(absence);
@@ -184,6 +189,17 @@ public class AbsenceResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    private void notifierAbsence(Absence absence) {
+        if (absence.getEleve() == null) {
+            return;
+        }
+        String message =
+            "Une absence a ete enregistree le " +
+            (absence.getDateabsence() == null ? "" : absence.getDateabsence()) +
+            (absence.getMotif() == null || absence.getMotif().isBlank() ? "." : " (" + absence.getMotif() + ").");
+        notificationService.notifierEleveEtParent(absence.getEleve(), "Absence enregistree", message, "ABSENCE", "/mon-espace");
     }
 
     private <T> void updateIfPresent(Consumer<T> setter, T value) {

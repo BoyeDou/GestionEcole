@@ -25,4 +25,6 @@ public interface EleveRepository extends JpaRepository<Eleve, Long> {
     List<Eleve> findByParentId(Long parentId);
 
     Page<Eleve> findByArchiveFalse(Pageable pageable);
+
+    long countByArchiveFalse();
 }

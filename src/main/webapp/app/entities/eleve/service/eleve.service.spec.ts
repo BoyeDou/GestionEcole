@@ -95,6 +95,17 @@ describe('Eleve Service', () => {
       expect(requests.length).toBe(1);
     });
 
+    it('should export CSV', () => {
+      let blob: Blob | null = null;
+      service.exportCsv().subscribe(resp => (blob = resp));
+
+      const req = httpMock.expectOne(request => request.url.endsWith('/export'));
+      expect(req.request.method).toBe('GET');
+      req.flush(new Blob(['matricule']));
+
+      expect(blob).not.toBeNull();
+    });
+
     describe('addEleveToCollectionIfMissing', () => {
       it('should add a Eleve to an empty array', () => {
         const eleve: IEleve = sampleWithRequiredData;

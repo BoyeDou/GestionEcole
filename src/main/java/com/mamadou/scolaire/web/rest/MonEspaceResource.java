@@ -4,6 +4,7 @@ import com.mamadou.scolaire.domain.*;
 import com.mamadou.scolaire.repository.*;
 import com.mamadou.scolaire.security.AuthoritiesConstants;
 import com.mamadou.scolaire.security.SecurityUtils;
+import com.mamadou.scolaire.service.NotificationService;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.*;
@@ -59,6 +60,8 @@ public class MonEspaceResource {
     private final com.mamadou.scolaire.repository.MatiereRepository matiereRepository;
     private final BulletinPublicationRepository bulletinPublicationRepository;
 
+    private final NotificationService notificationService;
+
     public MonEspaceResource(
         EleveRepository eleveRepository,
         EnseignantRepository enseignantRepository,
@@ -70,7 +73,8 @@ public class MonEspaceResource {
         BulletinRepository bulletinRepository,
         com.mamadou.scolaire.repository.UserRepository userRepository,
         com.mamadou.scolaire.repository.MatiereRepository matiereRepository,
-        BulletinPublicationRepository bulletinPublicationRepository
+        BulletinPublicationRepository bulletinPublicationRepository,
+        NotificationService notificationService
     ) {
         this.eleveRepository = eleveRepository;
         this.enseignantRepository = enseignantRepository;
@@ -83,6 +87,7 @@ public class MonEspaceResource {
         this.userRepository = userRepository;
         this.matiereRepository = matiereRepository;
         this.bulletinPublicationRepository = bulletinPublicationRepository;
+        this.notificationService = notificationService;
     }
 
     @GetMapping("")
@@ -369,6 +374,11 @@ public class MonEspaceResource {
         absence.setNbrheures(nbrheures);
         absence.setEleve(eleve);
         absence = absenceRepository.save(absence);
+        String message =
+            "Une absence a ete enregistree le " +
+            absence.getDateabsence() +
+            (absence.getMotif() == null || absence.getMotif().isBlank() ? "." : " (" + absence.getMotif() + ").");
+        notificationService.notifierEleveEtParent(eleve, "Absence enregistree", message, "ABSENCE", "/mon-espace");
         LOG.debug("Absence {} creee pour l'eleve {}", absence.getId(), eleve.getId());
         return toAbsenceInfo(absence);
     }

@@ -17,6 +17,11 @@
         </label>
       </div>
 
+      <button class="btn btn-outline-secondary me-2" type="button" (click)="exportCsv()" data-cy="exportCsvButton">
+        <fa-icon icon="file-alt" />
+        <span jhiTranslate="gestionEcoleApp.eleve.home.exportCsv">Exporter CSV</span>
+      </button>
+
       <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
         <span jhiTranslate="gestionEcoleApp.eleve.home.refreshListLabel">Actualiser la liste</span>

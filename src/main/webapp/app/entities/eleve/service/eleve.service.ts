@@ -94,6 +94,13 @@ export class EleveService extends ElevesService {
       .pipe(map(res => this.convertResponseFromServer(res)));
   }
 
+  exportCsv(inclureArchives = false): Observable<Blob> {
+    return this.http.get(`${this.resourceUrl}/export`, {
+      params: { inclureArchives },
+      responseType: 'blob',
+    });
+  }
+
   getEleveIdentifier(eleve: Pick<IEleve, 'id'>): number {
     return eleve.id;
   }

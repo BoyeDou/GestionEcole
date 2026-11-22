@@ -102,6 +102,13 @@ export class PaiementService extends PaiementsService {
     return this.http.get<IFacturesEleve>(`${this.resourceUrl}/factures`, { params: { matricule } });
   }
 
+  exportCsv(inclureAnnules = true): Observable<Blob> {
+    return this.http.get(`${this.resourceUrl}/export`, {
+      params: { inclureAnnules },
+      responseType: 'blob',
+    });
+  }
+
   getPaiementIdentifier(paiement: Pick<IPaiement, 'id'>): number {
     return paiement.id;
   }

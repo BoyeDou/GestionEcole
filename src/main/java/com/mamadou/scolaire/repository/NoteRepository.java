@@ -20,6 +20,9 @@ public interface NoteRepository extends JpaRepository<Note, Long> {
 
     List<Note> findByMatiereId(Long matiereId);
 
+    @Query("select avg(note.valeur) from Note note")
+    Double averageValeur();
+
     @EntityGraph(attributePaths = { "eleve", "matiere" })
     @Query("select note from Note note")
     List<Note> findAllWithEagerRelationships();

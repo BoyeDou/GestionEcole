@@ -1,6 +1,7 @@
 package com.mamadou.scolaire.repository;
 
 import com.mamadou.scolaire.domain.Absence;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -24,4 +25,6 @@ public interface AbsenceRepository extends JpaRepository<Absence, Long> {
 
     @EntityGraph(attributePaths = { "eleve" })
     List<Absence> findByEleveIdInOrderByDateabsenceDesc(Collection<Long> eleveIds);
+
+    long countByDateabsenceBetween(LocalDate debut, LocalDate fin);
 }
