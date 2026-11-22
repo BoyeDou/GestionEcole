@@ -2,8 +2,25 @@
   <h2 id="page-heading" data-cy="EleveHeading">
     <span jhiTranslate="gestionEcoleApp.eleve.home.title">Elèves</span>
 
-    <div class="d-flex justify-content-end align-items-center">
-      <div class="form-check form-switch me-3">
+    <div class="d-flex justify-content-end align-items-center flex-wrap gap-2">
+      <div class="d-flex align-items-center">
+        <label class="form-label mb-0 me-2" for="classeFilter" jhiTranslate="gestionEcoleApp.eleve.home.filterByClasse"> Classe </label>
+        <select
+          id="classeFilter"
+          name="classeFilter"
+          class="form-select form-select-sm w-auto"
+          data-cy="classeFilter"
+          [ngModel]="selectedClasseId()"
+          (ngModelChange)="onClasseChange($event)"
+        >
+          <option [ngValue]="null" jhiTranslate="gestionEcoleApp.eleve.home.allClasses">Toutes les classes</option>
+          @for (classe of classes(); track classe.id) {
+            <option [ngValue]="classe.id">{{ classe.nomclasse }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-check form-switch">
         <input
           class="form-check-input"
           type="checkbox"

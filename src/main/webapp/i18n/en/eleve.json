@@ -8,6 +8,8 @@
         "createOrEditLabel": "Create or edit a student",
         "notFound": "No student found",
         "inclureArchives": "Show archived students",
+        "filterByClasse": "Class",
+        "allClasses": "All classes",
         "previousPage": "Previous",
         "nextPage": "Next",
         "exportCsv": "Export CSV"

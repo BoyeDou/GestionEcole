@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -25,6 +26,11 @@ public interface EleveRepository extends JpaRepository<Eleve, Long> {
     List<Eleve> findByParentId(Long parentId);
 
     Page<Eleve> findByArchiveFalse(Pageable pageable);
+
+    @Query(
+        "select eleve from Eleve eleve where eleve.id in (select inscription.eleve.id from Inscription inscription where inscription.classe.id = :classeId and inscription.archive = false) and (:inclureArchives = true or eleve.archive = false)"
+    )
+    Page<Eleve> findByClasseId(@Param("classeId") Long classeId, @Param("inclureArchives") boolean inclureArchives, Pageable pageable);
 
     long countByArchiveFalse();
 }

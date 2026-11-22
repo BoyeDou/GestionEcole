@@ -8,6 +8,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Subscription, combineLatest, filter, tap } from 'rxjs';
 
 import { DEFAULT_SORT_DATA, ITEM_DELETED_EVENT, SORT } from 'app/config/navigation.constants';
+import { IClasse } from 'app/entities/classe/classe.model';
+import { ClasseService } from 'app/entities/classe/service/classe.service';
 import { Alert } from 'app/shared/alert/alert';
 import { AlertError } from 'app/shared/alert/alert-error';
 import { FormatMediumDatePipe } from 'app/shared/date';
@@ -37,6 +39,8 @@ import { EleveService } from '../service/eleve.service';
 export class Eleve implements OnInit {
   subscription: Subscription | null = null;
   readonly eleves = signal<IEleve[]>([]);
+  readonly classes = signal<IClasse[]>([]);
+  readonly selectedClasseId = signal<number | null>(null);
   readonly page = signal(0);
   readonly pageSize = 20;
   readonly hasNext = computed(() => this.eleves().length >= this.pageSize);
@@ -51,6 +55,7 @@ export class Eleve implements OnInit {
   protected readonly activatedRoute = inject(ActivatedRoute);
   protected readonly sortService = inject(SortService);
   protected modalService = inject(NgbModal);
+  private readonly classeService = inject(ClasseService);
 
   constructor() {
     effect(() => {
@@ -71,6 +76,7 @@ export class Eleve implements OnInit {
   }
 
   ngOnInit(): void {
+    this.loadClasses();
     this.subscription = combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data])
       .pipe(
         tap(([params, data]) => this.fillComponentAttributeFromRoute(params, data)),
@@ -81,6 +87,19 @@ export class Eleve implements OnInit {
         }),
       )
       .subscribe();
+  }
+
+  protected loadClasses(): void {
+    this.classeService.query().subscribe({
+      next: response => this.classes.set(response.body ?? []),
+      error: () => this.classes.set([]),
+    });
+  }
+
+  onClasseChange(value: string | number | null): void {
+    this.selectedClasseId.set(value === null || value === '' ? null : Number(value));
+    this.page.set(0);
+    this.load();
   }
 
   delete(eleve: IEleve): void {
@@ -151,6 +170,9 @@ export class Eleve implements OnInit {
       page: this.page(),
       size: this.pageSize,
     };
+    if (this.selectedClasseId() !== null) {
+      queryObject.classeId = this.selectedClasseId();
+    }
     this.eleveService.elevesParams.set(queryObject);
   }
 

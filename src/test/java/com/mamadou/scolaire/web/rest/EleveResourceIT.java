@@ -11,9 +11,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mamadou.scolaire.IntegrationTest;
+import com.mamadou.scolaire.domain.Classe;
 import com.mamadou.scolaire.domain.Eleve;
+import com.mamadou.scolaire.domain.Inscription;
 import com.mamadou.scolaire.domain.Parent;
+import com.mamadou.scolaire.repository.ClasseRepository;
 import com.mamadou.scolaire.repository.EleveRepository;
+import com.mamadou.scolaire.repository.InscriptionRepository;
 import com.mamadou.scolaire.repository.ParentRepository;
 import com.mamadou.scolaire.repository.UserRepository;
 import com.mamadou.scolaire.service.MatriculeGenerator;
@@ -71,6 +75,12 @@ class EleveResourceIT {
 
     @Autowired
     private EleveRepository eleveRepository;
+
+    @Autowired
+    private ClasseRepository classeRepository;
+
+    @Autowired
+    private InscriptionRepository inscriptionRepository;
 
     @Autowired
     private ParentRepository parentRepository;
@@ -282,6 +292,29 @@ class EleveResourceIT {
             .andExpect(header().string("Content-Disposition", containsString("eleves.csv")))
             .andExpect(content().string(containsString("Matricule;Prenom;Nom")))
             .andExpect(content().string(containsString(DEFAULT_MATRICULE)));
+    }
+
+    @Test
+    @Transactional
+    void getAllElevesFilteredByClasse() throws Exception {
+        Classe classe = classeRepository.saveAndFlush(new Classe().nomclasse("6e FILTRE"));
+        Eleve inscrit = eleveRepository.saveAndFlush(
+            new Eleve().matricule("EFILTRE001").prenom("Awa").nom("Inscrite").datnaiss(LocalDate.of(2012, 1, 1))
+        );
+        eleveRepository.saveAndFlush(
+            new Eleve().matricule("EFILTRE002").prenom("Moussa").nom("Externe").datnaiss(LocalDate.of(2012, 2, 2))
+        );
+        Inscription inscription = new Inscription().dateinscription(LocalDate.now()).anneeScolaire("2026-2027");
+        inscription.setClasse(classe);
+        inscription.setEleve(inscrit);
+        inscriptionRepository.saveAndFlush(inscription);
+
+        restEleveMockMvc
+            .perform(get(ENTITY_API_URL + "?classeId=" + classe.getId() + "&page=0&size=10&sort=matricule,asc"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("X-Total-Count", "1"))
+            .andExpect(jsonPath("$", hasSize(1)))
+            .andExpect(jsonPath("$.[0].matricule").value("EFILTRE001"));
     }
 
     @Test

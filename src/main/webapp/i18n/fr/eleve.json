@@ -8,6 +8,8 @@
         "createOrEditLabel": "Créer ou éditer un élève",
         "notFound": "Aucun élève trouvé",
         "inclureArchives": "Afficher les archivés",
+        "filterByClasse": "Classe",
+        "allClasses": "Toutes les classes",
         "previousPage": "Précédent",
         "nextPage": "Suivant",
         "exportCsv": "Exporter CSV"

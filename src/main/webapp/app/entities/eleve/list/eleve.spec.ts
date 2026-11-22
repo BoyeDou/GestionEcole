@@ -22,6 +22,8 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, of } from 'rxjs';
 
+import { ClasseService } from 'app/entities/classe/service/classe.service';
+
 import { sampleWithRequiredData } from '../eleve.test-samples';
 import { EleveService } from '../service/eleve.service';
 
@@ -41,6 +43,10 @@ describe('Eleve Management Component', () => {
       imports: [TranslateModule.forRoot()],
       providers: [
         provideHttpClientTesting(),
+        {
+          provide: ClasseService,
+          useValue: { query: () => of({ body: [{ id: 1, nomclasse: '6e A' }] }) },
+        },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -105,6 +111,14 @@ describe('Eleve Management Component', () => {
     // THEN
     expect(comp.isLoading()).toEqual(false);
     expect(comp.eleves()[0]).toEqual(expect.objectContaining({ id: 32765 }));
+  });
+
+  it('should update selected class and reset page', () => {
+    comp.onClasseChange(3);
+
+    expect(comp.selectedClasseId()).toBe(3);
+    expect(comp.page()).toBe(0);
+    httpMock.match({ method: 'GET' }).forEach(req => req.flush([]));
   });
 
   describe('trackId', () => {

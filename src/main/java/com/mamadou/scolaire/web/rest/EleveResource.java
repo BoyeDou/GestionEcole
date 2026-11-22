@@ -26,6 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -203,12 +204,22 @@ public class EleveResource {
     @GetMapping("")
     public ResponseEntity<List<Eleve>> getAllEleves(
         @RequestParam(name = "inclureArchives", defaultValue = "false") boolean inclureArchives,
+        @RequestParam(name = "classeId", required = false) Long classeId,
         @RequestParam(name = "page", required = false) Integer page,
         @RequestParam(name = "size", required = false) Integer size,
         @RequestParam(name = "sort", required = false) List<String> sort
     ) {
-        LOG.debug("REST request to get all Eleves (inclureArchives={}, page={}, size={})", inclureArchives, page, size);
+        LOG.debug(
+            "REST request to get all Eleves (inclureArchives={}, classeId={}, page={}, size={})",
+            inclureArchives,
+            classeId,
+            page,
+            size
+        );
         if (!PageRequestFactory.isPaginationRequested(page, size)) {
+            if (classeId != null) {
+                return ResponseEntity.ok(eleveRepository.findByClasseId(classeId, inclureArchives, Pageable.unpaged()).getContent());
+            }
             List<Eleve> eleves = inclureArchives
                 ? eleveRepository.findAll()
                 : eleveRepository
@@ -220,7 +231,10 @@ public class EleveResource {
         }
 
         var pageable = PageRequestFactory.build(page, size, sort, SORTABLE_PROPERTIES, Sort.by("id").ascending());
-        Page<Eleve> result = inclureArchives ? eleveRepository.findAll(pageable) : eleveRepository.findByArchiveFalse(pageable);
+        Page<Eleve> result =
+            classeId != null
+                ? eleveRepository.findByClasseId(classeId, inclureArchives, pageable)
+                : (inclureArchives ? eleveRepository.findAll(pageable) : eleveRepository.findByArchiveFalse(pageable));
         return ResponseEntity.ok().header("X-Total-Count", String.valueOf(result.getTotalElements())).body(result.getContent());
     }
 
