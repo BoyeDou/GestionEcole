@@ -12,5 +12,15 @@ test.describe('Liste des élèves', () => {
     await expect(filtre).toBeVisible();
     await expect(filtre.locator('option').first()).toContainText('Toutes les classes');
     await expect.poll(() => filtre.locator('option').count(), { timeout: 10_000 }).toBeGreaterThan(1);
+
+    const responsePromise = page.waitForResponse(
+      response =>
+        response.url().includes('/api/eleves') && response.url().includes('classeId=') && response.request().method() === 'GET',
+    );
+    await filtre.selectOption({ index: 1 });
+    const response = await responsePromise;
+
+    expect(response.ok()).toBeTruthy();
+    expect(response.url()).toContain('classeId=');
   });
 });
