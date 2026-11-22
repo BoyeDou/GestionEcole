@@ -81,6 +81,10 @@ export interface AbsenceInfo {
   dateabsence?: string | null;
   motif?: string | null;
   nbrheures?: number | null;
+  justifiee?: boolean;
+  motifJustification?: string | null;
+  dateJustification?: string | null;
+  justifieePar?: string | null;
 }
 
 export interface PaiementEleve {

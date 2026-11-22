@@ -7,6 +7,7 @@ import com.mamadou.scolaire.security.SecurityUtils;
 import com.mamadou.scolaire.service.NotificationService;
 import java.text.Normalizer;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -380,6 +381,45 @@ public class MonEspaceResource {
             (absence.getMotif() == null || absence.getMotif().isBlank() ? "." : " (" + absence.getMotif() + ").");
         notificationService.notifierEleveEtParent(eleve, "Absence enregistree", message, "ABSENCE", "/mon-espace");
         LOG.debug("Absence {} creee pour l'eleve {}", absence.getId(), eleve.getId());
+        return toAbsenceInfo(absence);
+    }
+
+    /**
+     * Permet a un eleve ou a son parent de justifier une absence.
+     */
+    @PutMapping("/absences/{id}/justifier")
+    @PreAuthorize("hasAnyAuthority('" + AuthoritiesConstants.ELEVE + "','" + AuthoritiesConstants.PARENT + "')")
+    public AbsenceInfo justifierAbsence(@PathVariable("id") Long id, @RequestBody JustificationRequest request) {
+        String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new AccessDeniedException("Utilisateur non connecte"));
+        Absence absence = absenceRepository
+            .findOneWithEagerRelationships(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Absence introuvable"));
+        Eleve eleve = absence.getEleve();
+        if (eleve == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Absence sans eleve");
+        }
+        boolean autorise =
+            login.equalsIgnoreCase(eleve.getUserLogin()) ||
+            login.equalsIgnoreCase(eleve.getParentLogin()) ||
+            (eleve.getParent() != null && login.equalsIgnoreCase(eleve.getParent().getTelephone()));
+        if (!autorise) {
+            throw new AccessDeniedException("Cette absence ne concerne pas votre compte");
+        }
+        if (request == null || request.motif() == null || request.motif().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le motif de justification est obligatoire");
+        }
+        absence.setJustifiee(true);
+        absence.setMotifJustification(request.motif().trim());
+        absence.setDateJustification(LocalDateTime.now());
+        absence.setJustifieePar(login);
+        absenceRepository.save(absence);
+        notificationService.notifierEleveEtParent(
+            eleve,
+            "Absence justifiee",
+            "L'absence du " + absence.getDateabsence() + " a ete justifiee.",
+            "ABSENCE",
+            "/mon-espace"
+        );
         return toAbsenceInfo(absence);
     }
 
@@ -1138,7 +1178,11 @@ public class MonEspaceResource {
             eleve == null ? null : nomEleve(eleve),
             absence.getDateabsence() == null ? null : absence.getDateabsence().toString(),
             absence.getMotif(),
-            absence.getNbrheures()
+            absence.getNbrheures(),
+            absence.isJustifiee(),
+            absence.getMotifJustification(),
+            absence.getDateJustification() == null ? null : absence.getDateJustification().toString(),
+            absence.getJustifieePar()
         );
     }
 
@@ -1234,7 +1278,19 @@ public class MonEspaceResource {
         String enseignant
     ) {}
 
-    public record AbsenceInfo(Long id, Long eleveId, String matricule, String eleve, String dateabsence, String motif, Integer nbrheures) {}
+    public record AbsenceInfo(
+        Long id,
+        Long eleveId,
+        String matricule,
+        String eleve,
+        String dateabsence,
+        String motif,
+        Integer nbrheures,
+        boolean justifiee,
+        String motifJustification,
+        String dateJustification,
+        String justifieePar
+    ) {}
 
     public record ClasseDetail(
         Long id,
@@ -1277,4 +1333,6 @@ public class MonEspaceResource {
     public record NoteRequest(Long eleveId, Double valeur, String typenote, LocalDate datenote, Integer semestre, Long matiereId) {}
 
     public record AbsenceRequest(Long eleveId, LocalDate dateabsence, String motif, Integer nbrheures) {}
+
+    public record JustificationRequest(String motif) {}
 }

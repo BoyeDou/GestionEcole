@@ -7,6 +7,7 @@ import jakarta.validation.constraints.*;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 import org.hibernate.annotations.Cache;
@@ -44,6 +45,19 @@ public class Absence extends AbstractArchivableEntity implements Serializable {
 
     @Column(name = "nbrheures")
     private Integer nbrheures;
+
+    @Column(name = "justifiee", nullable = false)
+    private boolean justifiee = false;
+
+    @Convert(converter = StringCryptoConverter.class)
+    @Column(name = "motif_justification", length = 1000)
+    private String motifJustification;
+
+    @Column(name = "date_justification")
+    private LocalDateTime dateJustification;
+
+    @Column(name = "justifiee_par", length = 50)
+    private String justifieePar;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "absence")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
@@ -106,6 +120,38 @@ public class Absence extends AbstractArchivableEntity implements Serializable {
 
     public void setNbrheures(Integer nbrheures) {
         this.nbrheures = nbrheures;
+    }
+
+    public boolean isJustifiee() {
+        return justifiee;
+    }
+
+    public void setJustifiee(boolean justifiee) {
+        this.justifiee = justifiee;
+    }
+
+    public String getMotifJustification() {
+        return motifJustification;
+    }
+
+    public void setMotifJustification(String motifJustification) {
+        this.motifJustification = motifJustification;
+    }
+
+    public LocalDateTime getDateJustification() {
+        return dateJustification;
+    }
+
+    public void setDateJustification(LocalDateTime dateJustification) {
+        this.dateJustification = dateJustification;
+    }
+
+    public String getJustifieePar() {
+        return justifieePar;
+    }
+
+    public void setJustifieePar(String justifieePar) {
+        this.justifieePar = justifieePar;
     }
 
     public Set<AnneeScolaire> getAnneeScolaires() {

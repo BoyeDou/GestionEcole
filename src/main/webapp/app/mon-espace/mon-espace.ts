@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -48,7 +48,7 @@ const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'] as c
   selector: 'jhi-mon-espace',
   templateUrl: './mon-espace.html',
   styleUrl: './mon-espace.scss',
-  imports: [TranslateDirective, TranslateModule, RouterLink, FontAwesomeModule, ReactiveFormsModule, Bulletin],
+  imports: [TranslateDirective, TranslateModule, RouterLink, FontAwesomeModule, FormsModule, ReactiveFormsModule, Bulletin],
 })
 export default class MonEspace implements OnInit {
   readonly account = inject(AccountService).account;
@@ -181,6 +181,13 @@ export default class MonEspace implements OnInit {
   readonly savingAbsenceEleveId = signal<number | null>(null);
   readonly deletingAbsenceId = signal<number | null>(null);
   readonly absenceFeedback = signal<AbsenceFeedback | null>(null);
+  readonly justificationAbsenceId = signal<number | null>(null);
+  readonly justificationMotif = signal('');
+  readonly savingJustificationId = signal<number | null>(null);
+  readonly justificationFeedback = signal<string | null>(null);
+
+  /** Absences visibles par l'eleve ou le parent connecte. */
+  readonly mesAbsences = computed<AbsenceInfo[]>(() => this.data()?.absences ?? []);
 
   /** Absences des eleves de la classe selectionnee, de la plus recente a la plus ancienne. */
   readonly absencesClasse = computed<AbsenceInfo[]>(() => {
@@ -368,6 +375,39 @@ export default class MonEspace implements OnInit {
       error: () => {
         this.deletingAbsenceId.set(null);
         this.absenceFeedback.set({ eleveId: null, type: 'error', message: 'monEspace.teacher.absenceDeleteError' });
+      },
+    });
+  }
+
+  startJustification(absence: AbsenceInfo): void {
+    this.justificationAbsenceId.set(absence.id);
+    this.justificationMotif.set('');
+    this.justificationFeedback.set(null);
+  }
+
+  cancelJustification(): void {
+    this.justificationAbsenceId.set(null);
+    this.justificationMotif.set('');
+  }
+
+  saveJustification(absence: AbsenceInfo): void {
+    const motif = this.justificationMotif().trim();
+    if (!motif) {
+      this.justificationFeedback.set('monEspace.absenceJustification.motifRequired');
+      return;
+    }
+    this.savingJustificationId.set(absence.id);
+    this.monEspaceService.justifierAbsence(absence.id, motif).subscribe({
+      next: () => {
+        this.savingJustificationId.set(null);
+        this.justificationAbsenceId.set(null);
+        this.justificationMotif.set('');
+        this.justificationFeedback.set('monEspace.absenceJustification.saved');
+        this.refresh();
+      },
+      error: () => {
+        this.savingJustificationId.set(null);
+        this.justificationFeedback.set('monEspace.absenceJustification.error');
       },
     });
   }

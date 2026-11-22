@@ -176,6 +176,22 @@
       "date": "Date",
       "semester": "Semestre"
     },
+    "absenceJustification": {
+      "title": "Mes absences",
+      "subtitle": "Consultez vos absences et justifiez-les si nécessaire.",
+      "empty": "Aucune absence enregistrée.",
+      "status": "Statut",
+      "action": "Action",
+      "justified": "Justifiée",
+      "notJustified": "Non justifiée",
+      "justify": "Justifier",
+      "motifPlaceholder": "Motif de la justification",
+      "motifRequired": "Le motif de justification est obligatoire.",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "saved": "Absence justifiée.",
+      "error": "Impossible de justifier cette absence."
+    },
     "notifications": {
       "title": "Notifications",
       "subtitle": "Vos alertes et informations récentes.",

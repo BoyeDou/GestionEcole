@@ -33,4 +33,8 @@ export class MonEspaceService {
   deleteAbsence(id: number): Observable<undefined> {
     return this.http.delete<undefined>(`${this.resourceUrl}/absences/${id}`);
   }
+
+  justifierAbsence(id: number, motif: string): Observable<AbsenceInfo> {
+    return this.http.put<AbsenceInfo>(`${this.resourceUrl}/absences/${id}/justifier`, { motif });
+  }
 }

@@ -4,6 +4,7 @@ import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.domain.Notification;
 import com.mamadou.scolaire.repository.NotificationRepository;
 import com.mamadou.scolaire.repository.UserRepository;
+import com.mamadou.scolaire.service.sms.SmsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -27,10 +28,18 @@ public class NotificationService {
 
     private final MailService mailService;
 
-    public NotificationService(NotificationRepository notificationRepository, UserRepository userRepository, MailService mailService) {
+    private final SmsService smsService;
+
+    public NotificationService(
+        NotificationRepository notificationRepository,
+        UserRepository userRepository,
+        MailService mailService,
+        SmsService smsService
+    ) {
         this.notificationRepository = notificationRepository;
         this.userRepository = userRepository;
         this.mailService = mailService;
+        this.smsService = smsService;
     }
 
     @Transactional
@@ -40,6 +49,7 @@ public class NotificationService {
         }
         notificationRepository.save(new Notification(login, titre, message, type, lien));
         envoyerEmail(login, titre, message);
+        envoyerSms(login, titre, message);
     }
 
     /**
@@ -51,10 +61,20 @@ public class NotificationService {
             return;
         }
         notifier(eleve.getUserLogin(), titre, message, type, lien);
+        String telephoneParent = eleve.getParent() == null ? null : eleve.getParent().getTelephone();
         if (eleve.getParentLogin() != null && !eleve.getParentLogin().isBlank()) {
             notifier(eleve.getParentLogin(), titre, message, type, lien);
-        } else if (eleve.getParent() != null && eleve.getParent().getTelephone() != null) {
-            notifier(eleve.getParent().getTelephone(), titre, message, type, lien);
+        } else if (telephoneParent != null && !telephoneParent.isBlank()) {
+            notifier(telephoneParent, titre, message, type, lien);
+        }
+        if (telephoneParent != null && !telephoneParent.isBlank() && !telephoneParent.equals(eleve.getParentLogin())) {
+            smsService.send(telephoneParent, titre + " : " + message);
+        }
+    }
+
+    private void envoyerSms(String login, String sujet, String message) {
+        if (login != null && login.matches("\\d{9}")) {
+            smsService.send(login, sujet + " : " + message);
         }
     }
 

@@ -60,5 +60,6 @@
     <include file="config/liquibase/changelog/20261121180000_archivage_generalise.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261121200000_password_history.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261121210000_performance_indexes.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261122190000_absence_justification.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>

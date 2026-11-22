@@ -9,6 +9,7 @@ import com.mamadou.scolaire.service.AuditService;
 import com.mamadou.scolaire.service.FactureService;
 import com.mamadou.scolaire.service.NotificationService;
 import com.mamadou.scolaire.service.PdfService;
+import com.mamadou.scolaire.service.RelanceService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import com.mamadou.scolaire.web.rest.support.CsvExporter;
 import com.mamadou.scolaire.web.rest.support.PageRequestFactory;
@@ -67,18 +68,22 @@ public class PaiementResource {
 
     private final PdfService pdfService;
 
+    private final RelanceService relanceService;
+
     public PaiementResource(
         PaiementRepository paiementRepository,
         EleveRepository eleveRepository,
         AuditService auditService,
         NotificationService notificationService,
-        PdfService pdfService
+        PdfService pdfService,
+        RelanceService relanceService
     ) {
         this.paiementRepository = paiementRepository;
         this.eleveRepository = eleveRepository;
         this.auditService = auditService;
         this.notificationService = notificationService;
         this.pdfService = pdfService;
+        this.relanceService = relanceService;
     }
 
     /**
@@ -272,44 +277,8 @@ public class PaiementResource {
      * ayant au moins une facture non reglee.
      */
     @PostMapping("/relances-impayes")
-    public ResponseEntity<RelanceResult> relancerImpayes() {
-        List<Eleve> eleves = eleveRepository
-            .findAll()
-            .stream()
-            .filter(eleve -> !eleve.isArchive())
-            .toList();
-        int elevesNotifies = 0;
-        long facturesImpayees = 0;
-        for (Eleve eleve : eleves) {
-            Set<String> facturesPayees = paiementRepository
-                .findByEleveId(eleve.getId())
-                .stream()
-                .filter(paiement -> !paiement.isAnnule() && paiement.getFacture() != null)
-                .map(Paiement::getFacture)
-                .collect(Collectors.toSet());
-            long manquantes = FactureService.FACTURES.stream()
-                .filter(facture -> !facturesPayees.contains(facture.code()))
-                .count();
-            if (manquantes == 0) {
-                continue;
-            }
-            elevesNotifies++;
-            facturesImpayees += manquantes;
-            notificationService.notifierEleveEtParent(
-                eleve,
-                "Rappel de paiement",
-                "Vous avez " + manquantes + " facture(s) non reglee(s). Consultez votre espace pour connaitre le detail.",
-                "PAIEMENT",
-                "/mon-espace"
-            );
-        }
-        auditService.record(
-            "RELANCE",
-            "PAIEMENT",
-            null,
-            "Relance des impayes : " + elevesNotifies + " eleve(s), " + facturesImpayees + " facture(s)"
-        );
-        return ResponseEntity.ok(new RelanceResult(elevesNotifies, facturesImpayees));
+    public ResponseEntity<RelanceService.RelanceResult> relancerImpayes() {
+        return ResponseEntity.ok(relanceService.relancerImpayes());
     }
 
     /**
@@ -508,6 +477,4 @@ public class PaiementResource {
     public record FactureInfo(String code, String libelle, Double montant, boolean payee, Long paiementId, LocalDate datepaiement) {}
 
     public record FacturesEleve(EleveInfo eleve, List<FactureInfo> factures) {}
-
-    public record RelanceResult(int elevesNotifies, long facturesImpayees) {}
 }

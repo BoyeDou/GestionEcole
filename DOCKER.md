@@ -80,11 +80,15 @@ Toutes les valeurs sont surchargeables par variables d'environnement (fichier `.
 | `DOU_SCHOOL_ENCRYPTION_KEY`                                                                    | clé AES-256-GCM (32 octets Base64) | clé de développement                   |
 | `JWT_SECRET`                                                                                   | secret JWT Base64 (production)     | secret du projet                       |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `MAIL_FROM`, `MAIL_BASE_URL` | messagerie                         | Mailpit local                          |
+| `SMS_ENABLED`, `SMS_PROVIDER`, `SMS_API_URL`, `SMS_API_TOKEN`, `SMS_SENDER`                    | passerelle SMS                     | désactivé, provider `log`              |
+| `RELANCE_AUTO_ENABLED`, `RELANCE_AUTO_CRON`                                                    | relances automatiques des impayés  | désactivé, lundi 8 h                   |
 | `JAVA_OPTS`                                                                                    | options JVM                        | `-XX:MaxRAMPercentage=75 -XX:+UseG1GC` |
 
 > **Important** : la clé `DOU_SCHOOL_ENCRYPTION_KEY` doit rester **stable**. La changer après avoir chiffré des données rend celles-ci illisibles. Sauvegardez-la séparément de la base.
 
 Pour un vrai envoi d'e-mails, remplacez les variables `MAIL_*` par celles de votre fournisseur SMTP (Gmail, OVH, Brevo…) ; avec Gmail, utilisez un mot de passe d'application et `MAIL_SMTP_AUTH=true`, `MAIL_SMTP_STARTTLS=true`, `MAIL_PORT=587`.
+
+Les SMS sont désactivés par défaut. Pour les activer avec une passerelle HTTP générique, renseignez `SMS_ENABLED=true`, `SMS_PROVIDER=http`, `SMS_API_URL`, `SMS_API_TOKEN` et `SMS_SENDER`. La passerelle reçoit un JSON `{ "to": "...", "message": "...", "sender": "..." }`. Le mode `SMS_PROVIDER=log` trace les messages dans les journaux sans envoi réel. Les numéros sénégalais à neuf chiffres sont automatiquement normalisés en `+221...`.
 
 ## 5. Données et sauvegarde
 

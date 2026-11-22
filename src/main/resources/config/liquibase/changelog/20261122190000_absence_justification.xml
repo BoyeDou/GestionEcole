@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <!-- Justification des absences par l'eleve ou son parent. -->
+    <changeSet id="20261122190000-1" author="dou-school">
+        <addColumn tableName="absence">
+            <column name="justifiee" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="absence">
+            <column name="motif_justification" type="varchar(1000)"/>
+        </addColumn>
+        <addColumn tableName="absence">
+            <column name="date_justification" type="timestamp"/>
+        </addColumn>
+        <addColumn tableName="absence">
+            <column name="justifiee_par" type="varchar(50)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

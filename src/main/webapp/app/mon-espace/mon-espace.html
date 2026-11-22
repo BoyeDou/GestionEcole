@@ -911,6 +911,101 @@
       </section>
     }
 
+    @if (isEleve() || isParent()) {
+      <section class="espace-section" aria-labelledby="mes-absences-title">
+        <header class="espace-section__header">
+          <div>
+            <h2 id="mes-absences-title" jhiTranslate="monEspace.absenceJustification.title">Mes absences</h2>
+            <p jhiTranslate="monEspace.absenceJustification.subtitle">Consultez vos absences et justifiez-les si nécessaire.</p>
+          </div>
+          <span class="espace-count">{{ mesAbsences().length }}</span>
+        </header>
+
+        @if (justificationFeedback()) {
+          <p class="espace-field__success" data-cy="justificationFeedback">{{ justificationFeedback() | translate }}</p>
+        }
+
+        @if (mesAbsences().length === 0) {
+          <p class="espace-empty" jhiTranslate="monEspace.absenceJustification.empty">Aucune absence enregistrée.</p>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-striped" data-cy="mesAbsencesTable">
+              <thead>
+                <tr>
+                  <th jhiTranslate="monEspace.teacher.absenceDate">Date</th>
+                  <th jhiTranslate="monEspace.teacher.student">Élève</th>
+                  <th jhiTranslate="monEspace.teacher.absenceMotif">Motif</th>
+                  <th jhiTranslate="monEspace.teacher.absenceHours">Nombre d'heures</th>
+                  <th jhiTranslate="monEspace.absenceJustification.status">Statut</th>
+                  <th class="text-end" jhiTranslate="monEspace.absenceJustification.action">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (absence of mesAbsences(); track absence.id) {
+                  <tr>
+                    <td>{{ formatDate(absence.dateabsence) }}</td>
+                    <td>{{ absence.eleve || '—' }}</td>
+                    <td>{{ absence.motif || '—' }}</td>
+                    <td>{{ absence.nbrheures ?? '—' }}</td>
+                    <td>
+                      @if (absence.justifiee) {
+                        <span class="badge bg-success" jhiTranslate="monEspace.absenceJustification.justified">Justifiée</span>
+                        @if (absence.motifJustification) {
+                          <small class="d-block text-muted">{{ absence.motifJustification }}</small>
+                        }
+                      } @else {
+                        <span class="badge bg-warning text-dark" jhiTranslate="monEspace.absenceJustification.notJustified">
+                          Non justifiée
+                        </span>
+                      }
+                    </td>
+                    <td class="text-end">
+                      @if (!absence.justifiee) {
+                        @if (justificationAbsenceId() === absence.id) {
+                          <div class="d-flex gap-2 justify-content-end">
+                            <input
+                              class="form-control form-control-sm"
+                              type="text"
+                              data-cy="justificationMotif"
+                              [ngModel]="justificationMotif()"
+                              (ngModelChange)="justificationMotif.set($event)"
+                              [placeholder]="'monEspace.absenceJustification.motifPlaceholder' | translate"
+                            />
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-primary"
+                              data-cy="saveJustification"
+                              [disabled]="savingJustificationId() === absence.id"
+                              (click)="saveJustification(absence)"
+                            >
+                              {{ 'monEspace.absenceJustification.save' | translate }}
+                            </button>
+                            <button type="button" class="btn btn-sm btn-secondary" (click)="cancelJustification()">
+                              {{ 'monEspace.absenceJustification.cancel' | translate }}
+                            </button>
+                          </div>
+                        } @else {
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-primary"
+                            data-cy="justifierAbsence"
+                            (click)="startJustification(absence)"
+                          >
+                            <fa-icon icon="pencil-alt" />
+                            {{ 'monEspace.absenceJustification.justify' | translate }}
+                          </button>
+                        }
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+
     @if (classesWithData().length > 0) {
       <section class="espace-section" aria-labelledby="emploi-title">
         <header class="espace-section__header">
