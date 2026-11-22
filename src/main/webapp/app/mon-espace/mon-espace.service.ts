@@ -21,6 +21,10 @@ export class MonEspaceService {
     return this.http.post<NoteInfo>(`${this.resourceUrl}/notes`, note);
   }
 
+  saveNotes(notes: NoteRequest[]): Observable<NoteInfo[]> {
+    return this.http.post<NoteInfo[]>(`${this.resourceUrl}/notes/bulk`, notes);
+  }
+
   createAbsence(absence: {
     eleveId: number;
     dateabsence?: string | null;

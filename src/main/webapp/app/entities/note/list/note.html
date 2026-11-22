@@ -47,6 +47,18 @@
         }
       </select>
     </div>
+    <div class="note-admin__field">
+      <label for="note-semestre-filter">{{ 'noteAdmin.semester' | translate }}</label>
+      <select
+        id="note-semestre-filter"
+        class="form-select"
+        [value]="selectedSemestre()"
+        (change)="selectSemestre($any($event.target).value)"
+      >
+        <option [value]="1">Semestre 1</option>
+        <option [value]="2">Semestre 2</option>
+      </select>
+    </div>
     <div class="note-admin__stats">
       <div class="note-admin__stat">
         <span>{{ 'noteAdmin.notesCount' | translate }}</span>
@@ -56,94 +68,63 @@
         <span>{{ 'noteAdmin.studentsWithNotes' | translate }}</span>
         <strong>{{ elevesNotes() }}</strong>
       </div>
-      <div class="note-admin__stat">
-        <span>{{ 'noteAdmin.classAverage' | translate }}</span>
-        <strong>{{ formatAverage(moyenneClasse()) }}<small>/20</small></strong>
-      </div>
     </div>
   </section>
 
-  @if (notesClasse().length === 0) {
+  @if (lignesNotes().length === 0) {
     <div class="alert alert-warning" id="no-result">
       <span>{{ 'noteAdmin.noNotes' | translate }}</span>
     </div>
   } @else {
     <div class="table-responsive table-entities" id="entities">
-      <table class="table table-striped note-admin__table" aria-describedby="page-heading">
+      <table class="table table-striped note-admin__table" aria-describedby="page-heading" data-cy="notesBulletinTable">
         <thead>
-          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
-            <th scope="col" jhiSortBy="eleve.matricule">
-              <div class="d-flex">
-                <span jhiTranslate="noteAdmin.matricule">Matricule</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="eleve.nom">
-              <div class="d-flex">
-                <span jhiTranslate="noteAdmin.student">Élève</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="matiere.nommatiere">
-              <div class="d-flex">
-                <span jhiTranslate="noteAdmin.subject">Matière</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="typenote">
-              <div class="d-flex">
-                <span jhiTranslate="noteAdmin.type">Type</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="datenote">
-              <div class="d-flex">
-                <span jhiTranslate="noteAdmin.date">Date</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" class="text-center" jhiSortBy="semestre">
-              <div class="d-flex justify-content-center">
-                <span jhiTranslate="noteAdmin.semester">Semestre</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" class="text-end" jhiSortBy="valeur">
-              <div class="d-flex justify-content-end">
-                <span jhiTranslate="noteAdmin.value">Note</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" class="text-end">{{ 'noteAdmin.actions' | translate }}</th>
+          <tr>
+            <th scope="col" jhiTranslate="noteAdmin.matricule">Matricule</th>
+            <th scope="col" jhiTranslate="noteAdmin.student">Élève</th>
+            <th scope="col" jhiTranslate="noteAdmin.subject">Matière</th>
+            <th scope="col" class="text-center" jhiTranslate="noteAdmin.devoir1">Devoir 1</th>
+            <th scope="col" class="text-center" jhiTranslate="noteAdmin.devoir2">Devoir 2</th>
+            <th scope="col" class="text-center" jhiTranslate="noteAdmin.composition">Composition</th>
           </tr>
         </thead>
         <tbody>
-          @for (note of notesClasse(); track trackId(note)) {
+          @for (ligne of lignesNotes(); track ligne.eleve.id + '-' + ligne.matiere) {
             <tr data-cy="entityTable">
               <td class="note-admin__matricule">
-                <strong>{{ note.eleve?.matricule || '—' }}</strong>
+                <strong>{{ ligne.eleve.matricule || '—' }}</strong>
               </td>
-              <td class="note-admin__student">{{ note.eleve?.prenom }} {{ note.eleve?.nom }}</td>
-              <td>{{ note.matiere?.nommatiere || '—' }}</td>
-              <td>{{ note.typenote || '—' }}</td>
-              <td class="text-nowrap">{{ note.datenote | formatMediumDate }}</td>
-              <td class="text-center">{{ note.semestre }}</td>
-              <td class="text-end">
-                <strong>{{ note.valeur ?? '—' }}</strong>
-                <span class="note-admin__max">/20</span>
-              </td>
-              <td class="text-end">
-                <div class="btn-group">
-                  <a [routerLink]="['/note', note.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
-                    <fa-icon icon="pencil-alt" />
-                    <span class="d-none d-lg-inline" jhiTranslate="entity.action.edit">Editer</span>
-                  </a>
-
-                  <button type="submit" (click)="delete(note)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+              <td class="note-admin__student">{{ ligne.eleve.prenom }} {{ ligne.eleve.nom }}</td>
+              <td>{{ ligne.matiere || '—' }}</td>
+              <td class="text-center">
+                @if (ligne.devoir1; as note) {
+                  <a [routerLink]="['/note', note.id, 'edit']" class="note-admin__value">{{ note.valeur ?? '—' }}</a>
+                  <button type="button" class="btn btn-link btn-sm text-danger p-0 ms-1" (click)="delete(note)" aria-label="Supprimer">
                     <fa-icon icon="times" />
-                    <span class="d-none d-lg-inline" jhiTranslate="entity.action.delete">Supprimer</span>
                   </button>
-                </div>
+                } @else {
+                  <span class="text-muted">—</span>
+                }
+              </td>
+              <td class="text-center">
+                @if (ligne.devoir2; as note) {
+                  <a [routerLink]="['/note', note.id, 'edit']" class="note-admin__value">{{ note.valeur ?? '—' }}</a>
+                  <button type="button" class="btn btn-link btn-sm text-danger p-0 ms-1" (click)="delete(note)" aria-label="Supprimer">
+                    <fa-icon icon="times" />
+                  </button>
+                } @else {
+                  <span class="text-muted">—</span>
+                }
+              </td>
+              <td class="text-center">
+                @if (ligne.composition; as note) {
+                  <a [routerLink]="['/note', note.id, 'edit']" class="note-admin__value">{{ note.valeur ?? '—' }}</a>
+                  <button type="button" class="btn btn-link btn-sm text-danger p-0 ms-1" (click)="delete(note)" aria-label="Supprimer">
+                    <fa-icon icon="times" />
+                  </button>
+                } @else {
+                  <span class="text-muted">—</span>
+                }
               </td>
             </tr>
           }

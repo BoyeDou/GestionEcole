@@ -82,6 +82,9 @@
     "type": "Type",
     "date": "Date",
     "semester": "Semestre",
+    "devoir1": "Devoir 1",
+    "devoir2": "Devoir 2",
+    "composition": "Composition",
     "value": "Note",
     "actions": "Actions",
     "loading": "Chargement des notes…"

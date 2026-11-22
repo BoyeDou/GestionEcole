@@ -19,6 +19,14 @@ import { NoteDeleteDialog } from '../delete/note-delete-dialog';
 import { INote } from '../note.model';
 import { NoteService } from '../service/note.service';
 
+interface NoteLigne {
+  eleve: { id: number; matricule?: string | null; prenom?: string | null; nom?: string | null };
+  matiere: string;
+  devoir1: INote | null;
+  devoir2: INote | null;
+  composition: INote | null;
+}
+
 @Component({
   selector: 'jhi-note',
   templateUrl: './note.html',
@@ -42,6 +50,7 @@ export class Note implements OnInit {
   readonly classes = signal<IClasse[]>([]);
   readonly selectedClasseId = signal<number | null>(null);
   readonly selectedMatiere = signal('');
+  readonly selectedSemestre = signal(1);
 
   sortState = sortStateSignal({});
 
@@ -63,21 +72,53 @@ export class Note implements OnInit {
     const matiere = this.selectedMatiere();
     return this.notes().filter(note => {
       const eleveId = note.eleve?.id;
-      return eleveId !== undefined && eleveIds.has(eleveId) && (matiere === '' || note.matiere?.nommatiere === matiere);
+      return (
+        eleveId !== undefined &&
+        eleveIds.has(eleveId) &&
+        (matiere === '' || note.matiere?.nommatiere === matiere) &&
+        (note.semestre ?? 1) === this.selectedSemestre()
+      );
     });
   });
 
-  readonly elevesNotes = computed(() => new Set(this.notesClasse().map(note => note.eleve?.id)).size);
-
-  readonly moyenneClasse = computed<number | null>(() => {
-    const valeurs = this.notesClasse()
-      .map(note => note.valeur)
-      .filter((valeur): valeur is number => typeof valeur === 'number');
-    if (valeurs.length === 0) {
-      return null;
+  readonly lignesNotes = computed<NoteLigne[]>(() => {
+    const classe = this.selectedClasse();
+    if (!classe) {
+      return [];
     }
-    return Math.round((valeurs.reduce((total, valeur) => total + valeur, 0) / valeurs.length) * 100) / 100;
+    const matieres = this.selectedMatiere() ? [this.selectedMatiere()] : this.matieresClasse();
+    const lignes: NoteLigne[] = [];
+    for (const eleve of classe.eleves ?? []) {
+      const eleveId = eleve.id;
+      if (eleveId === undefined) {
+        continue;
+      }
+      for (const nomMatiere of matieres) {
+        const notesMatiere = this.notes().filter(
+          note => note.eleve?.id === eleveId && note.matiere?.nommatiere === nomMatiere && (note.semestre ?? 1) === this.selectedSemestre(),
+        );
+        const devoirs = notesMatiere.filter(note => note.typenote === 'Devoir').sort((a, b) => a.id - b.id);
+        const compositions = notesMatiere.filter(note => note.typenote === 'Composition').sort((a, b) => a.id - b.id);
+        if (devoirs.length === 0 && compositions.length === 0) {
+          continue;
+        }
+        lignes.push({
+          eleve: { ...eleve, id: eleveId },
+          matiere: nomMatiere,
+          devoir1: devoirs[0] ?? null,
+          devoir2: devoirs[1] ?? null,
+          composition: compositions[0] ?? null,
+        });
+      }
+    }
+    return lignes.sort(
+      (a, b) =>
+        (a.eleve.matricule ?? '').localeCompare(b.eleve.matricule ?? '') ||
+        a.matiere.localeCompare(b.matiere, 'fr', { sensitivity: 'base' }),
+    );
   });
+
+  readonly elevesNotes = computed(() => new Set(this.notesClasse().map(note => note.eleve?.id)).size);
 
   readonly router = inject(Router);
   protected readonly noteService = inject(NoteService);
@@ -119,8 +160,8 @@ export class Note implements OnInit {
     this.selectedMatiere.set(value);
   }
 
-  formatAverage(value?: number | null): string {
-    return typeof value === 'number' ? value.toFixed(2) : '—';
+  selectSemestre(value: string): void {
+    this.selectedSemestre.set(Number(value) === 2 ? 2 : 1);
   }
 
   delete(note: INote): void {

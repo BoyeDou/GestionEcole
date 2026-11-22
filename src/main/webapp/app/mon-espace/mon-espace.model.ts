@@ -160,6 +160,7 @@ export interface MonEspace {
 }
 
 export interface NoteRequest {
+  id?: number | null;
   eleveId: number;
   valeur: number;
   typenote?: string;

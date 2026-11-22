@@ -82,6 +82,9 @@
     "type": "Type",
     "date": "Date",
     "semester": "Term",
+    "devoir1": "Homework 1",
+    "devoir2": "Homework 2",
+    "composition": "Exam",
     "value": "Grade",
     "actions": "Actions",
     "loading": "Loading grades…"

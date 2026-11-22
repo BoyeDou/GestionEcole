@@ -449,17 +449,10 @@
           <div class="espace-note-toolbar" [formGroup]="noteMeta">
             <div class="espace-field">
               <label for="note-matiere" jhiTranslate="monEspace.teacher.subject">Matière</label>
-              <select id="note-matiere" class="form-select" formControlName="matiereId">
+              <select id="note-matiere" class="form-select" formControlName="matiereId" (change)="onNoteMetaChange()">
                 @for (matiere of matieresEnseignant(); track matiere.id) {
                   <option [ngValue]="matiere.id">{{ matiere.nommatiere }}</option>
                 }
-              </select>
-            </div>
-            <div class="espace-field">
-              <label for="note-type" jhiTranslate="monEspace.teacher.type">Type</label>
-              <select id="note-type" class="form-select" formControlName="typenote">
-                <option value="Devoir" jhiTranslate="monEspace.teacher.types.devoir">Devoir</option>
-                <option value="Composition" jhiTranslate="monEspace.teacher.types.composition">Composition</option>
               </select>
             </div>
             <div class="espace-field">
@@ -468,13 +461,13 @@
             </div>
             <div class="espace-field">
               <label for="note-semestre" jhiTranslate="monEspace.teacher.semester">Semestre</label>
-              <select id="note-semestre" class="form-select" formControlName="semestre">
+              <select id="note-semestre" class="form-select" formControlName="semestre" (change)="onNoteMetaChange()">
                 <option [ngValue]="1">1</option>
                 <option [ngValue]="2">2</option>
               </select>
             </div>
             <p class="espace-note-toolbar__hint" jhiTranslate="monEspace.teacher.noteHint">
-              Ces réglages s'appliquent à la note de chaque ligne.
+              Ces réglages s'appliquent aux notes de chaque ligne.
             </p>
           </div>
 
@@ -482,15 +475,14 @@
             <p class="espace-empty" jhiTranslate="monEspace.teacher.noClassStudents">Aucun élève dans cette classe.</p>
           } @else {
             <div class="table-responsive">
-              <table class="espace-table espace-table--notes">
+              <table class="espace-table espace-table--notes" data-cy="teacherNotesTable">
                 <thead>
                   <tr>
                     <th jhiTranslate="monEspace.teacher.matricule">Matricule</th>
                     <th jhiTranslate="monEspace.teacher.fullName">Élève</th>
-                    <th jhiTranslate="monEspace.teacher.sexe">Sexe</th>
-                    <th jhiTranslate="monEspace.teacher.birthdate">Naissance</th>
-                    <th jhiTranslate="monEspace.teacher.address">Adresse</th>
-                    <th jhiTranslate="monEspace.teacher.gradeColumn">Note /20</th>
+                    <th jhiTranslate="monEspace.teacher.devoir1">Devoir 1</th>
+                    <th jhiTranslate="monEspace.teacher.devoir2">Devoir 2</th>
+                    <th jhiTranslate="monEspace.teacher.composition">Composition</th>
                     <th class="text-end"></th>
                   </tr>
                 </thead>
@@ -501,9 +493,6 @@
                         <strong>{{ eleve.matricule || '—' }}</strong>
                       </td>
                       <td>{{ eleve.prenom }} {{ eleve.nom }}</td>
-                      <td>{{ sexeLabel(eleve.sexe) }}</td>
-                      <td>{{ formatDate(eleve.datnaiss) }}</td>
-                      <td>{{ eleve.adresse || '—' }}</td>
                       <td>
                         <input
                           class="form-control espace-note-input"
@@ -511,9 +500,33 @@
                           min="0"
                           max="20"
                           step="0.25"
-                          [value]="noteValue(eleve.id)"
-                          (input)="setNoteValue(eleve.id, $any($event.target).value)"
-                          [attr.aria-label]="('monEspace.teacher.gradeColumn' | translate) + ' ' + (eleve.matricule ?? '')"
+                          [value]="noteValue(eleve.id, 'Devoir', 0)"
+                          (input)="setNoteValue(eleve.id, 'Devoir', 0, $any($event.target).value)"
+                          [attr.aria-label]="('monEspace.teacher.devoir1' | translate) + ' ' + (eleve.matricule ?? '')"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          class="form-control espace-note-input"
+                          type="number"
+                          min="0"
+                          max="20"
+                          step="0.25"
+                          [value]="noteValue(eleve.id, 'Devoir', 1)"
+                          (input)="setNoteValue(eleve.id, 'Devoir', 1, $any($event.target).value)"
+                          [attr.aria-label]="('monEspace.teacher.devoir2' | translate) + ' ' + (eleve.matricule ?? '')"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          class="form-control espace-note-input"
+                          type="number"
+                          min="0"
+                          max="20"
+                          step="0.25"
+                          [value]="noteValue(eleve.id, 'Composition', 0)"
+                          (input)="setNoteValue(eleve.id, 'Composition', 0, $any($event.target).value)"
+                          [attr.aria-label]="('monEspace.teacher.composition' | translate) + ' ' + (eleve.matricule ?? '')"
                         />
                         @if (feedback()?.eleveId === eleve.id && feedback()?.type === 'error') {
                           <span class="espace-field__error" jhiTranslate="monEspace.teacher.gradeError">
@@ -521,7 +534,7 @@
                           </span>
                         }
                         @if (feedback()?.eleveId === eleve.id && feedback()?.type === 'success') {
-                          <span class="espace-field__success" jhiTranslate="monEspace.teacher.noteSavedRow">Note enregistrée.</span>
+                          <span class="espace-field__success" jhiTranslate="monEspace.teacher.noteSavedRow">Notes enregistrées.</span>
                         }
                       </td>
                       <td class="text-end espace-table__actions">

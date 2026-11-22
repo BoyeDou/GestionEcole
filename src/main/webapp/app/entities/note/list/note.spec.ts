@@ -117,6 +117,36 @@ describe('Note Management Component', () => {
     expect(service.notesParams()).toMatchObject(expect.objectContaining({ sort: ['id,desc'] }));
   });
 
+  it('should group notes as devoir 1, devoir 2 and composition for the selected semester', () => {
+    comp.classes.set([
+      {
+        id: 1,
+        nomclasse: '6e A',
+        eleves: [{ id: 10, matricule: 'E001', prenom: 'Awa', nom: 'Test' }],
+        matieres: [{ id: 5, nommatiere: 'Maths', coefficient: 4 }],
+      },
+    ]);
+    comp.notes.set([
+      { id: 1, valeur: 17, typenote: 'Devoir', semestre: 1, eleve: { id: 10 }, matiere: { id: 5, nommatiere: 'Maths' } },
+      { id: 2, valeur: 19, typenote: 'Devoir', semestre: 1, eleve: { id: 10 }, matiere: { id: 5, nommatiere: 'Maths' } },
+      { id: 3, valeur: 20, typenote: 'Composition', semestre: 1, eleve: { id: 10 }, matiere: { id: 5, nommatiere: 'Maths' } },
+      { id: 4, valeur: 8, typenote: 'Devoir', semestre: 2, eleve: { id: 10 }, matiere: { id: 5, nommatiere: 'Maths' } },
+    ]);
+    comp.selectedClasseId.set(1);
+    comp.selectedMatiere.set('Maths');
+    comp.selectedSemestre.set(1);
+
+    const lignes = comp.lignesNotes();
+    expect(lignes.length).toBe(1);
+    expect(lignes[0].devoir1?.valeur).toBe(17);
+    expect(lignes[0].devoir2?.valeur).toBe(19);
+    expect(lignes[0].composition?.valeur).toBe(20);
+
+    comp.selectedSemestre.set(2);
+    expect(comp.lignesNotes()[0].devoir1?.valeur).toBe(8);
+    expect(comp.lignesNotes()[0].devoir2).toBeNull();
+  });
+
   describe('delete', () => {
     let ngbModal: NgbModal;
     let deleteModalMock: any;

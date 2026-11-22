@@ -76,6 +76,9 @@
       "studentRequired": "Sélectionnez un élève.",
       "gradeLabel": "Note sur 20",
       "gradeColumn": "Note /20",
+      "devoir1": "Devoir 1",
+      "devoir2": "Devoir 2",
+      "composition": "Composition",
       "gradeError": "La note doit être comprise entre 0 et 20.",
       "type": "Type",
       "types": {

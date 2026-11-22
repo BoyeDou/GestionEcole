@@ -76,6 +76,9 @@
       "studentRequired": "Select a student.",
       "gradeLabel": "Grade out of 20",
       "gradeColumn": "Grade /20",
+      "devoir1": "Homework 1",
+      "devoir2": "Homework 2",
+      "composition": "Exam",
       "gradeError": "The grade must be between 0 and 20.",
       "type": "Type",
       "types": {

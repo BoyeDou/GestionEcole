@@ -19,6 +19,7 @@ import {
   MatiereInfo,
   MonEspace as MonEspaceData,
   NoteInfo,
+  NoteRequest,
   NotificationInfo,
   PaiementEleve,
 } from './mon-espace.model';
@@ -162,13 +163,12 @@ export default class MonEspace implements OnInit {
   });
 
   readonly noteMeta = inject(FormBuilder).group({
-    typenote: inject(FormBuilder).nonNullable.control('Devoir'),
     datenote: inject(FormBuilder).nonNullable.control(this.today()),
     semestre: inject(FormBuilder).nonNullable.control(1),
     matiereId: inject(FormBuilder).control<number | null>(null),
   });
 
-  readonly noteValues = signal<Record<number, string>>({});
+  readonly noteDrafts = signal<Record<string, string>>({});
   readonly savingEleveId = signal<number | null>(null);
   readonly feedback = signal<NoteFeedback | null>(null);
 
@@ -260,7 +260,7 @@ export default class MonEspace implements OnInit {
     this.selectedClasseId.set(id);
     const classe = this.data()?.classesDetail.find(item => item.id === id);
     this.noteMeta.controls.matiereId.setValue(classe ? (this.matieresPourClasse(classe)[0]?.id ?? null) : null);
-    this.noteValues.set({});
+    this.noteDrafts.set({});
     this.feedback.set(null);
     this.absenceFeedback.set(null);
   }
@@ -283,50 +283,102 @@ export default class MonEspace implements OnInit {
     );
   }
 
-  noteValue(eleveId: number): string {
-    return this.noteValues()[eleveId] ?? '';
+  noteValue(eleveId: number, typenote: string, index = 0): string {
+    const key = this.noteDraftKey(eleveId, typenote, index);
+    const draft = this.noteDrafts()[key];
+    if (draft !== undefined) {
+      return draft;
+    }
+    const existante = this.noteExistante(eleveId, typenote, index);
+    return existante?.valeur !== null && existante?.valeur !== undefined ? String(existante.valeur) : '';
   }
 
-  setNoteValue(eleveId: number, value: string): void {
-    this.noteValues.update(values => ({ ...values, [eleveId]: value }));
+  setNoteValue(eleveId: number, typenote: string, index: number, value: string): void {
+    this.noteDrafts.update(drafts => ({ ...drafts, [this.noteDraftKey(eleveId, typenote, index)]: value }));
+  }
+
+  onNoteMetaChange(): void {
+    this.noteDrafts.set({});
+    this.feedback.set(null);
   }
 
   saveNote(eleve: EleveInfo): void {
     this.feedback.set(null);
-    const raw = (this.noteValues()[eleve.id] ?? '').trim().replace(',', '.');
-    const valeur = Number(raw);
-    if (raw === '' || Number.isNaN(valeur) || valeur < 0 || valeur > 20) {
-      this.feedback.set({ eleveId: eleve.id, type: 'error' });
-      return;
-    }
-
     const meta = this.noteMeta.getRawValue();
     if (meta.matiereId === null) {
       this.feedback.set({ eleveId: eleve.id, type: 'error' });
       return;
     }
-    this.savingEleveId.set(eleve.id);
-    this.monEspaceService
-      .createNote({
+
+    const champs: { typenote: string; index: number }[] = [
+      { typenote: 'Devoir', index: 0 },
+      { typenote: 'Devoir', index: 1 },
+      { typenote: 'Composition', index: 0 },
+    ];
+    const requests: NoteRequest[] = [];
+    for (const champ of champs) {
+      const raw = this.noteValue(eleve.id, champ.typenote, champ.index).trim().replace(',', '.');
+      if (raw === '') {
+        continue;
+      }
+      const valeur = Number(raw);
+      if (Number.isNaN(valeur) || valeur < 0 || valeur > 20) {
+        this.feedback.set({ eleveId: eleve.id, type: 'error' });
+        return;
+      }
+      const existante = this.noteExistante(eleve.id, champ.typenote, champ.index);
+      requests.push({
+        id: existante?.id ?? null,
         eleveId: eleve.id,
         valeur,
-        typenote: meta.typenote,
+        typenote: champ.typenote,
         datenote: meta.datenote,
         semestre: meta.semestre,
         matiereId: meta.matiereId,
-      })
-      .subscribe({
-        next: () => {
-          this.savingEleveId.set(null);
-          this.feedback.set({ eleveId: eleve.id, type: 'success' });
-          this.noteValues.update(values => ({ ...values, [eleve.id]: '' }));
-          this.refresh();
-        },
-        error: () => {
-          this.savingEleveId.set(null);
-          this.feedback.set({ eleveId: eleve.id, type: 'error' });
-        },
       });
+    }
+    if (requests.length === 0) {
+      this.feedback.set({ eleveId: eleve.id, type: 'error' });
+      return;
+    }
+
+    this.savingEleveId.set(eleve.id);
+    this.monEspaceService.saveNotes(requests).subscribe({
+      next: () => {
+        this.savingEleveId.set(null);
+        this.feedback.set({ eleveId: eleve.id, type: 'success' });
+        this.noteDrafts.update(drafts => {
+          const copie = { ...drafts };
+          for (const champ of champs) {
+            delete copie[this.noteDraftKey(eleve.id, champ.typenote, champ.index)];
+          }
+          return copie;
+        });
+        this.refresh();
+      },
+      error: () => {
+        this.savingEleveId.set(null);
+        this.feedback.set({ eleveId: eleve.id, type: 'error' });
+      },
+    });
+  }
+
+  private noteDraftKey(eleveId: number, typenote: string, index: number): string {
+    return `${eleveId}-${typenote}-${index}`;
+  }
+
+  private noteExistante(eleveId: number, typenote: string, index: number): NoteInfo | null {
+    const meta = this.noteMeta.getRawValue();
+    if (meta.matiereId === null) {
+      return null;
+    }
+    const notes = (this.data()?.notes ?? [])
+      .filter(
+        note =>
+          note.eleveId === eleveId && note.matiereId === meta.matiereId && note.semestre === meta.semestre && note.typenote === typenote,
+      )
+      .sort((a, b) => a.id - b.id);
+    return typenote === 'Devoir' ? (notes[index] ?? null) : (notes[0] ?? null);
   }
 
   saveAbsence(eleve: EleveInfo): void {

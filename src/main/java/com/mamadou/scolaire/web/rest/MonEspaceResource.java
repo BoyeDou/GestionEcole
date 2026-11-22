@@ -284,6 +284,30 @@ public class MonEspaceResource {
     )
     @ResponseStatus(HttpStatus.CREATED)
     public NoteInfo createNote(@RequestBody NoteRequest request) {
+        return enregistrerNote(request);
+    }
+
+    /**
+     * Saisie groupee des trois notes d'un eleve (devoir 1, devoir 2, composition).
+     */
+    @PostMapping("/notes/bulk")
+    @PreAuthorize(
+        "hasAnyAuthority('" +
+            AuthoritiesConstants.ADMIN +
+            "','" +
+            AuthoritiesConstants.DIRECTION +
+            "','" +
+            AuthoritiesConstants.PROFESSEUR +
+            "')"
+    )
+    public List<NoteInfo> saveNotes(@RequestBody List<NoteRequest> requests) {
+        if (requests == null || requests.isEmpty()) {
+            return List.of();
+        }
+        return requests.stream().map(this::enregistrerNote).toList();
+    }
+
+    private NoteInfo enregistrerNote(NoteRequest request) {
         String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new AccessDeniedException("Utilisateur non connecte"));
         Eleve eleve = eleveRepository
             .findById(request.eleveId())
@@ -327,15 +351,28 @@ public class MonEspaceResource {
             }
         }
 
-        Note note = new Note();
+        Note note;
+        if (request.id() != null) {
+            note = noteRepository
+                .findById(request.id())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Note introuvable"));
+            if (note.getEleve() == null || !Objects.equals(note.getEleve().getId(), eleve.getId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La note ne correspond pas a cet eleve");
+            }
+        } else {
+            note = new Note();
+            note.setEleve(eleve);
+            note.setMatiere(matiere);
+        }
         note.setValeur(request.valeur());
         note.setTypenote(normaliserTypeNote(request.typenote()));
         note.setDatenote(request.datenote() == null ? LocalDate.now() : request.datenote());
         note.setSemestre(request.semestre() == null ? 1 : request.semestre());
-        note.setEleve(eleve);
-        note.setMatiere(matiere);
+        if (matiere != null) {
+            note.setMatiere(matiere);
+        }
         note = noteRepository.save(note);
-        LOG.debug("Note {} creee pour l'eleve {}", note.getId(), eleve.getId());
+        LOG.debug("Note {} enregistree pour l'eleve {}", note.getId(), eleve.getId());
         return toNoteInfo(note);
     }
 
@@ -1330,7 +1367,15 @@ public class MonEspaceResource {
         Integer nombreAbsences
     ) {}
 
-    public record NoteRequest(Long eleveId, Double valeur, String typenote, LocalDate datenote, Integer semestre, Long matiereId) {}
+    public record NoteRequest(
+        Long id,
+        Long eleveId,
+        Double valeur,
+        String typenote,
+        LocalDate datenote,
+        Integer semestre,
+        Long matiereId
+    ) {}
 
     public record AbsenceRequest(Long eleveId, LocalDate dateabsence, String motif, Integer nbrheures) {}
 
