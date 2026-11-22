@@ -146,43 +146,56 @@ public class PdfService {
                     )
                 );
 
-            PdfPTable table = new PdfPTable(new float[] { 3, 1.2f, 1.4f, 1.6f, 2.2f });
+            PdfPTable table = new PdfPTable(new float[] { 2.6f, 0.9f, 1.1f, 1.1f, 1.3f, 1.1f, 1.3f });
             table.setWidthPercentage(100);
             table.setSpacingBefore(16);
-            ajouterEnteteTableau(table, "Matière", "Coeff.", "Notes", "Moyenne", "Appréciation");
+            ajouterEnteteTableau(table, "Matière", "Coeff.", "Devoir 1", "Devoir 2", "Moy. Devoir", "Compo", "Moyenne");
 
             double totalPondere = 0d;
             double totalCoefficients = 0d;
             for (Map.Entry<String, List<Note>> entry : notesParMatiere.entrySet()) {
                 List<Note> notesMatiere = entry.getValue();
-                double moyenne = notesMatiere
-                    .stream()
-                    .mapToDouble(note -> note.getValeur() == null ? 0d : note.getValeur())
-                    .average()
-                    .orElse(0d);
+                List<Note> devoirs = trieesParDate(
+                    notesMatiere
+                        .stream()
+                        .filter(note -> "Devoir".equalsIgnoreCase(note.getTypenote()))
+                        .toList()
+                );
+                List<Note> compositions = trieesParDate(
+                    notesMatiere
+                        .stream()
+                        .filter(note -> "Composition".equalsIgnoreCase(note.getTypenote()))
+                        .toList()
+                );
+                Double devoir1 = devoirs.size() > 0 ? devoirs.get(0).getValeur() : null;
+                Double devoir2 = devoirs.size() > 1 ? devoirs.get(1).getValeur() : null;
+                Double moyenneDevoir = moyenne(devoirs);
+                Double moyenneComposition = moyenne(compositions);
+                Double moyenneMatiere = moyenneMatiere(moyenneDevoir, moyenneComposition);
+
                 Matiere matiere = notesMatiere.get(0).getMatiere();
                 double coefficient = matiere.getCoefficient() == null ? 1d : matiere.getCoefficient();
-                totalPondere += moyenne * coefficient;
-                totalCoefficients += coefficient;
+                if (moyenneMatiere != null) {
+                    totalPondere += moyenneMatiere * coefficient;
+                    totalCoefficients += coefficient;
+                }
 
                 ajouterCellule(table, entry.getKey(), false);
-                ajouterCellule(table, String.valueOf(coefficient), false);
-                ajouterCellule(table, String.valueOf(notesMatiere.size()), false);
-                ajouterCellule(table, formatNote(moyenne), true);
-                ajouterCellule(table, appreciation(moyenne), false);
+                ajouterCellule(table, formatCoefficient(coefficient), false);
+                ajouterCellule(table, noteOuTiret(devoir1), false);
+                ajouterCellule(table, noteOuTiret(devoir2), false);
+                ajouterCellule(table, noteOuTiret(moyenneDevoir), true);
+                ajouterCellule(table, noteOuTiret(moyenneComposition), false);
+                ajouterCellule(table, noteOuTiret(moyenneMatiere), true);
             }
             document.add(table);
 
             double moyenneGenerale = totalCoefficients == 0d ? 0d : totalPondere / totalCoefficients;
-            Paragraph moyenne = new Paragraph(
-                "Moyenne générale : " + formatNote(moyenneGenerale) + " / 20",
-                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, NAVY)
-            );
-            moyenne.setSpacingBefore(14);
-            document.add(moyenne);
+            ajouterResumeMoyenne(document, moyenneGenerale);
 
             if (bulletin != null && bulletin.getRang() != null) {
                 Paragraph rang = new Paragraph("Rang : " + bulletin.getRang(), FontFactory.getFont(FontFactory.HELVETICA, 11));
+                rang.setSpacingBefore(6);
                 document.add(rang);
             }
             String appreciationGenerale =
@@ -205,6 +218,66 @@ public class PdfService {
             LOG.error("Impossible de generer le bulletin de l'eleve {}", eleve == null ? null : eleve.getId(), exception);
             throw new IllegalStateException("Impossible de générer le bulletin", exception);
         }
+    }
+
+    private List<Note> trieesParDate(List<Note> notes) {
+        return notes
+            .stream()
+            .sorted(
+                Comparator.comparing(Note::getDatenote, Comparator.nullsLast(Comparator.naturalOrder())).thenComparing(
+                    Note::getId,
+                    Comparator.nullsLast(Comparator.naturalOrder())
+                )
+            )
+            .toList();
+    }
+
+    private Double moyenne(List<Note> notes) {
+        List<Double> valeurs = notes.stream().map(Note::getValeur).filter(Objects::nonNull).toList();
+        if (valeurs.isEmpty()) {
+            return null;
+        }
+        return valeurs.stream().mapToDouble(Double::doubleValue).average().orElse(0d);
+    }
+
+    private Double moyenneMatiere(Double moyenneDevoir, Double moyenneComposition) {
+        if (moyenneDevoir == null && moyenneComposition == null) {
+            return null;
+        }
+        if (moyenneDevoir == null) {
+            return moyenneComposition;
+        }
+        if (moyenneComposition == null) {
+            return moyenneDevoir;
+        }
+        return (moyenneDevoir + moyenneComposition) / 2d;
+    }
+
+    private String noteOuTiret(Double valeur) {
+        return valeur == null ? "—" : formatNote(valeur);
+    }
+
+    private void ajouterResumeMoyenne(Document document, double moyenneGenerale) throws Exception {
+        PdfPTable resume = new PdfPTable(new float[] { 3f, 1.3f });
+        resume.setWidthPercentage(48);
+        resume.setHorizontalAlignment(Element.ALIGN_RIGHT);
+        resume.setSpacingBefore(10);
+
+        PdfPCell label = new PdfPCell(new Phrase("Moyenne Générale :", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, NAVY)));
+        label.setBorder(0);
+        label.setBackgroundColor(LIGHT);
+        label.setHorizontalAlignment(Element.ALIGN_RIGHT);
+        label.setPadding(8);
+        resume.addCell(label);
+
+        PdfPCell valeur = new PdfPCell(new Phrase(formatNote(moyenneGenerale), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, NAVY)));
+        valeur.setBorder(0);
+        valeur.setBackgroundColor(new Color(191, 219, 254));
+        valeur.setHorizontalAlignment(Element.ALIGN_CENTER);
+        valeur.setPadding(8);
+        resume.addCell(valeur);
+
+        document.add(resume);
     }
 
     private void ajouterEntete(Document document, String titre, String sousTitre) throws Exception {
@@ -352,6 +425,13 @@ public class PdfService {
 
     private String formatNote(double valeur) {
         return String.format(java.util.Locale.FRENCH, "%.2f", valeur);
+    }
+
+    private String formatCoefficient(double valeur) {
+        if (valeur == Math.rint(valeur)) {
+            return String.valueOf((long) valeur);
+        }
+        return String.format(java.util.Locale.FRENCH, "%.1f", valeur);
     }
 
     private String montant(Double valeur) {

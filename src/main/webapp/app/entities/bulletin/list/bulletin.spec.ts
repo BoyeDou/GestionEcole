@@ -77,4 +77,22 @@ describe('Bulletin consultation component', () => {
     expect(comp.formatAverage(15.29)).toEqual('15.29');
     expect(comp.formatAverage(null)).toEqual('—');
   });
+
+  it('separates homework grades in chronological order', () => {
+    const semestre = {
+      semestre: 1,
+      notes: [
+        { id: 1, matiereId: 10, typenote: 'Devoir', valeur: 17, datenote: '2026-10-01' },
+        { id: 2, matiereId: 10, typenote: 'Composition', valeur: 20, datenote: '2026-10-05' },
+        { id: 3, matiereId: 10, typenote: 'Devoir', valeur: 19, datenote: '2026-10-03' },
+      ],
+      moyenne: 19,
+      matieres: [],
+    };
+
+    const devoirs = comp.notesDevoir(semestre as never, 10);
+    expect(devoirs.map(note => note.valeur)).toEqual([17, 19]);
+    expect(comp.noteValeur(devoirs, 0)).toEqual('17.00');
+    expect(comp.noteValeur(devoirs, 2)).toEqual('—');
+  });
 });

@@ -261,6 +261,8 @@
                     <tr>
                       <th scope="col">{{ 'bulletinAdmin.subject' | translate }}</th>
                       <th scope="col" class="text-center">{{ 'bulletinAdmin.coefficient' | translate }}</th>
+                      <th scope="col" class="text-end">{{ 'bulletinAdmin.devoir1' | translate }}</th>
+                      <th scope="col" class="text-end">{{ 'bulletinAdmin.devoir2' | translate }}</th>
                       <th scope="col" class="text-end">{{ 'bulletinAdmin.devoirAverage' | translate }}</th>
                       <th scope="col" class="text-end">{{ 'bulletinAdmin.composition' | translate }}</th>
                       <th scope="col" class="text-end">{{ 'bulletinAdmin.subjectAverage' | translate }}</th>
@@ -268,9 +270,12 @@
                   </thead>
                   <tbody>
                     @for (matiere of semestre.matieres; track matiere.matiereId) {
+                      @let devoirs = notesDevoir(semestre, matiere.matiereId);
                       <tr>
                         <td>{{ matiere.nommatiere || '—' }}</td>
                         <td class="text-center">{{ matiere.coefficient ?? 1 }}</td>
+                        <td class="text-end">{{ noteValeur(devoirs, 0) }}</td>
+                        <td class="text-end">{{ noteValeur(devoirs, 1) }}</td>
                         <td class="text-end">{{ formatAverage(matiere.moyenneDevoir) }}</td>
                         <td class="text-end">{{ formatAverage(matiere.moyenneComposition) }}</td>
                         <td class="text-end">

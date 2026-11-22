@@ -10,6 +10,7 @@ import {
   ClasseDetail,
   EleveInfo,
   MonEspace as MonEspaceData,
+  NoteInfo,
   PublicationSemestre,
 } from 'app/mon-espace/mon-espace.model';
 import { MonEspaceService } from 'app/mon-espace/mon-espace.service';
@@ -193,6 +194,16 @@ export class Bulletin implements OnInit {
     return typeof value === 'number' ? value.toFixed(2) : '—';
   }
 
+  notesDevoir(semestre: BulletinSemestre, matiereId: number): NoteInfo[] {
+    return semestre.notes
+      .filter(note => note.matiereId === matiereId && note.typenote === 'Devoir')
+      .sort((a, b) => (a.datenote ?? '').localeCompare(b.datenote ?? '') || a.id - b.id);
+  }
+
+  noteValeur(notes: NoteInfo[], index: number): string {
+    return this.formatAverage(notes[index]?.valeur ?? null);
+  }
+
   formatRank(value?: number | null): string {
     if (typeof value !== 'number') {
       return '—';
@@ -312,21 +323,26 @@ export class Bulletin implements OnInit {
       .filter(semestre => semestreFiltre === undefined || semestre.semestre === semestreFiltre)
       .map(semestre => {
         const matieres = semestre.matieres
-          .map(
-            matiere => `<tr>
+          .map(matiere => {
+            const devoirs = this.notesDevoir(semestre, matiere.matiereId);
+            return `<tr>
               <td>${this.escapeHtml(matiere.nommatiere ?? '')}</td>
               <td class="center">${matiere.coefficient ?? 1}</td>
+              <td class="num">${this.noteValeur(devoirs, 0)}</td>
+              <td class="num">${this.noteValeur(devoirs, 1)}</td>
               <td class="num">${this.formatAverage(matiere.moyenneDevoir)}</td>
               <td class="num">${this.formatAverage(matiere.moyenneComposition)}</td>
               <td class="num"><strong>${this.formatAverage(matiere.moyenne)}</strong></td>
-            </tr>`,
-          )
+            </tr>`;
+          })
           .join('');
         return `<h3>${this.escapeHtml(this.translateService.instant('bulletinAdmin.semester', { number: semestre.semestre }))}</h3>
           <table>
             <thead><tr>
               <th>${this.escapeHtml(this.translateService.instant('bulletinAdmin.subject'))}</th>
               <th class="center">${this.escapeHtml(this.translateService.instant('bulletinAdmin.coefficient'))}</th>
+              <th class="num">${this.escapeHtml(this.translateService.instant('bulletinAdmin.devoir1'))}</th>
+              <th class="num">${this.escapeHtml(this.translateService.instant('bulletinAdmin.devoir2'))}</th>
               <th class="num">${this.escapeHtml(this.translateService.instant('bulletinAdmin.devoirAverage'))}</th>
               <th class="num">${this.escapeHtml(this.translateService.instant('bulletinAdmin.composition'))}</th>
               <th class="num">${this.escapeHtml(this.translateService.instant('bulletinAdmin.subjectAverage'))}</th>
