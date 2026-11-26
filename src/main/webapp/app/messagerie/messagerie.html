@@ -64,9 +64,14 @@
                         <small class="messagerie__role" data-cy="groupCandidateRole">{{ roleLabel(candidate.role) | translate }}</small>
                       }
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline-primary" (click)="addGroupMember(candidate)">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary messagerie__action"
+                      [title]="'messagerie.addContact' | translate"
+                      [attr.aria-label]="'messagerie.addContact' | translate"
+                      (click)="addGroupMember(candidate)"
+                    >
                       <fa-icon icon="plus" />
-                      <span jhiTranslate="messagerie.addContact">Ajouter</span>
                     </button>
                   </div>
                 }
@@ -124,20 +129,27 @@
                     <small class="messagerie__role" data-cy="recipientRole">{{ roleLabel(recipient.role) | translate }}</small>
                   }
                 </div>
-                <div class="d-flex gap-1">
-                  <button type="button" class="btn btn-sm btn-primary" data-cy="startConversation" (click)="createDirect(recipient)">
+                <div class="d-flex gap-1 flex-shrink-0">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary messagerie__action"
+                    data-cy="startConversation"
+                    [title]="'messagerie.discuss' | translate"
+                    [attr.aria-label]="'messagerie.discuss' | translate"
+                    (click)="createDirect(recipient)"
+                  >
                     <fa-icon icon="envelope" />
-                    <span jhiTranslate="messagerie.discuss">Discuter</span>
                   </button>
                   @if (!isContact(recipient.login) && !hasPendingRequest(recipient.login)) {
                     <button
                       type="button"
-                      class="btn btn-sm btn-outline-secondary"
+                      class="btn btn-sm btn-outline-secondary messagerie__action"
                       data-cy="addContact"
+                      [title]="'messagerie.addContact' | translate"
+                      [attr.aria-label]="'messagerie.addContact' | translate"
                       (click)="requestContact(recipient.login)"
                     >
                       <fa-icon icon="user-plus" />
-                      <span jhiTranslate="messagerie.addContact">Ajouter</span>
                     </button>
                   }
                 </div>

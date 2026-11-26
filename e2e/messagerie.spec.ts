@@ -17,6 +17,10 @@ test.describe('Messagerie', () => {
     await expect(destinataire.locator('[data-cy="recipientRole"]')).toHaveText(
       /Administrateur|Direction|Enseignant|Élève|Parent|Utilisateur/,
     );
+    // Le nom n'est pas tronque par les actions compactes.
+    const nom = destinataire.locator('[data-cy="recipientName"]');
+    await expect(nom).toHaveText('Awa Diop');
+    expect(await nom.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
     await destinataire.locator('[data-cy="startConversation"]').click();
 
     const texte = `Message E2E ${Date.now()}`;

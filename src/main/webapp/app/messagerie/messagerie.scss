@@ -48,6 +48,14 @@
 
   &__identity {
     min-width: 0;
+    flex: 1 1 auto;
+
+    .messagerie__name {
+      overflow: visible;
+      overflow-wrap: anywhere;
+      text-overflow: clip;
+      white-space: normal;
+    }
   }
 
   &__role {
@@ -55,6 +63,11 @@
     color: #64748b;
     font-size: 0.75rem;
     font-weight: 600;
+  }
+
+  &__action {
+    line-height: 1;
+    padding: 0.2rem 0.45rem;
   }
 
   &__delete {
