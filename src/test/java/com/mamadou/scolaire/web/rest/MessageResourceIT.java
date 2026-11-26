@@ -14,14 +14,17 @@ import com.mamadou.scolaire.domain.Conversation;
 import com.mamadou.scolaire.domain.ConversationParticipant;
 import com.mamadou.scolaire.domain.Message;
 import com.mamadou.scolaire.domain.User;
+import com.mamadou.scolaire.repository.AuthorityRepository;
 import com.mamadou.scolaire.repository.ConversationParticipantRepository;
 import com.mamadou.scolaire.repository.ConversationRepository;
 import com.mamadou.scolaire.repository.MessageRepository;
 import com.mamadou.scolaire.repository.UserRepository;
+import com.mamadou.scolaire.security.AuthoritiesConstants;
 import com.mamadou.scolaire.service.CleConversation;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,6 +62,9 @@ class MessageResourceIT {
 
     @Autowired
     private MessageRepository messageRepository;
+
+    @Autowired
+    private AuthorityRepository authorityRepository;
 
     @BeforeEach
     void initUsers() {
@@ -170,7 +176,8 @@ class MessageResourceIT {
             .perform(get("/api/messages/recipients").param("q", "Moussa"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[*].nom", hasItem("Moussa Destinataire")))
-            .andExpect(jsonPath("$[*].login", hasItem(RECIPIENT)));
+            .andExpect(jsonPath("$[*].login", hasItem(RECIPIENT)))
+            .andExpect(jsonPath("$[*].role", hasItem(AuthoritiesConstants.PROFESSEUR)));
     }
 
     private long createDirect(String destinataire) throws Exception {
@@ -231,6 +238,7 @@ class MessageResourceIT {
         user.setEmail(login + "@example.com");
         user.setActivated(true);
         user.setLangKey("fr");
+        user.setAuthorities(Set.of(authorityRepository.findById(AuthoritiesConstants.PROFESSEUR).orElseThrow()));
         userRepository.saveAndFlush(user);
     }
 }

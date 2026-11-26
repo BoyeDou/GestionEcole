@@ -40,9 +40,21 @@
   }
 
   &__name {
+    display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  &__identity {
+    min-width: 0;
+  }
+
+  &__role {
+    display: block;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 600;
   }
 
   &__delete {

@@ -1,5 +1,6 @@
 package com.mamadou.scolaire.web.rest;
 
+import com.mamadou.scolaire.domain.Authority;
 import com.mamadou.scolaire.domain.Contact;
 import com.mamadou.scolaire.domain.Conversation;
 import com.mamadou.scolaire.domain.ConversationParticipant;
@@ -10,6 +11,7 @@ import com.mamadou.scolaire.repository.ConversationParticipantRepository;
 import com.mamadou.scolaire.repository.ConversationRepository;
 import com.mamadou.scolaire.repository.MessageRepository;
 import com.mamadou.scolaire.repository.UserRepository;
+import com.mamadou.scolaire.security.AuthoritiesConstants;
 import com.mamadou.scolaire.security.SecurityUtils;
 import com.mamadou.scolaire.service.CleConversation;
 import com.mamadou.scolaire.service.NotificationService;
@@ -250,7 +252,7 @@ public class MessageResource {
             })
             .sorted((a, b) -> nomUtilisateur(a).compareToIgnoreCase(nomUtilisateur(b)))
             .limit(50)
-            .map(user -> new RecipientDTO(user.getLogin(), nomUtilisateur(user)))
+            .map(user -> new RecipientDTO(user.getLogin(), nomUtilisateur(user), roleUtilisateur(user)))
             .toList();
     }
 
@@ -546,6 +548,23 @@ public class MessageResource {
         return userRepository.findOneByLogin(login).map(this::nomUtilisateur).orElse(login);
     }
 
+    private String roleUtilisateur(User user) {
+        Set<String> roles = user.getAuthorities().stream().map(Authority::getName).collect(Collectors.toSet());
+        for (String role : List.of(
+            AuthoritiesConstants.ADMIN,
+            AuthoritiesConstants.DIRECTION,
+            AuthoritiesConstants.PROFESSEUR,
+            AuthoritiesConstants.PARENT,
+            AuthoritiesConstants.ELEVE,
+            AuthoritiesConstants.USER
+        )) {
+            if (roles.contains(role)) {
+                return role;
+            }
+        }
+        return null;
+    }
+
     private String nomUtilisateur(User user) {
         String nom = (
             (user.getFirstName() == null ? "" : user.getFirstName() + " ") +
@@ -575,7 +594,7 @@ public class MessageResource {
 
     public record ParticipantDTO(String login, String nom) {}
 
-    public record RecipientDTO(String login, String nom) {}
+    public record RecipientDTO(String login, String nom, String role) {}
 
     public record ContactDTO(Long id, String login, String nom, String statut, String dateDemande) {}
 

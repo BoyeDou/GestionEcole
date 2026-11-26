@@ -299,6 +299,18 @@ export default class Messagerie implements OnInit, OnDestroy {
     return this.sentRequests().some(request => request.login === login);
   }
 
+  roleLabel(role?: string | null): string {
+    const keys: Record<string, string> = {
+      ROLE_ADMIN: 'messagerie.roles.admin',
+      ROLE_DIRECTION: 'messagerie.roles.direction',
+      ROLE_PROFESSEUR: 'messagerie.roles.enseignant',
+      ROLE_ELEVE: 'messagerie.roles.eleve',
+      ROLE_PARENT: 'messagerie.roles.parent',
+      ROLE_USER: 'messagerie.roles.user',
+    };
+    return role ? (keys[role] ?? '') : '';
+  }
+
   createGroup(): void {
     const nom = this.groupName().trim();
     if (!nom || this.groupMembers().length === 0) {

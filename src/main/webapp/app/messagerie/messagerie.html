@@ -58,7 +58,12 @@
               <div class="list-group mt-2" data-cy="groupCandidates">
                 @for (candidate of groupCandidates(); track candidate.login) {
                   <div class="list-group-item d-flex justify-content-between align-items-center gap-2" data-cy="groupCandidate">
-                    <strong class="messagerie__name">{{ candidate.nom }}</strong>
+                    <div class="messagerie__identity">
+                      <strong class="messagerie__name">{{ candidate.nom }}</strong>
+                      @if (candidate.role) {
+                        <small class="messagerie__role" data-cy="groupCandidateRole">{{ roleLabel(candidate.role) | translate }}</small>
+                      }
+                    </div>
                     <button type="button" class="btn btn-sm btn-outline-primary" (click)="addGroupMember(candidate)">
                       <fa-icon icon="plus" />
                       <span jhiTranslate="messagerie.addContact">Ajouter</span>
@@ -113,7 +118,12 @@
           <div class="list-group mt-2" data-cy="recipientList">
             @for (recipient of recipients(); track recipient.login) {
               <div class="list-group-item d-flex justify-content-between align-items-center gap-2">
-                <strong class="messagerie__name" data-cy="recipientName">{{ recipient.nom }}</strong>
+                <div class="messagerie__identity">
+                  <strong class="messagerie__name" data-cy="recipientName">{{ recipient.nom }}</strong>
+                  @if (recipient.role) {
+                    <small class="messagerie__role" data-cy="recipientRole">{{ roleLabel(recipient.role) | translate }}</small>
+                  }
+                </div>
                 <div class="d-flex gap-1">
                   <button type="button" class="btn btn-sm btn-primary" data-cy="startConversation" (click)="createDirect(recipient)">
                     <fa-icon icon="envelope" />

@@ -38,6 +38,14 @@
     "contactBlocked": "User blocked.",
     "contactRemoved": "Contact removed.",
     "groupError": "Unable to create the group.",
-    "groupCreated": "Group created."
+    "groupCreated": "Group created.",
+    "roles": {
+      "admin": "Administrator",
+      "direction": "Direction",
+      "enseignant": "Teacher",
+      "eleve": "Student",
+      "parent": "Parent",
+      "user": "User"
+    }
   }
 }

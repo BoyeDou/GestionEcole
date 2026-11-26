@@ -12,8 +12,11 @@ test.describe('Messagerie', () => {
     await page.locator('[data-cy="recipientSearch"]').fill('Awa Diop');
     const destinataire = page.locator('[data-cy="recipientList"] .list-group-item', { hasText: 'Awa Diop' }).first();
     await expect(destinataire).toBeVisible();
-    // Seul le nom est affiche : ni login, ni matricule, ni telephone.
+    // Seul le nom et le role sont affiches : ni login, ni matricule, ni telephone.
     await expect(destinataire).not.toContainText('professeur');
+    await expect(destinataire.locator('[data-cy="recipientRole"]')).toHaveText(
+      /Administrateur|Direction|Enseignant|Élève|Parent|Utilisateur/,
+    );
     await destinataire.locator('[data-cy="startConversation"]').click();
 
     const texte = `Message E2E ${Date.now()}`;

@@ -25,6 +25,7 @@ export interface IConversation {
 export interface IRecipient {
   login: string;
   nom: string;
+  role?: string | null;
 }
 
 export interface IContact {

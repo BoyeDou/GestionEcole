@@ -48,7 +48,7 @@ describe('Messagerie Component', () => {
     contacts: () => of([contact]),
     incomingRequests: () => of([contact]),
     sentRequests: () => of([]),
-    recipients: () => of([{ login: 'professeur', nom: 'Awa Diop' }]),
+    recipients: () => of([{ login: 'professeur', nom: 'Awa Diop', role: 'ROLE_PROFESSEUR' }]),
     requestContact: () => of(contact),
     acceptRequest: () => of({}),
     declineRequest: () => of({}),
@@ -98,6 +98,13 @@ describe('Messagerie Component', () => {
 
     expect(comp.recipients().length).toBe(1);
     expect(comp.recipients()[0].nom).toBe('Awa Diop');
+  });
+
+  it('should translate the role displayed under the name', () => {
+    expect(comp.roleLabel('ROLE_PROFESSEUR')).toBe('messagerie.roles.enseignant');
+    expect(comp.roleLabel('ROLE_ELEVE')).toBe('messagerie.roles.eleve');
+    expect(comp.roleLabel('ROLE_PARENT')).toBe('messagerie.roles.parent');
+    expect(comp.roleLabel(null)).toBe('');
   });
 
   it('should create a group with selected members', () => {
