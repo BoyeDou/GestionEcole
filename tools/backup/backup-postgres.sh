@@ -20,6 +20,7 @@ STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 BASE="${BACKUP_PREFIX}-${STAMP}"
 DUMP="$BACKUP_DIR/$BASE.dump"
 GLOBALS="$BACKUP_DIR/$BASE.globals.sql"
+ATTACHMENTS="$BACKUP_DIR/$BASE.attachments.tar.gz"
 
 mkdir -p "$BACKUP_DIR"
 chmod 700 "$BACKUP_DIR" 2>/dev/null || true
@@ -45,22 +46,32 @@ else
   log_backup "Avertissement : roles non sauvegardes (droits insuffisants)"
 fi
 
+if [[ "$BACKUP_ATTACHMENTS" != "false" ]] && [[ -n "$(docker compose images -q "$APP_SERVICE" 2>/dev/null)" ]]; then
+  if docker compose run --rm --no-deps --user 0 \
+    -v "$BACKUP_DIR:/backup" \
+    --entrypoint tar "$APP_SERVICE" \
+    -czf "/backup/$BASE.attachments.tar.gz" -C /app/data attachments; then
+    log_backup "Pieces jointes archivees : $BASE.attachments.tar.gz"
+  else
+    log_backup "Avertissement : pieces jointes non sauvegardees"
+    rm -f "$ATTACHMENTS"
+  fi
+else
+  log_backup "Pieces jointes ignorees (BACKUP_ATTACHMENTS=false ou image applicative absente)"
+fi
+
 # Verification de la lisibilite de l'archive avant de la considerer comme valide.
 docker compose cp "$DUMP" "$POSTGRES_SERVICE:/tmp/verification.dump"
 docker compose exec -T "$POSTGRES_SERVICE" pg_restore -l /tmp/verification.dump >/dev/null
 docker compose exec -T "$POSTGRES_SERVICE" rm -f /tmp/verification.dump
 
-if [[ -f "$GLOBALS" ]]; then
-  (
-    cd "$BACKUP_DIR"
-    sha256_file "$BASE.dump" "$BASE.globals.sql"
-  ) > "$BACKUP_DIR/$BASE.sha256"
-else
-  (
-    cd "$BACKUP_DIR"
-    sha256_file "$BASE.dump"
-  ) > "$BACKUP_DIR/$BASE.sha256"
-fi
+(
+  cd "$BACKUP_DIR"
+  fichiers=("$BASE.dump")
+  [[ -f "$BASE.globals.sql" ]] && fichiers+=("$BASE.globals.sql")
+  [[ -f "$BASE.attachments.tar.gz" ]] && fichiers+=("$BASE.attachments.tar.gz")
+  sha256_file "${fichiers[@]}"
+) > "$BACKUP_DIR/$BASE.sha256"
 
 if [[ -n "${BACKUP_GPG_RECIPIENT:-}" ]]; then
   if ! command -v gpg >/dev/null 2>&1; then
@@ -73,12 +84,17 @@ if [[ -n "${BACKUP_GPG_RECIPIENT:-}" ]]; then
     gpg --batch --yes --trust-model always --recipient "$BACKUP_GPG_RECIPIENT" --encrypt "$GLOBALS"
     rm -f "$GLOBALS"
   fi
+  if [[ -f "$ATTACHMENTS" ]]; then
+    gpg --batch --yes --trust-model always --recipient "$BACKUP_GPG_RECIPIENT" --encrypt "$ATTACHMENTS"
+    rm -f "$ATTACHMENTS"
+  fi
   (
     cd "$BACKUP_DIR"
-    sha256_file "$BASE.dump.gpg"
-    if [[ -f "$BASE.globals.sql.gpg" ]]; then
-      sha256_file "$BASE.globals.sql.gpg"
-    fi
+    fichiers=()
+    for fichier in "$BASE.dump.gpg" "$BASE.globals.sql.gpg" "$BASE.attachments.tar.gz.gpg"; do
+      [[ -f "$fichier" ]] && fichiers+=("$fichier")
+    done
+    sha256_file "${fichiers[@]}"
   ) > "$BACKUP_DIR/$BASE.sha256"
 fi
 

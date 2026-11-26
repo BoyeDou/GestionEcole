@@ -17,6 +17,7 @@ $stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
 $base = "$($settings.Prefix)-$stamp"
 $dump = Join-Path $settings.BackupDir "$base.dump"
 $globals = Join-Path $settings.BackupDir "$base.globals.sql"
+$attachments = Join-Path $settings.BackupDir "$base.attachments.tar.gz"
 
 New-Item -ItemType Directory -Force -Path $settings.BackupDir | Out-Null
 Write-BackupLog "Sauvegarde PostgreSQL ($($settings.Database)) vers $($settings.BackupDir)"
@@ -49,6 +50,27 @@ try {
     Write-BackupLog "Avertissement : roles non sauvegardes (droits insuffisants)"
 }
 
+$attachmentsOk = $false
+if ($settings.BackupAttachments) {
+    $image = & docker compose images -q $settings.AppService 2>$null
+    if ($LASTEXITCODE -eq 0 -and $image) {
+        try {
+            Invoke-Docker @(
+                'run', '--rm', '--no-deps', '--user', '0',
+                '-v', "$($settings.BackupDir):/backup",
+                '--entrypoint', 'tar', $settings.AppService,
+                '-czf', "/backup/$base.attachments.tar.gz",
+                '-C', '/app/data', 'attachments'
+            )
+            $attachmentsOk = $true
+        } catch {
+            Write-BackupLog "Avertissement : pieces jointes non sauvegardees"
+        }
+    }
+} else {
+    Write-BackupLog "Pieces jointes ignorees (BACKUP_ATTACHMENTS=false)."
+}
+
 # Verification de l'archive avant validation.
 Invoke-Docker @('cp', $dump, "$($settings.Service):/tmp/verification.dump")
 Invoke-Docker @('exec', '-T', $settings.Service, 'pg_restore', '-l', '/tmp/verification.dump') | Out-Null
@@ -58,6 +80,9 @@ $lignes = @()
 $lignes += "$((Get-FileHash -Algorithm SHA256 -LiteralPath $dump).Hash.ToLower())  $base.dump"
 if ($globalsOk) {
     $lignes += "$((Get-FileHash -Algorithm SHA256 -LiteralPath $globals).Hash.ToLower())  $base.globals.sql"
+}
+if ($attachmentsOk) {
+    $lignes += "$((Get-FileHash -Algorithm SHA256 -LiteralPath $attachments).Hash.ToLower())  $base.attachments.tar.gz"
 }
 Set-Content -LiteralPath (Join-Path $settings.BackupDir "$base.sha256") -Value $lignes -Encoding ASCII
 
@@ -74,6 +99,12 @@ if ($env:BACKUP_GPG_RECIPIENT) {
         if ($LASTEXITCODE -ne 0) { throw 'Chiffrement GPG des roles impossible' }
         Remove-Item -LiteralPath $globals
         $lignes += "$((Get-FileHash -Algorithm SHA256 -LiteralPath "$globals.gpg").Hash.ToLower())  $base.globals.sql.gpg"
+    }
+    if ($attachmentsOk) {
+        & gpg --batch --yes --trust-model always --recipient $env:BACKUP_GPG_RECIPIENT --encrypt $attachments
+        if ($LASTEXITCODE -ne 0) { throw 'Chiffrement GPG des pieces jointes impossible' }
+        Remove-Item -LiteralPath $attachments
+        $lignes += "$((Get-FileHash -Algorithm SHA256 -LiteralPath "$attachments.gpg").Hash.ToLower())  $base.attachments.tar.gz.gpg"
     }
     Set-Content -LiteralPath (Join-Path $settings.BackupDir "$base.sha256") -Value $lignes -Encoding ASCII
 }

@@ -100,6 +100,21 @@ try {
     } catch {
         Write-BackupLog "Table databasechangelog absente de l'archive."
     }
+
+    $archivePj = "$($archive -replace '\.dump$', '.attachments.tar.gz')"
+    if (Test-Path "$archivePj.gpg") {
+        Write-BackupLog "Archive de pieces jointes chiffree : dechiffrez-la puis relancez la restauration."
+    } elseif ((Test-Path $archivePj) -and (& docker compose images -q $settings.AppService)) {
+        Write-BackupLog 'Restauration des pieces jointes...'
+        Invoke-Docker @(
+            'run', '--rm', '--no-deps', '--user', '0',
+            '-v', "$(Split-Path -Parent $archivePj):/backup",
+            '--entrypoint', 'sh', $settings.AppService,
+            '-c', "rm -rf /app/data/attachments/* && tar -xzf '/backup/$(Split-Path -Leaf $archivePj)' -C /app/data && chown -R 1001:1001 /app/data/attachments"
+        )
+    } else {
+        Write-BackupLog 'Aucune archive de pieces jointes a restaurer.'
+    }
 } catch {
     Write-BackupLog "Echec de la restauration. L'application reste arretee." 
     Write-BackupLog "Utilisez la sauvegarde de securite $prefixeSecurite pour revenir en arriere."

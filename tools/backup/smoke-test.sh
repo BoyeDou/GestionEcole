@@ -41,7 +41,7 @@ docker compose exec -T "$POSTGRES_SERVICE" psql -U "$POSTGRES_USER" -d "$TEST_DB
   "create table backup_test (id integer primary key, libelle text); insert into backup_test select g, 'ligne ' || g from generate_series(1, 100) g;"
 
 log_backup "Sauvegarde de la base de test"
-BACKUP_DIR="$TMP_DIR" BACKUP_PREFIX="test" POSTGRES_DB="$TEST_DB" bash "$SCRIPT_DIR/backup-postgres.sh"
+BACKUP_DIR="$TMP_DIR" BACKUP_PREFIX="test" POSTGRES_DB="$TEST_DB" BACKUP_ATTACHMENTS=false bash "$SCRIPT_DIR/backup-postgres.sh"
 
 ARCHIVE="$(find "$TMP_DIR" -maxdepth 1 -name 'test-*.dump' | sort | tail -n 1)"
 if [[ -z "$ARCHIVE" ]]; then
@@ -51,7 +51,7 @@ fi
 
 log_backup "Suppression des donnees puis restauration"
 docker compose exec -T "$POSTGRES_SERVICE" psql -U "$POSTGRES_USER" -d "$TEST_DB" -c "delete from backup_test"
-BACKUP_DIR="$TMP_DIR" POSTGRES_DB="$TEST_DB" bash "$SCRIPT_DIR/restore-postgres.sh" \
+BACKUP_DIR="$TMP_DIR" POSTGRES_DB="$TEST_DB" BACKUP_ATTACHMENTS=false bash "$SCRIPT_DIR/restore-postgres.sh" \
   --file "$ARCHIVE" \
   --yes \
   --no-stop-app

@@ -29,9 +29,14 @@ load_backup_env() {
   export POSTGRES_SERVICE="${POSTGRES_SERVICE:-postgres}"
   export POSTGRES_DB="${POSTGRES_DB:-GestionEcole}"
   export POSTGRES_USER="${POSTGRES_USER:-GestionEcole}"
+  export APP_SERVICE="${APP_SERVICE:-app}"
+  export BACKUP_ATTACHMENTS="${BACKUP_ATTACHMENTS:-true}"
   export BACKUP_DIR="${BACKUP_DIR:-$root/backups}"
   export BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-14}"
   export BACKUP_PREFIX="${BACKUP_PREFIX:-douschool}"
+  if [[ "$BACKUP_DIR" != /* ]]; then
+    export BACKUP_DIR="$root/$BACKUP_DIR"
+  fi
 }
 
 sha256_file() {

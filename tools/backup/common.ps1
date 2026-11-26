@@ -34,8 +34,10 @@ function Get-BackupSettings {
     [pscustomobject]@{
         Root = $Root
         Service = if ($env:POSTGRES_SERVICE) { $env:POSTGRES_SERVICE } else { 'postgres' }
+        AppService = if ($env:APP_SERVICE) { $env:APP_SERVICE } else { 'app' }
         Database = if ($env:POSTGRES_DB) { $env:POSTGRES_DB } else { 'GestionEcole' }
         User = if ($env:POSTGRES_USER) { $env:POSTGRES_USER } else { 'GestionEcole' }
+        BackupAttachments = if ($env:BACKUP_ATTACHMENTS) { $env:BACKUP_ATTACHMENTS -ne 'false' } else { $true }
         BackupDir = if ($env:BACKUP_DIR) { $env:BACKUP_DIR } else { Join-Path $Root 'backups' }
         RetentionDays = if ($env:BACKUP_RETENTION_DAYS) { [int]$env:BACKUP_RETENTION_DAYS } else { 14 }
         Prefix = if ($env:BACKUP_PREFIX) { $env:BACKUP_PREFIX } else { 'douschool' }

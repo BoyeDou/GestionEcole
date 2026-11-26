@@ -118,6 +118,19 @@ restauration() {
     "select 'utilisateurs=' || count(*) from jhi_user" || log_backup "Table jhi_user absente de l'archive."
   docker compose exec -T "$POSTGRES_SERVICE" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc \
     "select 'migrations=' || count(*) from databasechangelog" || log_backup "Table databasechangelog absente de l'archive."
+
+  ARCHIVE_PJ="${FICHIER%.dump}.attachments.tar.gz"
+  if [[ -f "$ARCHIVE_PJ.gpg" ]]; then
+    log_backup "Archive de pieces jointes chiffree : dechiffrez-la puis relancez la restauration." >&2
+  elif [[ -f "$ARCHIVE_PJ" ]] && [[ -n "$(docker compose images -q "$APP_SERVICE" 2>/dev/null)" ]]; then
+    log_backup "Restauration des pieces jointes..."
+    docker compose run --rm --no-deps --user 0 \
+      -v "$(dirname "$ARCHIVE_PJ"):/backup" \
+      --entrypoint sh "$APP_SERVICE" \
+      -c "rm -rf /app/data/attachments/* && tar -xzf '/backup/$(basename "$ARCHIVE_PJ")' -C /app/data && chown -R 1001:1001 /app/data/attachments"
+  else
+    log_backup "Aucune archive de pieces jointes a restaurer."
+  fi
 }
 
 if ! restauration; then
