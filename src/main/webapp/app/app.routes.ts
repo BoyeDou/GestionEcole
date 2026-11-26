@@ -79,6 +79,11 @@ const routes: Routes = [
     canActivate: [UserRouteAccessService],
   },
   {
+    path: 'verifier/:token',
+    loadComponent: () => import('./verification/verification'),
+    title: 'verification.title',
+  },
+  {
     path: '',
     loadChildren: () => import('./entities/entity.routes'),
   },

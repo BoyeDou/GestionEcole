@@ -27,6 +27,8 @@ services:
       MAIL_BASE_URL: '${MAIL_BASE_URL:-http://localhost:8080}'
       MESSAGING_ATTACHMENTS_DIR: '/app/data/attachments'
       MESSAGING_MAX_ATTACHMENT_SIZE: '${MESSAGING_MAX_ATTACHMENT_SIZE:-5242880}'
+      VERIFICATION_SECRET: '${VERIFICATION_SECRET:-douschool-verification-dev-secret}'
+      PUBLIC_BASE_URL: '${PUBLIC_BASE_URL:-http://localhost:8080}'
       JAVA_OPTS: '${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+UseG1GC}'
     volumes:
       - attachments-data:/app/data/attachments

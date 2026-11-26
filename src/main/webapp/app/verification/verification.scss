@@ -1,0 +1,45 @@
+.verification {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  padding: 1.5rem;
+
+  &__card {
+    width: 100%;
+    max-width: 640px;
+    border: 0;
+    border-radius: 14px;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  &__logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #1f3864;
+    color: #ffffff;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+
+  dt {
+    color: #64748b;
+    font-weight: 600;
+    padding-bottom: 0.35rem;
+  }
+
+  dd {
+    padding-bottom: 0.35rem;
+  }
+}

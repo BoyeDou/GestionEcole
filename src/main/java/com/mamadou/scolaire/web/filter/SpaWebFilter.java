@@ -22,7 +22,7 @@ public class SpaWebFilter extends OncePerRequestFilter {
             !path.startsWith("/management") &&
             !path.startsWith("/v3/api-docs") &&
             !path.startsWith("/h2-console") &&
-            !path.contains(".") &&
+            (path.startsWith("/verifier") || !path.contains(".")) &&
             path.matches("/(.*)")
         ) {
             request.getRequestDispatcher("/index.html").forward(request, response);

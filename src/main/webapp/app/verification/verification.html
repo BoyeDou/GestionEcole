@@ -1,0 +1,107 @@
+<div class="verification">
+  <div class="verification__card card shadow-sm" data-cy="verificationCard">
+    <div class="card-body p-4">
+      <div class="verification__brand">
+        <span class="verification__logo">DS</span>
+        <div>
+          <h1 class="h4 mb-0" jhiTranslate="verification.title">Vérification d'un document</h1>
+          <p class="text-muted mb-0 small" jhiTranslate="verification.subtitle">Dou School — authentification des reçus et bulletins</p>
+        </div>
+      </div>
+
+      @switch (etat()) {
+        @case ('chargement') {
+          <div class="text-center py-5" data-cy="verificationLoading">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="text-muted mt-3 mb-0" jhiTranslate="verification.loading">Vérification en cours…</p>
+          </div>
+        }
+        @case ('valide') {
+          @if (verification(); as v) {
+            <div class="alert mt-4" [class.alert-success]="v.valide" [class.alert-warning]="!v.valide" data-cy="verificationStatus">
+              <strong>
+                @if (v.valide) {
+                  <span jhiTranslate="verification.valid">Document authentique</span>
+                } @else {
+                  <span jhiTranslate="verification.cancelled">Document authentique, mais annulé</span>
+                }
+              </strong>
+              <div class="small">{{ v.message }}</div>
+            </div>
+
+            <dl class="row mb-0">
+              <dt class="col-sm-4" jhiTranslate="verification.type">Type</dt>
+              <dd class="col-sm-8" data-cy="verificationType">
+                {{ (estRecu() ? 'verification.receipt' : 'verification.reportCard') | translate }}
+              </dd>
+
+              <dt class="col-sm-4" jhiTranslate="verification.name">Nom</dt>
+              <dd class="col-sm-8" data-cy="verificationName">{{ v.nom }}</dd>
+
+              @if (v.matricule) {
+                <dt class="col-sm-4" jhiTranslate="verification.matricule">Matricule</dt>
+                <dd class="col-sm-8">{{ v.matricule }}</dd>
+              }
+
+              @if (estRecu()) {
+                @if (v.libelle) {
+                  <dt class="col-sm-4" jhiTranslate="verification.label">Libellé</dt>
+                  <dd class="col-sm-8">{{ v.libelle }}</dd>
+                }
+                @if (v.montant !== null && v.montant !== undefined) {
+                  <dt class="col-sm-4" jhiTranslate="verification.amount">Montant</dt>
+                  <dd class="col-sm-8" data-cy="verificationAmount">{{ v.montant | number: '1.0-2' }}</dd>
+                }
+                @if (v.date) {
+                  <dt class="col-sm-4" jhiTranslate="verification.date">Date</dt>
+                  <dd class="col-sm-8">{{ formatDate(v.date) }}</dd>
+                }
+              }
+
+              @if (estBulletin()) {
+                @if (v.semestre !== null && v.semestre !== undefined) {
+                  <dt class="col-sm-4" jhiTranslate="verification.semester">Semestre</dt>
+                  <dd class="col-sm-8" data-cy="verificationSemester">{{ v.semestre }}</dd>
+                }
+                @if (v.moyenne !== null && v.moyenne !== undefined) {
+                  <dt class="col-sm-4" jhiTranslate="verification.average">Moyenne</dt>
+                  <dd class="col-sm-8" data-cy="verificationAverage">{{ v.moyenne | number: '1.0-2' }}</dd>
+                }
+              }
+
+              <dt class="col-sm-4" jhiTranslate="verification.status">Statut</dt>
+              <dd class="col-sm-8">
+                @if (v.valide) {
+                  <span class="badge bg-success" jhiTranslate="verification.validStatus">Valide</span>
+                } @else {
+                  <span class="badge bg-danger" jhiTranslate="verification.cancelledStatus">Annulé</span>
+                }
+              </dd>
+
+              <dt class="col-sm-4" jhiTranslate="verification.checkedAt">Vérifié le</dt>
+              <dd class="col-sm-8">{{ formatDateHeure(v.verifieLe) }}</dd>
+            </dl>
+          }
+        }
+        @case ('invalide') {
+          <div class="alert alert-danger mt-4" data-cy="verificationStatus">
+            <strong jhiTranslate="verification.invalid">Document non reconnu</strong>
+            <div class="small" jhiTranslate="verification.invalidHint">
+              Le QR code est invalide ou le document n'a pas été émis par Dou School.
+            </div>
+          </div>
+        }
+        @case ('erreur') {
+          <div class="alert alert-warning mt-4" data-cy="verificationStatus">
+            <strong jhiTranslate="verification.error">Vérification indisponible</strong>
+            <div class="small" jhiTranslate="verification.errorHint">
+              Le service de vérification est momentanément inaccessible. Réessayez plus tard.
+            </div>
+          </div>
+        }
+      }
+
+      <a routerLink="/" class="btn btn-outline-primary mt-4" jhiTranslate="verification.backHome">Retour à l'accueil</a>
+    </div>
+  </div>
+</div>

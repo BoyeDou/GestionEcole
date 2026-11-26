@@ -1,0 +1,28 @@
+{
+  "verification": {
+    "title": "Document verification",
+    "subtitle": "Dou School — receipt and report card authentication",
+    "loading": "Verifying…",
+    "valid": "Authentic document",
+    "cancelled": "Authentic document, but cancelled",
+    "invalid": "Document not recognised",
+    "invalidHint": "The QR code is invalid or the document was not issued by Dou School.",
+    "error": "Verification unavailable",
+    "errorHint": "The verification service is temporarily unavailable. Please try again later.",
+    "type": "Type",
+    "receipt": "Payment receipt",
+    "reportCard": "Report card",
+    "name": "Name",
+    "matricule": "Registration number",
+    "label": "Description",
+    "amount": "Amount",
+    "date": "Date",
+    "semester": "Semester",
+    "average": "Average",
+    "status": "Status",
+    "validStatus": "Valid",
+    "cancelledStatus": "Cancelled",
+    "checkedAt": "Checked on",
+    "backHome": "Back to home"
+  }
+}

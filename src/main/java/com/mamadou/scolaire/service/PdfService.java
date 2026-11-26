@@ -52,6 +52,12 @@ public class PdfService {
 
     private static final Color LIGHT = new Color(241, 245, 249);
 
+    private final VerificationTokenService verificationTokenService;
+
+    public PdfService(VerificationTokenService verificationTokenService) {
+        this.verificationTokenService = verificationTokenService;
+    }
+
     public byte[] recuPaiement(Paiement paiement) {
         try {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -108,7 +114,7 @@ public class PdfService {
             document.add(mention);
 
             ajouterPiedSignature(document, "Le service comptable");
-            ajouterQr(document, "DOU-SCHOOL|RECU|" + paiement.getId() + "|" + paiement.getMontant() + "|" + paiement.getDatepaiement());
+            ajouterQr(document, verificationTokenService.lien("RECU|" + paiement.getId()));
             document.close();
             return out.toByteArray();
         } catch (Exception exception) {
@@ -210,7 +216,7 @@ public class PdfService {
             ajouterPiedSignature(document, "Le Directeur");
             ajouterQr(
                 document,
-                "DOU-SCHOOL|BULLETIN|" + (eleve == null ? "" : eleve.getMatricule()) + "|S" + semestre + "|" + formatNote(moyenneGenerale)
+                verificationTokenService.lien("BULLETIN|" + (eleve == null ? "" : eleve.getId()) + "|" + semestre + "|" + moyenneGenerale)
             );
             document.close();
             return out.toByteArray();
@@ -281,7 +287,7 @@ public class PdfService {
     }
 
     private void ajouterEntete(Document document, String titre, String sousTitre) throws Exception {
-        PdfPTable header = new PdfPTable(new float[] { 1.2f, 4, 1.2f });
+        PdfPTable header = new PdfPTable(new float[] { 1.2f, 4 });
         header.setWidthPercentage(100);
 
         PdfPCell logoCell = new PdfPCell();
@@ -302,12 +308,6 @@ public class PdfService {
         titleCell.addElement(new Paragraph(titre, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, GOLD)));
         titleCell.addElement(new Paragraph(sousTitre, FontFactory.getFont(FontFactory.HELVETICA, 10, new Color(100, 116, 139))));
         header.addCell(titleCell);
-
-        PdfPCell qrCell = new PdfPCell();
-        qrCell.setBorder(0);
-        qrCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
-        qrCell.addElement(qr("DOU-SCHOOL|" + titre));
-        header.addCell(qrCell);
 
         document.add(header);
         Paragraph line = new Paragraph(" ", FontFactory.getFont(FontFactory.HELVETICA, 2));

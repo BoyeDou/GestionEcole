@@ -250,3 +250,6 @@ douschool:
   messaging:
     attachments-dir: ${MESSAGING_ATTACHMENTS_DIR:./data/attachments}
     max-attachment-size: ${MESSAGING_MAX_ATTACHMENT_SIZE:5242880}
+  verification:
+    secret: ${VERIFICATION_SECRET:douschool-verification-dev-secret}
+    base-url: ${PUBLIC_BASE_URL:http://localhost:8080}

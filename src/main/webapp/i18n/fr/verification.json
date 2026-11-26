@@ -1,0 +1,28 @@
+{
+  "verification": {
+    "title": "Vérification d'un document",
+    "subtitle": "Dou School — authentification des reçus et bulletins",
+    "loading": "Vérification en cours…",
+    "valid": "Document authentique",
+    "cancelled": "Document authentique, mais annulé",
+    "invalid": "Document non reconnu",
+    "invalidHint": "Le QR code est invalide ou le document n'a pas été émis par Dou School.",
+    "error": "Vérification indisponible",
+    "errorHint": "Le service de vérification est momentanément inaccessible. Réessayez plus tard.",
+    "type": "Type",
+    "receipt": "Reçu de paiement",
+    "reportCard": "Bulletin de notes",
+    "name": "Nom",
+    "matricule": "Matricule",
+    "label": "Libellé",
+    "amount": "Montant",
+    "date": "Date",
+    "semester": "Semestre",
+    "average": "Moyenne",
+    "status": "Statut",
+    "validStatus": "Valide",
+    "cancelledStatus": "Annulé",
+    "checkedAt": "Vérifié le",
+    "backHome": "Retour à l'accueil"
+  }
+}

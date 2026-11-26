@@ -93,6 +93,8 @@ public class SecurityConfiguration {
                     .requestMatchers("/api/account/**").authenticated()
                     // Les notifications internes sont accessibles a tout utilisateur authentifie.
                     .requestMatchers("/api/notifications/**").authenticated()
+                    // La verification publique des documents est accessible sans authentification.
+                    .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
                     // La messagerie interne est accessible a tout utilisateur authentifie.
                     .requestMatchers("/api/messages/**").authenticated()
                     // Le professeur, l'admin et la direction peuvent saisir une note depuis leur espace.
