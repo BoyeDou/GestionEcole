@@ -2,6 +2,13 @@
 
 This application was generated using JHipster 9.0.0, you can find documentation and help at [https://www.jhipster.tech/documentation-archive/v9.0.0](https://www.jhipster.tech/documentation-archive/v9.0.0).
 
+## Dou School — exploitation
+
+- Guide d'exploitation, sauvegarde et restauration : [docs/EXPLOITATION.md](docs/EXPLOITATION.md)
+- Sauvegarde : `./tools/backup/backup-postgres.sh` ou `.\tools\backup\backup-postgres.ps1`
+- Restauration : `./tools/backup/restore-postgres.sh --file backups/<archive>.dump`
+- Test de restauration : `./tools/backup/smoke-test.sh`
+
 ## Project Structure
 
 Node is required for generation and recommended for development. `package.json` is always generated for a better development experience with prettier, commit hooks, scripts and so on.

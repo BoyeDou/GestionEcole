@@ -167,3 +167,6 @@ Thumbs.db
 
 # Variables locales Docker
 /.env
+
+# Sauvegardes locales de la base (ne jamais versionner les dumps)
+/backups/

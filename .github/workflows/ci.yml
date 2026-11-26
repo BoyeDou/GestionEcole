@@ -116,6 +116,23 @@ jobs:
         if: always()
         run: kill "$(cat backend.pid)" || true
 
+  backup-restore:
+    name: Sauvegarde et restauration PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Demarrer PostgreSQL
+        run: docker compose up -d postgres
+
+      - name: Tester la sauvegarde et la restauration
+        run: bash tools/backup/smoke-test.sh
+
+      - name: Arreter PostgreSQL
+        if: always()
+        run: docker compose down -v || true
+
   docker-image:
     name: Image Docker (master)
     runs-on: ubuntu-latest
