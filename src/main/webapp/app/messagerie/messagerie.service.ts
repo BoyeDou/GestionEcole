@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 
-import { IConversation, IMessage, IRecipient } from './messagerie.model';
+import { IContact, IConversation, IMessage, IRecipient } from './messagerie.model';
 
 @Injectable({ providedIn: 'root' })
 export class MessagerieService {
@@ -14,19 +14,31 @@ export class MessagerieService {
   protected readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/messages');
 
   conversations(): Observable<IConversation[]> {
-    return this.http.get<IConversation[]>(this.resourceUrl);
+    return this.http.get<IConversation[]>(`${this.resourceUrl}/conversations`);
   }
 
-  conversation(login: string): Observable<IMessage[]> {
-    return this.http.get<IMessage[]>(`${this.resourceUrl}/with/${encodeURIComponent(login)}`);
+  createDirect(login: string): Observable<IConversation> {
+    return this.http.post<IConversation>(`${this.resourceUrl}/conversations/direct`, { login });
   }
 
-  send(destinataireLogin: string, contenu: string): Observable<IMessage> {
-    return this.http.post<IMessage>(this.resourceUrl, { destinataireLogin, contenu });
+  createGroup(nom: string, membres: string[]): Observable<IConversation> {
+    return this.http.post<IConversation>(`${this.resourceUrl}/conversations/group`, { nom, membres });
   }
 
-  markRead(login: string): Observable<unknown> {
-    return this.http.put<unknown>(`${this.resourceUrl}/with/${encodeURIComponent(login)}/read`, {});
+  conversation(id: number): Observable<IMessage[]> {
+    return this.http.get<IMessage[]>(`${this.resourceUrl}/conversations/${id}`);
+  }
+
+  send(conversationId: number, contenu: string): Observable<IMessage> {
+    return this.http.post<IMessage>(`${this.resourceUrl}/conversations/${conversationId}/messages`, { contenu });
+  }
+
+  markRead(id: number): Observable<unknown> {
+    return this.http.put<unknown>(`${this.resourceUrl}/conversations/${id}/read`, {});
+  }
+
+  deleteConversation(id: number): Observable<unknown> {
+    return this.http.delete<unknown>(`${this.resourceUrl}/conversations/${id}`);
   }
 
   unreadCount(): Observable<{ count: number }> {
@@ -35,5 +47,37 @@ export class MessagerieService {
 
   recipients(q: string): Observable<IRecipient[]> {
     return this.http.get<IRecipient[]>(`${this.resourceUrl}/recipients`, { params: { q } });
+  }
+
+  contacts(): Observable<IContact[]> {
+    return this.http.get<IContact[]>(`${this.resourceUrl}/contacts`);
+  }
+
+  incomingRequests(): Observable<IContact[]> {
+    return this.http.get<IContact[]>(`${this.resourceUrl}/contacts/requests`);
+  }
+
+  sentRequests(): Observable<IContact[]> {
+    return this.http.get<IContact[]>(`${this.resourceUrl}/contacts/requests/sent`);
+  }
+
+  requestContact(login: string): Observable<IContact> {
+    return this.http.post<IContact>(`${this.resourceUrl}/contacts/requests`, { login });
+  }
+
+  acceptRequest(id: number): Observable<unknown> {
+    return this.http.put<unknown>(`${this.resourceUrl}/contacts/requests/${id}/accept`, {});
+  }
+
+  declineRequest(id: number): Observable<unknown> {
+    return this.http.put<unknown>(`${this.resourceUrl}/contacts/requests/${id}/decline`, {});
+  }
+
+  block(login: string): Observable<unknown> {
+    return this.http.put<unknown>(`${this.resourceUrl}/contacts/${encodeURIComponent(login)}/block`, {});
+  }
+
+  removeContact(login: string): Observable<unknown> {
+    return this.http.delete<unknown>(`${this.resourceUrl}/contacts/${encodeURIComponent(login)}`);
   }
 }

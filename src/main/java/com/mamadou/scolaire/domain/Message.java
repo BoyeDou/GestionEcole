@@ -23,14 +23,17 @@ public class Message implements Serializable {
     @Column(name = "id")
     private Long id;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "conversation_id")
+    private Conversation conversation;
+
     @NotNull
     @Size(max = 50)
     @Column(name = "expediteur_login", nullable = false, length = 50)
     private String expediteurLogin;
 
-    @NotNull
     @Size(max = 50)
-    @Column(name = "destinataire_login", nullable = false, length = 50)
+    @Column(name = "destinataire_login", length = 50)
     private String destinataireLogin;
 
     @NotNull
@@ -52,6 +55,14 @@ public class Message implements Serializable {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Conversation getConversation() {
+        return conversation;
+    }
+
+    public void setConversation(Conversation conversation) {
+        this.conversation = conversation;
     }
 
     public String getExpediteurLogin() {

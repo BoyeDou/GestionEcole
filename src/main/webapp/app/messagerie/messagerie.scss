@@ -39,9 +39,32 @@
     background: #f8fafc;
   }
 
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__delete {
+    color: #94a3b8;
+    cursor: pointer;
+
+    &:hover {
+      color: #dc2626;
+    }
+  }
+
   &__bubble {
     max-width: 70%;
     margin-bottom: 0.75rem;
+
+    &-author {
+      display: block;
+      color: #64748b;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
 
     &--mine {
       margin-left: auto;

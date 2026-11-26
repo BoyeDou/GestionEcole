@@ -1,7 +1,9 @@
 package com.mamadou.scolaire.repository;
 
 import com.mamadou.scolaire.domain.Message;
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -13,21 +15,16 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface MessageRepository extends JpaRepository<Message, Long> {
-    @Query(
-        "select message from Message message where (message.expediteurLogin = :premier and message.destinataireLogin = :second) or (message.expediteurLogin = :second and message.destinataireLogin = :premier) order by message.dateEnvoi asc, message.id asc"
-    )
-    List<Message> conversation(@Param("premier") String premier, @Param("second") String second);
+    List<Message> findByConversationIdOrderByDateEnvoiAscIdAsc(Long conversationId);
 
-    @Query(
-        "select message from Message message where message.expediteurLogin = :login or message.destinataireLogin = :login order by message.dateEnvoi desc, message.id desc"
-    )
-    List<Message> allForUser(@Param("login") String login);
+    Optional<Message> findFirstByConversationIdOrderByDateEnvoiDescIdDesc(Long conversationId);
 
-    long countByDestinataireLoginAndLuFalse(String login);
+    long countByConversationIdAndDateEnvoiAfterAndExpediteurLoginNot(Long conversationId, Instant after, String expediteurLogin);
+
+    @Query(value = "select id, expediteur_login, destinataire_login from message where conversation_id is null", nativeQuery = true)
+    List<Object[]> findLegacyMessages();
 
     @Modifying
-    @Query(
-        "update Message message set message.lu = true where message.destinataireLogin = :login and message.expediteurLogin = :autre and message.lu = false"
-    )
-    int markConversationRead(@Param("login") String login, @Param("autre") String autre);
+    @Query(value = "update message set conversation_id = :conversationId where id = :id", nativeQuery = true)
+    void assignConversation(@Param("id") Long id, @Param("conversationId") Long conversationId);
 }

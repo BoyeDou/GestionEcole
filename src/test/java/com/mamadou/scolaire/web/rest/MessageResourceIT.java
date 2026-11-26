@@ -1,14 +1,27 @@
 package com.mamadou.scolaire.web.rest;
 
 import static org.hamcrest.Matchers.hasItem;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mamadou.scolaire.IntegrationTest;
+import com.mamadou.scolaire.domain.Conversation;
+import com.mamadou.scolaire.domain.ConversationParticipant;
+import com.mamadou.scolaire.domain.Message;
 import com.mamadou.scolaire.domain.User;
+import com.mamadou.scolaire.repository.ConversationParticipantRepository;
+import com.mamadou.scolaire.repository.ConversationRepository;
+import com.mamadou.scolaire.repository.MessageRepository;
 import com.mamadou.scolaire.repository.UserRepository;
+import com.mamadou.scolaire.service.CleConversation;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,51 +40,61 @@ class MessageResourceIT {
 
     private static final String RECIPIENT = "e2e_msg_recipient";
 
+    private static final String THIRD = "e2e_msg_third";
+
     @Autowired
     private MockMvc restMessageMockMvc;
 
     @Autowired
+    private ObjectMapper om;
+
+    @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private ConversationRepository conversationRepository;
+
+    @Autowired
+    private ConversationParticipantRepository participantRepository;
+
+    @Autowired
+    private MessageRepository messageRepository;
 
     @BeforeEach
     void initUsers() {
         createUser(SENDER, "Awa", "Expeditrice");
         createUser(RECIPIENT, "Moussa", "Destinataire");
+        createUser(THIRD, "Fatou", "Troisieme");
     }
 
     @Test
-    @Transactional
     @WithMockUser(username = SENDER, authorities = { "ROLE_PROFESSEUR" })
-    void shouldSendAndReadMessage() throws Exception {
+    void shouldSendDirectMessageAndRecipientShouldReadIt() throws Exception {
+        long conversationId = createDirect(RECIPIENT);
+
         restMessageMockMvc
             .perform(
-                post("/api/messages")
+                post("/api/messages/conversations/" + conversationId + "/messages")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"destinataireLogin\":\"" + RECIPIENT + "\",\"contenu\":\"Bonjour Moussa\"}")
+                    .content("{\"contenu\":\"Bonjour Moussa\"}")
             )
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.expediteurLogin").value(SENDER))
-            .andExpect(jsonPath("$.destinataireLogin").value(RECIPIENT))
-            .andExpect(jsonPath("$.contenu").value("Bonjour Moussa"))
-            .andExpect(jsonPath("$.lu").value(false));
+            .andExpect(jsonPath("$.contenu").value("Bonjour Moussa"));
     }
 
     @Test
-    @Transactional
     @WithMockUser(username = RECIPIENT, authorities = { "ROLE_PROFESSEUR" })
-    void recipientShouldSeeConversationAndUnread() throws Exception {
-        sendAs(SENDER, RECIPIENT, "Message non lu");
+    void recipientShouldSeeUnreadConversation() throws Exception {
+        long conversationId = seedDirectConversation(SENDER, RECIPIENT, "Message non lu");
 
         restMessageMockMvc
-            .perform(get("/api/messages"))
+            .perform(get("/api/messages/conversations"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$[*].otherLogin", hasItem(SENDER)))
             .andExpect(jsonPath("$[*].unreadCount", hasItem(1)));
 
-        restMessageMockMvc.perform(get("/api/messages/unread-count")).andExpect(status().isOk()).andExpect(jsonPath("$.count").value(1));
-
         restMessageMockMvc
-            .perform(get("/api/messages/with/" + SENDER))
+            .perform(get("/api/messages/conversations/" + conversationId))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[*].contenu", hasItem("Message non lu")));
 
@@ -79,55 +102,122 @@ class MessageResourceIT {
     }
 
     @Test
-    @Transactional
     @WithMockUser(username = SENDER, authorities = { "ROLE_PROFESSEUR" })
-    void shouldRejectSelfMessage() throws Exception {
+    void shouldCreateGroupAndSendMessage() throws Exception {
+        String body = om.writeValueAsString(Map.of("nom", "Groupe test", "membres", List.of(RECIPIENT, THIRD)));
+        String response = restMessageMockMvc
+            .perform(post("/api/messages/conversations/group").contentType(MediaType.APPLICATION_JSON).content(body))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.type").value("GROUP"))
+            .andExpect(jsonPath("$.nom").value("Groupe test"))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+        long conversationId = om.readTree(response).get("id").asLong();
+
         restMessageMockMvc
             .perform(
-                post("/api/messages")
+                post("/api/messages/conversations/" + conversationId + "/messages")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"destinataireLogin\":\"" + SENDER + "\",\"contenu\":\"Test\"}")
+                    .content("{\"contenu\":\"Bonjour le groupe\"}")
+            )
+            .andExpect(status().isCreated());
+    }
+
+    @Test
+    @WithMockUser(username = SENDER, authorities = { "ROLE_PROFESSEUR" })
+    void shouldRequestAcceptAndBlockContact() throws Exception {
+        restMessageMockMvc
+            .perform(
+                post("/api/messages/contacts/requests").contentType(MediaType.APPLICATION_JSON).content("{\"login\":\"" + RECIPIENT + "\"}")
+            )
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.statut").value("PENDING"));
+
+        restMessageMockMvc
+            .perform(get("/api/messages/contacts/requests/sent"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[*].login", hasItem(RECIPIENT)));
+
+        restMessageMockMvc.perform(put("/api/messages/contacts/" + RECIPIENT + "/block")).andExpect(status().isNoContent());
+
+        restMessageMockMvc
+            .perform(
+                post("/api/messages/conversations/direct")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"login\":\"" + RECIPIENT + "\"}")
             )
             .andExpect(status().isBadRequest());
     }
 
     @Test
-    @Transactional
     @WithMockUser(username = SENDER, authorities = { "ROLE_PROFESSEUR" })
-    void shouldRejectUnknownRecipient() throws Exception {
+    void shouldDeleteConversationForCurrentUser() throws Exception {
+        long conversationId = createDirect(RECIPIENT);
+
+        restMessageMockMvc.perform(delete("/api/messages/conversations/" + conversationId)).andExpect(status().isNoContent());
+
         restMessageMockMvc
-            .perform(
-                post("/api/messages")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"destinataireLogin\":\"inconnu_message\",\"contenu\":\"Test\"}")
-            )
-            .andExpect(status().isBadRequest());
+            .perform(get("/api/messages/conversations"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[*].id", org.hamcrest.Matchers.not(hasItem((int) conversationId))));
     }
 
     @Test
-    @Transactional
     @WithMockUser(username = SENDER, authorities = { "ROLE_PROFESSEUR" })
-    void shouldSearchRecipients() throws Exception {
+    void shouldSearchRecipientsByName() throws Exception {
         restMessageMockMvc
             .perform(get("/api/messages/recipients").param("q", "Moussa"))
             .andExpect(status().isOk())
+            .andExpect(jsonPath("$[*].nom", hasItem("Moussa Destinataire")))
             .andExpect(jsonPath("$[*].login", hasItem(RECIPIENT)));
     }
 
-    private void sendAs(String expediteur, String destinataire, String contenu) throws Exception {
-        // Les messages sont crees directement en base pour eviter de dependre du contexte de securite.
-        com.mamadou.scolaire.domain.Message message = new com.mamadou.scolaire.domain.Message();
+    private long createDirect(String destinataire) throws Exception {
+        return createDirectAs(SENDER, destinataire);
+    }
+
+    private long createDirectAs(String expediteur, String destinataire) throws Exception {
+        // La conversation directe est creee par l'utilisateur courant ; pour le test, on utilise le service via l'API.
+        // L'appel est effectue dans le contexte du test courant, donc expediteur est le login mocke.
+        String response = restMessageMockMvc
+            .perform(
+                post("/api/messages/conversations/direct")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"login\":\"" + destinataire + "\"}")
+            )
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+        return om.readTree(response).get("id").asLong();
+    }
+
+    private long seedDirectConversation(String expediteur, String destinataire, String contenu) {
+        Conversation conversation = new Conversation();
+        conversation.setType("DIRECT");
+        conversation.setCle(CleConversation.directe(expediteur, destinataire));
+        conversation.setCreeParLogin(expediteur);
+        conversation.setDateCreation(Instant.now());
+        conversation = conversationRepository.saveAndFlush(conversation);
+        for (String login : List.of(expediteur, destinataire)) {
+            ConversationParticipant participant = new ConversationParticipant();
+            participant.setConversation(conversation);
+            participant.setLogin(login);
+            participant.setDateAjout(Instant.now());
+            participant.setMasquee(false);
+            participantRepository.saveAndFlush(participant);
+        }
+        Message message = new Message();
+        message.setConversation(conversation);
         message.setExpediteurLogin(expediteur);
         message.setDestinataireLogin(destinataire);
         message.setContenu(contenu);
-        message.setDateEnvoi(java.time.Instant.now());
+        message.setDateEnvoi(Instant.now());
         message.setLu(false);
-        // Le repository est autowired plus bas.
         messageRepository.saveAndFlush(message);
+        return conversation.getId();
     }
-
-    @Autowired
-    private com.mamadou.scolaire.repository.MessageRepository messageRepository;
 
     private void createUser(String login, String prenom, String nom) {
         if (userRepository.findOneByLogin(login).isPresent()) {

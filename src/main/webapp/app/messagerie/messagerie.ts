@@ -7,7 +7,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { AccountService } from 'app/core/auth/account.service';
 import { TranslateDirective } from 'app/shared/language';
 
-import { IConversation, IMessage, IRecipient } from './messagerie.model';
+import { IContact, IConversation, IMessage, IRecipient } from './messagerie.model';
 import { MessagerieService } from './messagerie.service';
 
 @Component({
@@ -19,16 +19,24 @@ import { MessagerieService } from './messagerie.service';
 export default class Messagerie implements OnInit, OnDestroy {
   readonly conversations = signal<IConversation[]>([]);
   readonly messages = signal<IMessage[]>([]);
+  readonly contacts = signal<IContact[]>([]);
+  readonly incomingRequests = signal<IContact[]>([]);
+  readonly sentRequests = signal<IContact[]>([]);
   readonly recipients = signal<IRecipient[]>([]);
-  readonly selectedLogin = signal<string | null>(null);
-  readonly selectedName = signal('');
+  readonly selectedConversation = signal<IConversation | null>(null);
   readonly draft = signal('');
   readonly recipientQuery = signal('');
   readonly loading = signal(false);
   readonly sending = signal(false);
   readonly error = signal(false);
+  readonly feedback = signal<string | null>(null);
+  readonly showGroupForm = signal(false);
+  readonly groupName = signal('');
+  readonly groupQuery = signal('');
+  readonly groupCandidates = signal<IRecipient[]>([]);
+  readonly groupMembers = signal<string[]>([]);
+  readonly memberNoms = signal<Record<string, string>>({});
   readonly unreadTotal = computed(() => this.conversations().reduce((total, conversation) => total + conversation.unreadCount, 0));
-
   readonly account = inject(AccountService).account;
 
   private readonly messagerieService = inject(MessagerieService);
@@ -36,6 +44,8 @@ export default class Messagerie implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadConversations(true);
+    this.loadContacts();
+    this.loadRequests();
     this.intervalId = setInterval(() => this.refresh(), 3000);
   }
 
@@ -49,13 +59,15 @@ export default class Messagerie implements OnInit, OnDestroy {
     this.messagerieService.conversations().subscribe({
       next: conversations => {
         this.conversations.set(conversations);
-        if (selectFirst && !this.selectedLogin() && conversations.length > 0) {
-          this.selectConversation(conversations[0]);
-          return;
-        }
-        const selected = conversations.find(conversation => conversation.otherLogin === this.selectedLogin());
+        const selected = this.selectedConversation();
         if (selected) {
-          this.selectedName.set(selected.otherName);
+          const updated = conversations.find(conversation => conversation.id === selected.id) ?? null;
+          this.selectedConversation.set(updated);
+          if (!updated) {
+            this.messages.set([]);
+          }
+        } else if (selectFirst && conversations.length > 0) {
+          this.selectConversation(conversations[0]);
         }
       },
       error: () => this.error.set(true),
@@ -63,20 +75,17 @@ export default class Messagerie implements OnInit, OnDestroy {
   }
 
   selectConversation(conversation: IConversation): void {
-    this.selectedLogin.set(conversation.otherLogin);
-    this.selectedName.set(conversation.otherName);
-    this.recipients.set([]);
-    this.recipientQuery.set('');
+    this.selectedConversation.set(conversation);
     this.loadMessages();
   }
 
   loadMessages(): void {
-    const login = this.selectedLogin();
-    if (!login) {
+    const conversation = this.selectedConversation();
+    if (!conversation) {
       return;
     }
     this.loading.set(true);
-    this.messagerieService.conversation(login).subscribe({
+    this.messagerieService.conversation(conversation.id).subscribe({
       next: messages => {
         this.messages.set(messages);
         this.loading.set(false);
@@ -91,9 +100,9 @@ export default class Messagerie implements OnInit, OnDestroy {
 
   refresh(): void {
     this.loadConversations();
-    const login = this.selectedLogin();
-    if (login) {
-      this.messagerieService.conversation(login).subscribe({
+    const conversation = this.selectedConversation();
+    if (conversation) {
+      this.messagerieService.conversation(conversation.id).subscribe({
         next: messages => this.messages.set(messages),
         error: () => undefined,
       });
@@ -101,13 +110,13 @@ export default class Messagerie implements OnInit, OnDestroy {
   }
 
   send(): void {
-    const login = this.selectedLogin();
+    const conversation = this.selectedConversation();
     const contenu = this.draft().trim();
-    if (!login || !contenu || this.sending()) {
+    if (!conversation || !contenu || this.sending()) {
       return;
     }
     this.sending.set(true);
-    this.messagerieService.send(login, contenu).subscribe({
+    this.messagerieService.send(conversation.id, contenu).subscribe({
       next: () => {
         this.draft.set('');
         this.sending.set(false);
@@ -116,6 +125,23 @@ export default class Messagerie implements OnInit, OnDestroy {
       error: () => {
         this.sending.set(false);
         this.error.set(true);
+      },
+    });
+  }
+
+  deleteConversation(conversation: IConversation, event: Event): void {
+    event.stopPropagation();
+    if (!window.confirm(`Supprimer la discussion « ${conversation.nom} » ?`)) {
+      return;
+    }
+    this.messagerieService.deleteConversation(conversation.id).subscribe({
+      next: () => {
+        if (this.selectedConversation()?.id === conversation.id) {
+          this.selectedConversation.set(null);
+          this.messages.set([]);
+        }
+        this.feedback.set('messagerie.conversationDeleted');
+        this.loadConversations();
       },
     });
   }
@@ -132,16 +158,178 @@ export default class Messagerie implements OnInit, OnDestroy {
     });
   }
 
-  startConversation(recipient: IRecipient): void {
-    this.selectedLogin.set(recipient.login);
-    this.selectedName.set(recipient.nom);
-    this.recipients.set([]);
-    this.recipientQuery.set('');
-    this.loadMessages();
+  createDirect(recipient: IRecipient): void {
+    this.messagerieService.createDirect(recipient.login).subscribe({
+      next: conversation => {
+        this.recipientQuery.set('');
+        this.recipients.set([]);
+        this.loadConversations();
+        this.selectConversation(conversation);
+      },
+      error: () => this.error.set(true),
+    });
+  }
+
+  requestContact(login: string): void {
+    this.messagerieService.requestContact(login).subscribe({
+      next: () => {
+        this.feedback.set('messagerie.requestSent');
+        this.loadRequests();
+      },
+      error: () => this.feedback.set('messagerie.requestError'),
+    });
+  }
+
+  loadContacts(): void {
+    this.messagerieService.contacts().subscribe({
+      next: contacts => this.contacts.set(contacts),
+      error: () => this.contacts.set([]),
+    });
+  }
+
+  loadRequests(): void {
+    this.messagerieService.incomingRequests().subscribe({
+      next: requests => this.incomingRequests.set(requests),
+      error: () => this.incomingRequests.set([]),
+    });
+    this.messagerieService.sentRequests().subscribe({
+      next: requests => this.sentRequests.set(requests),
+      error: () => this.sentRequests.set([]),
+    });
+  }
+
+  acceptRequest(request: IContact): void {
+    this.messagerieService.acceptRequest(request.id).subscribe({
+      next: () => {
+        this.feedback.set('messagerie.requestAccepted');
+        this.loadRequests();
+        this.loadContacts();
+      },
+    });
+  }
+
+  declineRequest(request: IContact): void {
+    this.messagerieService.declineRequest(request.id).subscribe({
+      next: () => {
+        this.feedback.set('messagerie.requestDeclined');
+        this.loadRequests();
+      },
+    });
+  }
+
+  blockContact(contact: IContact): void {
+    if (!window.confirm(`Bloquer ${contact.nom} ?`)) {
+      return;
+    }
+    this.messagerieService.block(contact.login).subscribe({
+      next: () => {
+        this.feedback.set('messagerie.contactBlocked');
+        this.loadContacts();
+      },
+    });
+  }
+
+  removeContact(contact: IContact): void {
+    if (!window.confirm(`Retirer ${contact.nom} de vos contacts ?`)) {
+      return;
+    }
+    this.messagerieService.removeContact(contact.login).subscribe({
+      next: () => {
+        this.feedback.set('messagerie.contactRemoved');
+        this.loadContacts();
+      },
+    });
+  }
+
+  messageContact(contact: IContact): void {
+    this.createDirect({ login: contact.login, nom: contact.nom });
+  }
+
+  toggleGroupMember(login: string): void {
+    if (this.groupMembers().includes(login)) {
+      this.groupMembers.update(members => members.filter(member => member !== login));
+      return;
+    }
+    this.addGroupMember({ login, nom: this.nomConnu(login) });
+  }
+
+  addGroupMember(recipient: IRecipient): void {
+    if (this.groupMembers().includes(recipient.login)) {
+      return;
+    }
+    this.groupMembers.update(members => [...members, recipient.login]);
+    this.memberNoms.update(noms => ({ ...noms, [recipient.login]: recipient.nom }));
+    this.groupQuery.set('');
+    this.groupCandidates.set([]);
+  }
+
+  searchGroupCandidates(): void {
+    const q = this.groupQuery().trim();
+    if (q.length < 2) {
+      this.groupCandidates.set([]);
+      return;
+    }
+    this.messagerieService.recipients(q).subscribe({
+      next: recipients => this.groupCandidates.set(recipients.filter(recipient => !this.groupMembers().includes(recipient.login))),
+      error: () => this.groupCandidates.set([]),
+    });
+  }
+
+  memberNom(login: string): string {
+    return this.memberNoms()[login] ?? login;
+  }
+
+  private nomConnu(login: string): string {
+    return (
+      this.contacts().find(contact => contact.login === login)?.nom ??
+      this.recipients().find(recipient => recipient.login === login)?.nom ??
+      login
+    );
+  }
+
+  isGroupMember(login: string): boolean {
+    return this.groupMembers().includes(login);
+  }
+
+  isContact(login: string): boolean {
+    return this.contacts().some(contact => contact.login === login);
+  }
+
+  hasPendingRequest(login: string): boolean {
+    return this.sentRequests().some(request => request.login === login);
+  }
+
+  createGroup(): void {
+    const nom = this.groupName().trim();
+    if (!nom || this.groupMembers().length === 0) {
+      this.feedback.set('messagerie.groupError');
+      return;
+    }
+    this.messagerieService.createGroup(nom, this.groupMembers()).subscribe({
+      next: conversation => {
+        this.groupName.set('');
+        this.groupMembers.set([]);
+        this.memberNoms.set({});
+        this.groupQuery.set('');
+        this.groupCandidates.set([]);
+        this.showGroupForm.set(false);
+        this.feedback.set('messagerie.groupCreated');
+        this.loadConversations();
+        this.selectConversation(conversation);
+      },
+      error: () => this.feedback.set('messagerie.groupError'),
+    });
   }
 
   isMine(message: IMessage): boolean {
     return message.expediteurLogin === this.account()?.login;
+  }
+
+  conversationSubtitle(conversation: IConversation): string {
+    if (conversation.type === 'GROUP') {
+      return conversation.participants.map(participant => participant.nom).join(', ');
+    }
+    return conversation.lastMessage ?? '';
   }
 
   formatDateTime(value?: string | null): string {

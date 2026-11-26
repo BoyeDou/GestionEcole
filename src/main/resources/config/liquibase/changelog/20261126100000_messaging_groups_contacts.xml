@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <!-- Conversations de groupe, contacts et blocage. -->
+    <changeSet id="20261126100000-1" author="dou-school">
+        <createTable tableName="conversation">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="type" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="nom" type="varchar(255)"/>
+            <column name="cle" type="varchar(150)"/>
+            <column name="cree_par_login" type="varchar(50)"/>
+            <column name="date_creation" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="conversation" columnNames="cle" constraintName="uk_conversation_cle"/>
+
+        <createTable tableName="conversation_participant">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="conversation_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="login" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_ajout" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_read_at" type="timestamp"/>
+            <column name="masquee" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint
+            baseTableName="conversation_participant"
+            baseColumnNames="conversation_id"
+            constraintName="fk_conversation_participant_conversation"
+            referencedTableName="conversation"
+            referencedColumnNames="id"
+            onDelete="CASCADE"
+        />
+        <addUniqueConstraint
+            tableName="conversation_participant"
+            columnNames="conversation_id, login"
+            constraintName="uk_conversation_participant"
+        />
+        <createIndex tableName="conversation_participant" indexName="idx_conversation_participant_login">
+            <column name="login"/>
+        </createIndex>
+
+        <createTable tableName="contact">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="proprietaire_login" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="contact_login" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="statut" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_demande" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_reponse" type="timestamp"/>
+        </createTable>
+        <addUniqueConstraint tableName="contact" columnNames="proprietaire_login, contact_login" constraintName="uk_contact"/>
+        <createIndex tableName="contact" indexName="idx_contact_proprietaire">
+            <column name="proprietaire_login"/>
+        </createIndex>
+        <createIndex tableName="contact" indexName="idx_contact_contact">
+            <column name="contact_login"/>
+        </createIndex>
+
+        <addColumn tableName="message">
+            <column name="conversation_id" type="bigint"/>
+        </addColumn>
+        <createIndex tableName="message" indexName="idx_message_conversation">
+            <column name="conversation_id"/>
+        </createIndex>
+        <dropNotNullConstraint tableName="message" columnName="destinataire_login" columnDataType="varchar(50)"/>
+    </changeSet>
+</databaseChangeLog>

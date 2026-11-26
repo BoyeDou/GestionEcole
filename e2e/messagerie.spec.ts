@@ -3,21 +3,42 @@ import { expect, test } from '@playwright/test';
 import { login } from './support/auth';
 
 test.describe('Messagerie', () => {
-  test("l'administrateur envoie un message interne", async ({ page }) => {
+  test("l'administrateur envoie un message interne et ne voit que le nom du destinataire", async ({ page }) => {
     await login(page, 'admin', 'admin');
     await page.goto('/messagerie');
 
     await expect(page.getByRole('heading', { name: 'Messagerie' })).toBeVisible();
 
-    await page.locator('[data-cy="recipientSearch"]').fill('professeur');
-    const recipient = page.locator('[data-cy="recipientList"] button', { hasText: 'professeur' }).first();
-    await expect(recipient).toBeVisible();
-    await recipient.click();
+    await page.locator('[data-cy="recipientSearch"]').fill('Awa Diop');
+    const destinataire = page.locator('[data-cy="recipientList"] .list-group-item', { hasText: 'Awa Diop' }).first();
+    await expect(destinataire).toBeVisible();
+    // Seul le nom est affiche : ni login, ni matricule, ni telephone.
+    await expect(destinataire).not.toContainText('professeur');
+    await destinataire.locator('[data-cy="startConversation"]').click();
 
     const texte = `Message E2E ${Date.now()}`;
     await page.locator('[data-cy="messageInput"]').fill(texte);
     await page.locator('[data-cy="sendMessage"]').click();
 
     await expect(page.locator('[data-cy="messageThread"]')).toContainText(texte);
+  });
+
+  test("l'administrateur crée un groupe de discussion", async ({ page }) => {
+    await login(page, 'admin', 'admin');
+    await page.goto('/messagerie');
+
+    await page.locator('[data-cy="newGroupButton"]').click();
+    await expect(page.locator('[data-cy="groupForm"]')).toBeVisible();
+
+    await page.locator('[data-cy="groupName"]').fill(`Groupe E2E ${Date.now()}`);
+
+    await page.locator('[data-cy="groupQuery"]').fill('Awa Diop');
+    const candidat = page.locator('[data-cy="groupCandidate"]', { hasText: 'Awa Diop' }).first();
+    await expect(candidat).toBeVisible();
+    await candidat.locator('button').click();
+
+    await page.locator('[data-cy="createGroup"]').click();
+
+    await expect(page.locator('[data-cy="conversationList"]')).toContainText('Groupe E2E');
   });
 });

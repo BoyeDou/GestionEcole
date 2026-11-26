@@ -90,7 +90,7 @@ La démarche repose sur une approche incrémentale et sur une modélisation UML 
 
 Les comptes sont administrés par l’administrateur et la direction : leur création est réservée à ces deux profils, l’identifiant correspond au matricule (ou au téléphone pour un parent) et le mot de passe initial est `Passer123`. La direction dispose des mêmes droits métier que l’administrateur, à l’exception des menus « Entités » et « Administration » et de la gestion des comptes administrateur, ce qui évite toute élévation de privilèges.
 
-La sécurité combine l’authentification JWT, le hachage BCrypt, le chiffrement AES-256-GCM de champs sensibles, un contrôle d’accès par rôle et une protection contre les tentatives répétées de connexion. Le mot de passe initial doit être changé à la première connexion, avec saisie d’une adresse de récupération utilisée pour la réinitialisation par SMTP. Après cinq échecs, le compte est bloqué temporairement pendant quinze minutes, puis se débloque automatiquement : la désactivation définitive est réservée à une décision d’administration. Le jeton est conservé dans le `sessionStorage` du navigateur et les données de mineurs sont traitées selon les principes de la loi sénégalaise n° 2008-12. Les élèves sont archivés plutôt que supprimés, afin de préserver la traçabilité des notes et des paiements ; les paiements sont annulés avec un motif et les actions sensibles sont consignées dans un journal d’audit. Le tableau de bord propose des indicateurs et des graphiques, une recherche globale retrouve élèves, parents, classes et enseignants, et les reçus de paiement comme les bulletins sont générés en PDF avec QR code. Les familles sont informées par notification, e-mail et SMS, peuvent justifier les absences depuis leur espace, et une messagerie interne permet les échanges entre utilisateurs. Le bilan compte 1 263 tests automatisés (448 backend, 815 frontend) avec un taux de réussite de 100 % et une couverture combinée de 75,2 % des lignes backend ; les temps de réponse des listes restent inférieurs à 200 ms. Les principales limites concernent l’absence de messagerie instantanée, de comptabilité complète et d’application mobile native.
+La sécurité combine l’authentification JWT, le hachage BCrypt, le chiffrement AES-256-GCM de champs sensibles, un contrôle d’accès par rôle et une protection contre les tentatives répétées de connexion. Le mot de passe initial doit être changé à la première connexion, avec saisie d’une adresse de récupération utilisée pour la réinitialisation par SMTP. Après cinq échecs, le compte est bloqué temporairement pendant quinze minutes, puis se débloque automatiquement : la désactivation définitive est réservée à une décision d’administration. Le jeton est conservé dans le `sessionStorage` du navigateur et les données de mineurs sont traitées selon les principes de la loi sénégalaise n° 2008-12. Les élèves sont archivés plutôt que supprimés, afin de préserver la traçabilité des notes et des paiements ; les paiements sont annulés avec un motif et les actions sensibles sont consignées dans un journal d’audit. Le tableau de bord propose des indicateurs et des graphiques, une recherche globale retrouve élèves, parents, classes et enseignants, et les reçus de paiement comme les bulletins sont générés en PDF avec QR code. Les familles sont informées par notification, e-mail et SMS, peuvent justifier les absences depuis leur espace, et une messagerie interne permet les échanges directs ou de groupe, avec contacts, demandes et blocage. Le bilan compte 1 266 tests automatisés (449 backend, 817 frontend) avec un taux de réussite de 100 % et une couverture combinée de 74,3 % des lignes backend ; les temps de réponse des listes restent inférieurs à 200 ms. Les principales limites concernent l’absence de synchronisation temps réel native, de comptabilité complète et d’application mobile native.
 
 **Mots-clés :** gestion scolaire, ingénierie logicielle, UML, StarUML, Angular, Spring Boot, sécurité, JWT, chiffrement, récupération de mot de passe.
 
@@ -104,7 +104,7 @@ The approach follows an incremental process and uses UML to model actors, use ca
 
 Accounts are administered by the administrator and the management team: only these two profiles may create accounts, the identifier is the registration number (or the phone number for a parent) and the initial password is `Passer123`. The management team has the same business permissions as the administrator, except for the “Entities” and “Administration” menus and the management of administrator accounts, which prevents privilege escalation.
 
-Security combines JWT authentication, BCrypt password hashing, AES-256-GCM encryption of sensitive fields, role-based access control and protection against repeated login attempts. The initial password must be changed at first login, together with a recovery email address used for SMTP-based reset. After five failures, the account is temporarily locked for fifteen minutes and then unlocks automatically; permanent deactivation is reserved for an administrative decision. The token is kept in the browser `sessionStorage`, and minors’ data are processed according to the principles of Senegalese law No. 2008-12. Students are archived rather than deleted, so that grades and payments remain traceable; payments are cancelled with a reason and sensitive actions are recorded in an audit log. The dashboard provides indicators and charts, a global search finds students, parents, classes and teachers, and payment receipts as well as report cards are generated as PDF files with QR codes. Families are informed by notification, email and SMS, can justify absences from their personal space, and an internal messaging system allows users to communicate. The assessment includes 1,263 automated tests (448 backend, 815 frontend) with a 100% pass rate and 75.2% combined backend line coverage; list response times remain below 200 ms. The main limitations concern the absence of instant messaging, full accounting and a native mobile application.
+Security combines JWT authentication, BCrypt password hashing, AES-256-GCM encryption of sensitive fields, role-based access control and protection against repeated login attempts. The initial password must be changed at first login, together with a recovery email address used for SMTP-based reset. After five failures, the account is temporarily locked for fifteen minutes and then unlocks automatically; permanent deactivation is reserved for an administrative decision. The token is kept in the browser `sessionStorage`, and minors’ data are processed according to the principles of Senegalese law No. 2008-12. Students are archived rather than deleted, so that grades and payments remain traceable; payments are cancelled with a reason and sensitive actions are recorded in an audit log. The dashboard provides indicators and charts, a global search finds students, parents, classes and teachers, and payment receipts as well as report cards are generated as PDF files with QR codes. Families are informed by notification, email and SMS, can justify absences from their personal space, and an internal messaging system supports direct and group conversations, with contacts, requests and blocking. The assessment includes 1,266 automated tests (449 backend, 817 frontend) with a 100% pass rate and 74.3% combined backend line coverage; list response times remain below 200 ms. The main limitations concern the absence of native real-time synchronisation, full accounting and a native mobile application.
 
 **Keywords:** school management, software engineering, UML, StarUML, Angular, Spring Boot, security, JWT, encryption, password recovery.
 
@@ -874,6 +874,10 @@ Le dictionnaire de données synthétise les principales tables et leurs champs c
 | jhi_user_authority | Association utilisateur-rôle | user_id, authority_name |
 | bulletin_publication | État de publication des bulletins | id, semestre, publie, date_publication |
 | notification | Notifications internes | id, destinataire_login, titre, message, type, date_creation, lue, lien |
+| conversation | Conversations directes et de groupe | id, type, nom, cle, cree_par_login, date_creation |
+| conversation_participant | Participants d'une conversation | id, conversation_id, login, date_ajout, last_read_at, masquee |
+| contact | Contacts, demandes et blocages | id, proprietaire_login, contact_login, statut, date_demande, date_reponse |
+| message | Messages internes | id, conversation_id, expediteur_login, destinataire_login, contenu, date_envoi, lu |
 | eleve | Dossiers élèves | id, matricule, prenom, nom, sexe, datnaiss, adresse, user_login, parent_login, parent_id |
 | parent | Parents d'élèves | id, prenom, nom, telephone, user_login |
 | enseignant | Dossiers enseignants | id, matricule, prenom, nom, specialite, cin, datnaiss, user_login |
@@ -1344,7 +1348,11 @@ La logique de relance est extraite dans `RelanceService`, utilisée à la fois p
 
 ### 3.3.25. Messagerie interne
 
-Une messagerie interne permet aux utilisateurs d'échanger des messages directs. L'entité `Message` conserve l'expéditeur, le destinataire, le contenu, la date et l'état de lecture. Les endpoints `/api/messages` exposent les conversations, le fil d'une conversation, l'envoi, le marquage comme lu, le compteur de non-lus et la recherche de destinataires. L'accès est réservé aux utilisateurs authentifiés ; un message à soi-même, un destinataire inconnu ou un contenu vide sont refusés. L'écran « Messagerie » présente les conversations à gauche et le fil à droite, avec des bulles distinctes pour les messages envoyés et reçus. Un rafraîchissement automatique toutes les trois secondes approche le temps réel sans dépendance WebSocket ; une synchronisation native par WebSocket reste une perspective.
+Une messagerie interne permet aux utilisateurs d'échanger des messages directs ou de groupe. Le modèle s'organise autour de trois entités : `Conversation` (type `DIRECT` ou `GROUP`, nom éventuel et clé unique), `ConversationParticipant` (login, date d'ajout, date de dernière lecture et indicateur `masquee`) et `Message` (expéditeur, contenu, date d'envoi et rattachement à une conversation). Une conversation directe est identifiée par une clé déterministe `DIRECT:a|b`, ce qui garantit l'unicité du fil entre deux utilisateurs quel que soit celui qui l'ouvre. Les anciens messages, qui ne possédaient qu'un expéditeur et un destinataire, sont rattachés automatiquement à une conversation au démarrage par `MessagingMigrationRunner`, de façon idempotente.
+
+Les endpoints `/api/messages` couvrent les conversations (`/conversations`, création directe ou de groupe, fil, envoi, marquage comme lu, suppression), le compteur de non-lus, la recherche de destinataires, ainsi que les contacts (`/contacts`, demandes entrantes et envoyées, acceptation, refus, blocage et retrait). Un contact peut être en attente, accepté, refusé, bloqué ou retiré ; le blocage est symétrique et empêche l'ouverture d'une conversation comme l'envoi d'un message. La suppression d'une discussion n'efface aucune donnée : elle positionne `masquee` à vrai pour le seul utilisateur concerné, conformément à la politique d'archivage de la plateforme ; le fil réapparaît si un nouveau message est échangé.
+
+L'écran « Messagerie » présente à gauche la recherche d'utilisateurs, les demandes de contact, la liste des contacts et les conversations, et à droite le fil de discussion. La recherche n'affiche que le nom de la personne, jamais son matricule, son identifiant de connexion ou son téléphone. Les conversations de groupe affichent le nom du groupe, la liste de ses membres et l'auteur de chaque message. L'utilisateur peut créer un groupe à partir de ses contacts, accepter ou refuser une demande, bloquer ou retirer un contact et supprimer une discussion. Un rafraîchissement automatique toutes les trois secondes approche le temps réel sans dépendance WebSocket ; une synchronisation native par WebSocket reste une perspective.
 
 ### 3.3.26. Notes par classe au format bulletin
 
@@ -1365,7 +1373,7 @@ La stratégie de tests est présentée dans le tableau 20.
 | Unitaire | JUnit 5 | Règles métier isolées | Calculs de moyennes, utilitaires |
 | Intégration | MockMvc, Spring Boot Test | Contrôleurs, repositories, sécurité | CRUD, authentification, archivage |
 | Composants | Vitest | Composants et services Angular | Formulaires, listes, espaces |
-| Fonctionnel | Playwright | Scénarios de bout en bout | Connexion, changement obligatoire, audit, archivage, pilotage, filtre par classe |
+| Fonctionnel | Playwright | Scénarios de bout en bout | Connexion, changement obligatoire, audit, archivage, pilotage, filtre par classe, messagerie |
 | Sécurité | Tests dédiés | Hachage, chiffrement, accès | Compte bloqué, champs chiffrés, changement obligatoire |
 
 ### 3.4.2. Tests backend
@@ -1376,7 +1384,7 @@ Les comptes et la sécurité font l'objet de tests dédiés : création réserv�
 
 Les indicateurs de pilotage, les exports CSV et les notifications font également l'objet de tests d'intégration : accès réservé à l'administrateur et à la direction, contenu des fichiers exportés, création des notifications pour l'élève et le parent lors d'une absence ou d'un paiement, et journalisation des exports.
 
-Le bilan est le suivant : **448 tests backend**, répartis en **90 tests unitaires** (JUnit 5, Surefire) et **358 tests d'intégration** (Spring Boot Test, MockMvc, Failsafe), soit **448 réussites sur 448, un taux de réussite de 100 %**. La couverture combinée des tests unitaires et d'intégration, mesurée par JaCoCo, est de **75,2 % des lignes** (4 241 lignes couvertes sur 5 640), 71,4 % des instructions, 48,8 % des branches et 78,4 % des méthodes. La couverture est plus élevée sur le cœur métier : **89,9 % des lignes du domaine**, **90,7 % de la sécurité**, **78,7 % des services** et **93,3 % du filtre de changement de mot de passe**. Le taux global est abaissé par le code généré par JHipster (contrôleurs, DTO, configuration) qui n'est pas testé ligne à ligne.
+Le bilan est le suivant : **449 tests backend**, répartis en **90 tests unitaires** (JUnit 5, Surefire) et **359 tests d'intégration** (Spring Boot Test, MockMvc, Failsafe), soit **449 réussites sur 449, un taux de réussite de 100 %**. La couverture combinée des tests unitaires et d'intégration, mesurée par JaCoCo, est de **74,3 % des lignes** (4 446 lignes couvertes sur 5 983), 70,8 % des instructions, 48,8 % des branches et 77,5 % des méthodes. La couverture est plus élevée sur le cœur métier : **88,2 % des lignes du domaine**, **90,7 % de la sécurité**, **78,9 % des services** et **93,3 % du filtre de changement de mot de passe**. Le taux global est abaissé par le code généré par JHipster (contrôleurs, DTO, configuration) qui n'est pas testé ligne à ligne.
 
 Les tests de sécurité vérifient notamment :
 
@@ -1394,7 +1402,7 @@ Les tests de sécurité vérifient notamment :
 
 Les tests frontend vérifient les composants de liste, de détail et d'édition, les formulaires, les messages d'erreur et les espaces personnels. Ils contrôlent également les gardes de routes et les services HTTP, ainsi que le tableau de bord de pilotage et les méthodes d'export CSV.
 
-Le bilan est le suivant : **815 tests frontend** répartis dans **152 fichiers**, soit **815 réussites sur 815, un taux de réussite de 100 %**. La couverture mesurée par Vitest est de **62,8 % des lignes**, 59,9 % des instructions, 62,0 % des branches et 72,9 % des fonctions. Les tests sont exécutés avec `ng test --coverage` et les rapports sont produits aux formats texte et LCOV.
+Le bilan est le suivant : **817 tests frontend** répartis dans **152 fichiers**, soit **817 réussites sur 817, un taux de réussite de 100 %**. La couverture mesurée par Vitest est de **58,9 % des lignes**, 61,5 % des instructions, 70,8 % des branches et 61,6 % des fonctions. Les tests sont exécutés avec `ng test --coverage` et les rapports sont produits aux formats texte et LCOV.
 
 ### 3.4.4. Cas de tests fonctionnels
 
@@ -1452,6 +1460,10 @@ Le tableau 21 présente un extrait des cas de tests fonctionnels.
 | T46 | Notes par classe au semestre 1 | Colonnes Devoir 1, Devoir 2 et Composition | Conforme |
 | T47 | Saisie groupée des trois notes | Notes créées puis mises à jour sans doublon | Conforme |
 | T48 | Enregistrement global des notes de la classe | Toutes les notes saisies enregistrées en un clic | Conforme |
+| T49 | Création d'un groupe de discussion | Conversation GROUP avec ses membres | Conforme |
+| T50 | Demande de contact acceptée puis refusée | Statut mis à jour et contacts synchronisés | Conforme |
+| T51 | Blocage d'un utilisateur | Conversation refusée (400) | Conforme |
+| T52 | Suppression d'une discussion | Discussion masquée pour le seul utilisateur | Conforme |
 
 ### 3.4.5. Résultats des tests
 
@@ -1459,11 +1471,11 @@ Les tests exécutés ont permis de valider les fonctionnalités prioritaires. Le
 
 Le bilan consolidé est le suivant :
 
-- **tests backend** : 448 tests (90 unitaires, 358 d'intégration), 448 réussis, 0 échec ;
-- **tests frontend** : 815 tests (152 fichiers), 815 réussis, 0 échec ;
-- **total** : 1 263 tests automatisés, **taux de réussite de 100 %** ;
-- **couverture backend** : 75,2 % des lignes, 71,4 % des instructions, 48,8 % des branches, 78,4 % des méthodes ;
-- **couverture frontend** : 62,8 % des lignes, 59,9 % des instructions, 62,0 % des branches, 72,9 % des fonctions.
+- **tests backend** : 449 tests (90 unitaires, 359 d'intégration), 449 réussis, 0 échec ;
+- **tests frontend** : 817 tests (152 fichiers), 817 réussis, 0 échec ;
+- **total** : 1 266 tests automatisés, **taux de réussite de 100 %** ;
+- **couverture backend** : 74,3 % des lignes, 70,8 % des instructions, 48,8 % des branches, 77,5 % des méthodes ;
+- **couverture frontend** : 58,9 % des lignes, 61,5 % des instructions, 70,8 % des branches, 61,6 % des fonctions.
 
 Ces résultats sont obtenus avec `mvn verify` pour le backend (JUnit 5, MockMvc, JaCoCo) et `ng test --coverage` pour le frontend (Vitest). La couverture globale est modérée parce qu'elle inclut le code généré par JHipster ; sur le cœur métier, elle atteint 89,9 % pour le domaine, 90,7 % pour la sécurité et 78,7 % pour les services. Les scénarios de gestion des comptes et de récupération ont également été exécutés : création d'un compte par la direction, refus de création par un professeur, refus d'attribution du rôle administrateur, protection des comptes administrateur, changement de mot de passe avec adresse de récupération, réinitialisation par lien SMTP, blocage temporaire, archivage d'un élève, annulation motivée d'un paiement, consultation du journal d'audit, justification d'une absence, envoi de SMS en mode journal, relance des impayés et envoi d'un message interne.
 
@@ -1544,7 +1556,7 @@ Le tableau 23 met en relation les objectifs et les résultats obtenus.
 | Gérer les paiements | Factures, statuts, anti-double paiement, annulation motivée | Réalisé |
 | Tracer les actions sensibles | Journal d'audit paginé et filtrable, accès administrateur et direction | Réalisé |
 | Sécuriser la plateforme | JWT, BCrypt, AES-256-GCM, RBAC, changement obligatoire, blocage temporaire | Réalisé |
-| Tester la solution | 1 263 tests automatisés, 100 % de réussite, couverture mesurée | Réalisé |
+| Tester la solution | 1 266 tests automatisés, 100 % de réussite, couverture mesurée | Réalisé |
 | Notifications de publication | Notification des élèves et parents à la publication | Réalisé |
 | Piloter l'établissement | Tableau de bord : effectifs, recettes, impayés, absences, moyenne | Réalisé |
 | Exporter les données | Exports CSV élèves et paiements, journalisés dans l'audit | Réalisé |
@@ -1557,7 +1569,7 @@ Le tableau 23 met en relation les objectifs et les résultats obtenus.
 | Informer les familles par SMS | Absences, paiements, bulletins et relances | Réalisé |
 | Justifier les absences | Élève ou parent, motif, statut et traçabilité | Réalisé |
 | Automatiser les relances | Planification cron configurable des impayés | Réalisé |
-| Communiquer en interne | Messagerie entre utilisateurs, conversations et non-lus | Réalisé |
+| Communiquer en interne | Messagerie directe et de groupe, contacts, demandes, blocage, non-lus | Réalisé |
 | Saisir les notes comme au bulletin | Devoir 1, Devoir 2, Composition par classe et semestre | Réalisé |
 | Notifier les absences et paiements | Notifications internes et e-mails transactionnels | Réalisé |
 | Comptabilité et budgets | — | Non réalisé (perspective) |
@@ -1605,7 +1617,7 @@ L'interface est par ailleurs responsive et organisée par rôle. Les messages d'
 
 ### 4.1.6. Validation par les tests
 
-Les tests backend et frontend ont validé les fonctionnalités prioritaires. Le bilan est de **1 263 tests automatisés** (448 backend et 815 frontend), avec **100 % de réussite**. La couverture atteint 75,2 % des lignes côté backend et 62,8 % côté frontend ; sur le cœur métier, elle est de 89,9 % pour le domaine, 90,7 % pour la sécurité et 78,7 % pour les services. Les scénarios fonctionnels ont couvert l'authentification, le changement obligatoire de mot de passe, le blocage temporaire, la saisie des notes, les notes par classe au format bulletin, l'enregistrement global des notes, les paiements, les inscriptions, l'archivage des élèves, la pagination des listes, le tableau de bord et ses graphiques, la recherche globale, le contrôle des conflits d'emploi du temps, les exports CSV, les reçus et bulletins PDF, les notifications internes, les SMS, la messagerie interne, la justification des absences et les relances d'impayés manuelles ou automatiques. Les anomalies détectées ont été corrigées et des tests de non-régression ont été ajoutés.
+Les tests backend et frontend ont validé les fonctionnalités prioritaires. Le bilan est de **1 266 tests automatisés** (449 backend et 817 frontend), avec **100 % de réussite**. La couverture atteint 74,3 % des lignes côté backend et 58,9 % côté frontend ; sur le cœur métier, elle est de 88,2 % pour le domaine, 90,7 % pour la sécurité et 78,9 % pour les services. Les scénarios fonctionnels ont couvert l'authentification, le changement obligatoire de mot de passe, le blocage temporaire, la saisie des notes, les notes par classe au format bulletin, l'enregistrement global des notes, les paiements, les inscriptions, l'archivage des élèves, la pagination des listes, le tableau de bord et ses graphiques, la recherche globale, le contrôle des conflits d'emploi du temps, les exports CSV, les reçus et bulletins PDF, les notifications internes, les SMS, la messagerie interne, la justification des absences et les relances d'impayés manuelles ou automatiques. Les anomalies détectées ont été corrigées et des tests de non-régression ont été ajoutés.
 
 
 ## 4.2. Discussion et limites
@@ -1667,7 +1679,7 @@ Les hypothèses formulées au point 1.1.5 peuvent être confrontées aux résult
 
 **Hypothèse 3 — la sécurité doit être intégrée dès la conception.** Elle est confirmée par la présence de la sécurité à chaque couche : modèle de compte, hachage, chiffrement, RBAC, filtre de changement obligatoire, blocage temporaire et archivage. La nuance est que la sécurité n'est jamais définitive : elle dépend de la clé, du SMTP, de la configuration HTTPS et d'une surveillance continue.
 
-**Hypothèse 4 — une démarche agile et des tests réguliers valident progressivement la solution.** Elle est confirmée par les 1 263 tests automatisés, les scénarios fonctionnels et les corrections issues des anomalies. La limite est que la couverture reste partielle (74,1 % des lignes backend en combinant tests unitaires et d'intégration) et que les tests de charge et d'intrusion n'ont pas été menés.
+**Hypothèse 4 - une démarche agile et des tests réguliers valident progressivement la solution.** Elle est confirmée par les 1 266 tests automatisés, les scénarios fonctionnels et les corrections issues des anomalies. La limite est que la couverture reste partielle (74,1 % des lignes backend en combinant tests unitaires et d'intégration) et que les tests de charge et d'intrusion n'ont pas été menés.
 
 ### 4.2.5. Limites
 
@@ -1679,7 +1691,7 @@ Les notifications internes, les e-mails et les SMS, la messagerie interne, les r
 
 ### 4.3.1. Notifications par e-mail et messagerie
 
-La messagerie transactionnelle est désormais utilisée pour la réinitialisation des mots de passe, la publication des bulletins, les absences, les paiements et les relances, avec un canal SMS pour les familles. Une messagerie interne permet déjà les échanges entre utilisateurs avec rafraîchissement automatique ; une synchronisation temps réel native par WebSocket et des notifications push compléteraient ce dispositif.
+La messagerie transactionnelle est désormais utilisée pour la réinitialisation des mots de passe, la publication des bulletins, les absences, les paiements et les relances, avec un canal SMS pour les familles. La messagerie interne permet les échanges directs et de groupe, la gestion des contacts, les demandes, le blocage et la suppression d'une discussion, avec rafraîchissement automatique ; une synchronisation temps réel native par WebSocket, des notifications push et le partage de pièces jointes compléteraient ce dispositif.
 
 ### 4.3.2. Comptabilité et budgets
 
@@ -1701,7 +1713,7 @@ Le tableau de bord de pilotage couvre les indicateurs courants. Son extension à
 
 Ce mémoire avait pour objet la conception et la mise en œuvre de **Dou School**, une plateforme web destinée à la gestion intégrée d'un établissement scolaire, depuis l'analyse des besoins jusqu'à la validation de la solution. Le travail a suivi une démarche incrémentale : étude du contexte et des pratiques existantes, formalisation des besoins fonctionnels et non fonctionnels, modélisation UML, choix d'une architecture monolithique modulaire, développement des modules, sécurisation, tests et préparation du déploiement.
 
-**État d'avancement et atteinte des objectifs.** Les objectifs définis au chapitre 1 et rappelés dans le tableau 23 ont été atteints. La plateforme couvre la gestion des élèves, des enseignants, des parents, des classes, des matières, des inscriptions, des notes, des bulletins, des absences, de l'emploi du temps et des paiements. Les règles métier sont effectivement appliquées : matricules automatiques, année scolaire d'octobre à juillet, notes de 0 à 20, coefficients de 1 à 6, calculs de moyennes et de rang, factures scolaires, archivage des élèves, annulation motivée des paiements et journal d'audit. La publication des bulletins par semestre, avec notification des élèves et des parents, est opérationnelle. La gestion des comptes associe l'administrateur et la direction, avec des restrictions qui empêchent toute élévation de privilèges. La politique de mot de passe impose un changement obligatoire à la première connexion et une adresse de récupération, et permet une réinitialisation par lien transmis par SMTP. Les 1 263 tests automatisés (448 backend, 815 frontend) et les scénarios fonctionnels confirment ces résultats, avec un taux de réussite de 100 %. Les éléments non réalisés — comptabilité générale, messagerie instantanée et application mobile native — relevaient du hors-périmètre défini au chapitre 1 et sont présentés comme des prolongements.
+**État d'avancement et atteinte des objectifs.** Les objectifs définis au chapitre 1 et rappelés dans le tableau 23 ont été atteints. La plateforme couvre la gestion des élèves, des enseignants, des parents, des classes, des matières, des inscriptions, des notes, des bulletins, des absences, de l'emploi du temps et des paiements. Les règles métier sont effectivement appliquées : matricules automatiques, année scolaire d'octobre à juillet, notes de 0 à 20, coefficients de 1 à 6, calculs de moyennes et de rang, factures scolaires, archivage des élèves, annulation motivée des paiements et journal d'audit. La publication des bulletins par semestre, avec notification des élèves et des parents, est opérationnelle. La gestion des comptes associe l'administrateur et la direction, avec des restrictions qui empêchent toute élévation de privilèges. La politique de mot de passe impose un changement obligatoire à la première connexion et une adresse de récupération, et permet une réinitialisation par lien transmis par SMTP. Les 1 266 tests automatisés (449 backend, 817 frontend) et les scénarios fonctionnels confirment ces résultats, avec un taux de réussite de 100 %. Les éléments non réalisés — comptabilité générale, synchronisation temps réel native et application mobile native — relevaient du hors-périmètre défini au chapitre 1 et sont présentés comme des prolongements.
 
 **Difficultés rencontrées et analysées.** Plusieurs difficultés ont jalonné le projet. Sur le plan technique, l'intégrité référentielle et la traçabilité ont conduit à généraliser l'archivage à toutes les entités métier, en conservant notes et paiements ; la migration des données existantes a imposé une procédure idempotente de chiffrement et de hachage ; la stabilité de la clé de chiffrement a exigé une politique de sauvegarde distincte de la base. L'alignement des droits entre l'administrateur et la direction a demandé une matrice explicite, une vérification systématique des points d'accès et des contrôles serveur destinés à prévenir l'élévation de privilèges. La mise en place de la messagerie a conduit à externaliser la configuration SMTP et à prévoir un environnement de test. Sur le plan organisationnel, la clarification progressive des besoins et la qualité inégale des données de démonstration ont imposé des allers-retours entre spécification, modélisation et implémentation. Ces difficultés ont été traitées par la traçabilité besoins-modules-tests, des tests de non-régression et une documentation continue des choix.
 

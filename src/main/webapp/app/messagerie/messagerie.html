@@ -4,9 +4,15 @@
       <h2 id="messagerie-title" data-cy="MessagerieHeading" jhiTranslate="messagerie.title">Messagerie</h2>
       <p class="text-muted mb-0" jhiTranslate="messagerie.subtitle">Échangez avec les autres utilisateurs de la plateforme.</p>
     </div>
-    <span class="badge bg-primary" data-cy="messagerieUnread"
-      >{{ unreadTotal() }} <span jhiTranslate="messagerie.unread">non lu(s)</span></span
-    >
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-primary" data-cy="messagerieUnread"
+        >{{ unreadTotal() }} <span jhiTranslate="messagerie.unread">non lu(s)</span></span
+      >
+      <button type="button" class="btn btn-outline-primary" data-cy="newGroupButton" (click)="showGroupForm.set(!showGroupForm())">
+        <fa-icon icon="users" />
+        <span jhiTranslate="messagerie.newGroup">Nouveau groupe</span>
+      </button>
+    </div>
   </div>
 
   @if (error()) {
@@ -15,33 +21,84 @@
     </div>
   }
 
+  @if (feedback()) {
+    <div class="alert alert-success" role="status" data-cy="messagerieFeedback">{{ feedback() | translate }}</div>
+  }
+
+  @if (showGroupForm()) {
+    <div class="card mb-3 messagerie__group-form" data-cy="groupForm">
+      <div class="card-body">
+        <h3 class="h6 text-uppercase text-muted" jhiTranslate="messagerie.createGroup">Créer un groupe</h3>
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label" for="group-name" jhiTranslate="messagerie.groupName">Nom du groupe</label>
+            <input
+              id="group-name"
+              class="form-control"
+              type="text"
+              name="groupName"
+              data-cy="groupName"
+              [ngModel]="groupName()"
+              (ngModelChange)="groupName.set($event)"
+            />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="group-query" jhiTranslate="messagerie.groupMembers">Membres</label>
+            <input
+              id="group-query"
+              class="form-control"
+              type="search"
+              name="groupQuery"
+              data-cy="groupQuery"
+              [ngModel]="groupQuery()"
+              (ngModelChange)="groupQuery.set($event); searchGroupCandidates()"
+              [placeholder]="'messagerie.searchRecipient' | translate"
+            />
+            @if (groupCandidates().length > 0) {
+              <div class="list-group mt-2" data-cy="groupCandidates">
+                @for (candidate of groupCandidates(); track candidate.login) {
+                  <div class="list-group-item d-flex justify-content-between align-items-center gap-2" data-cy="groupCandidate">
+                    <strong class="messagerie__name">{{ candidate.nom }}</strong>
+                    <button type="button" class="btn btn-sm btn-outline-primary" (click)="addGroupMember(candidate)">
+                      <fa-icon icon="plus" />
+                      <span jhiTranslate="messagerie.addContact">Ajouter</span>
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+            @if (groupMembers().length > 0) {
+              <div class="d-flex flex-wrap gap-2 mt-2" data-cy="groupSelectedMembers">
+                @for (login of groupMembers(); track login) {
+                  <span class="badge bg-secondary d-inline-flex align-items-center gap-1">
+                    {{ memberNom(login) }}
+                    <span role="button" tabindex="0" (click)="toggleGroupMember(login)" [title]="'messagerie.remove' | translate">
+                      <fa-icon icon="times" />
+                    </span>
+                  </span>
+                }
+              </div>
+            } @else {
+              <p class="text-muted small mb-0 mt-2" jhiTranslate="messagerie.noContactsForGroup">Ajoutez au moins un membre.</p>
+            }
+          </div>
+          <div class="col-md-2 d-flex gap-2">
+            <button type="button" class="btn btn-primary" data-cy="createGroup" (click)="createGroup()">
+              <fa-icon icon="plus" />
+              <span jhiTranslate="messagerie.create">Créer</span>
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="showGroupForm.set(false)">
+              <span jhiTranslate="messagerie.cancel">Annuler</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
   <div class="messagerie__grid">
     <aside class="messagerie__sidebar card">
       <div class="card-body">
-        <h3 class="h6 text-uppercase text-muted" jhiTranslate="messagerie.conversations">Conversations</h3>
-        <div class="list-group list-group-flush" data-cy="conversationList">
-          @for (conversation of conversations(); track conversation.otherLogin) {
-            <button
-              type="button"
-              class="list-group-item list-group-item-action messagerie__conversation"
-              [class.active]="selectedLogin() === conversation.otherLogin"
-              (click)="selectConversation(conversation)"
-            >
-              <div class="d-flex justify-content-between align-items-center">
-                <strong>{{ conversation.otherName }}</strong>
-                @if (conversation.unreadCount > 0) {
-                  <span class="badge bg-danger">{{ conversation.unreadCount }}</span>
-                }
-              </div>
-              <small class="text-muted text-truncate d-block">{{ conversation.lastMessage }}</small>
-            </button>
-          } @empty {
-            <p class="text-muted mb-0" jhiTranslate="messagerie.noConversation">Aucune conversation pour le moment.</p>
-          }
-        </div>
-
-        <hr />
-
         <h3 class="h6 text-uppercase text-muted" jhiTranslate="messagerie.newConversation">Nouvelle conversation</h3>
         <input
           class="form-control form-control-sm"
@@ -55,21 +112,146 @@
         @if (recipients().length > 0) {
           <div class="list-group mt-2" data-cy="recipientList">
             @for (recipient of recipients(); track recipient.login) {
-              <button type="button" class="list-group-item list-group-item-action" (click)="startConversation(recipient)">
-                <strong>{{ recipient.nom }}</strong>
-                <small class="text-muted d-block">{{ recipient.login }}</small>
-              </button>
+              <div class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                <strong class="messagerie__name" data-cy="recipientName">{{ recipient.nom }}</strong>
+                <div class="d-flex gap-1">
+                  <button type="button" class="btn btn-sm btn-primary" data-cy="startConversation" (click)="createDirect(recipient)">
+                    <fa-icon icon="envelope" />
+                    <span jhiTranslate="messagerie.discuss">Discuter</span>
+                  </button>
+                  @if (!isContact(recipient.login) && !hasPendingRequest(recipient.login)) {
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      data-cy="addContact"
+                      (click)="requestContact(recipient.login)"
+                    >
+                      <fa-icon icon="user-plus" />
+                      <span jhiTranslate="messagerie.addContact">Ajouter</span>
+                    </button>
+                  }
+                </div>
+              </div>
             }
           </div>
         }
+
+        @if (incomingRequests().length > 0) {
+          <hr />
+          <h3 class="h6 text-uppercase text-muted" jhiTranslate="messagerie.requests">Demandes de contact</h3>
+          <div class="list-group" data-cy="contactRequests">
+            @for (request of incomingRequests(); track request.id) {
+              <div class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                <strong class="messagerie__name">{{ request.nom }}</strong>
+                <div class="d-flex gap-1">
+                  <button type="button" class="btn btn-sm btn-success" (click)="acceptRequest(request)">
+                    <span jhiTranslate="messagerie.accept">Accepter</span>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="declineRequest(request)">
+                    <span jhiTranslate="messagerie.decline">Refuser</span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (contacts().length > 0) {
+          <hr />
+          <h3 class="h6 text-uppercase text-muted" jhiTranslate="messagerie.contacts">Contacts</h3>
+          <div class="list-group" data-cy="contactList">
+            @for (contact of contacts(); track contact.login) {
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <strong class="messagerie__name">{{ contact.nom }}</strong>
+                  <div class="d-flex gap-1">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary"
+                      (click)="messageContact(contact)"
+                      [title]="'messagerie.discuss' | translate"
+                    >
+                      <fa-icon icon="envelope" />
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-warning"
+                      (click)="blockContact(contact)"
+                      [title]="'messagerie.block' | translate"
+                    >
+                      <fa-icon icon="ban" />
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      (click)="removeContact(contact)"
+                      [title]="'messagerie.remove' | translate"
+                    >
+                      <fa-icon icon="times" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <hr />
+        <h3 class="h6 text-uppercase text-muted" jhiTranslate="messagerie.conversations">Conversations</h3>
+        <div class="list-group list-group-flush" data-cy="conversationList">
+          @for (conversation of conversations(); track conversation.id) {
+            <button
+              type="button"
+              class="list-group-item list-group-item-action messagerie__conversation"
+              [class.active]="selectedConversation()?.id === conversation.id"
+              (click)="selectConversation(conversation)"
+            >
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <span class="d-flex align-items-center gap-1">
+                  @if (conversation.type === 'GROUP') {
+                    <fa-icon icon="users" />
+                  }
+                  <strong>{{ conversation.nom }}</strong>
+                </span>
+                <span class="d-flex align-items-center gap-1">
+                  @if (conversation.unreadCount > 0) {
+                    <span class="badge bg-danger">{{ conversation.unreadCount }}</span>
+                  }
+                  <span
+                    class="messagerie__delete"
+                    role="button"
+                    tabindex="0"
+                    data-cy="deleteConversation"
+                    (click)="deleteConversation(conversation, $event)"
+                    [title]="'messagerie.deleteConversation' | translate"
+                  >
+                    <fa-icon icon="trash-alt" />
+                  </span>
+                </span>
+              </div>
+              <small class="text-muted text-truncate d-block">{{ conversationSubtitle(conversation) }}</small>
+            </button>
+          } @empty {
+            <p class="text-muted mb-0" jhiTranslate="messagerie.noConversation">Aucune conversation pour le moment.</p>
+          }
+        </div>
       </div>
     </aside>
 
     <section class="messagerie__thread card">
-      @if (selectedLogin()) {
+      @if (selectedConversation(); as conversation) {
         <header class="card-header d-flex justify-content-between align-items-center">
-          <strong>{{ selectedName() }}</strong>
-          <small class="text-muted">{{ selectedLogin() }}</small>
+          <div>
+            <strong>{{ conversation.nom }}</strong>
+            @if (conversation.type === 'GROUP') {
+              <span class="badge bg-secondary ms-2" jhiTranslate="messagerie.group">Groupe</span>
+              <small class="d-block text-muted">{{ conversationSubtitle(conversation) }}</small>
+            }
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteConversation(conversation, $event)">
+            <fa-icon icon="trash-alt" />
+            <span jhiTranslate="messagerie.deleteConversation">Supprimer</span>
+          </button>
         </header>
         <div class="card-body messagerie__messages" data-cy="messageThread">
           @if (loading()) {
@@ -77,6 +259,9 @@
           }
           @for (message of messages(); track message.id) {
             <div class="messagerie__bubble" [class.messagerie__bubble--mine]="isMine(message)" data-cy="messageBubble">
+              @if (conversation.type === 'GROUP' && !isMine(message)) {
+                <small class="messagerie__bubble-author">{{ message.expediteurNom }}</small>
+              }
               <div class="messagerie__bubble-content">{{ message.contenu }}</div>
               <small class="messagerie__bubble-date">{{ formatDateTime(message.dateEnvoi) }}</small>
             </div>
