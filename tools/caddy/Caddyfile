@@ -1,0 +1,35 @@
+# Reverse proxy HTTPS de Dou School.
+#
+# Variables attendues (docker-compose) :
+#   DOMAIN        nom de domaine public (ex. douschool.example.com)
+#   ACME_EMAIL    adresse e-mail pour Let's Encrypt
+#   APP_UPSTREAM  adresse interne de l'application (app:8080)
+{
+  email {$ACME_EMAIL}
+  admin off
+}
+
+{$DOMAIN} {
+  encode zstd gzip
+
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "DENY"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    Permissions-Policy "camera=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), sync-xhr=()"
+    Content-Security-Policy "default-src 'self'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:"
+    Cross-Origin-Opener-Policy "same-origin"
+    -Server
+  }
+
+  # Taille maximale des requetes (pieces jointes : 5 Mo, marge multipart).
+  request_body {
+    max_size 10MB
+  }
+
+  # flush_interval -1 : ne pas bufferiser les flux SSE de la messagerie.
+  reverse_proxy {$APP_UPSTREAM} {
+    flush_interval -1
+  }
+}
