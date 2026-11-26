@@ -264,7 +264,7 @@
       @if (selectedConversation(); as conversation) {
         <header class="card-header d-flex justify-content-between align-items-center">
           <div>
-            <strong>{{ conversation.nom }}</strong>
+            <strong data-cy="threadTitle">{{ conversation.nom }}</strong>
             @if (conversation.type === 'GROUP') {
               <span class="badge bg-secondary ms-2" jhiTranslate="messagerie.group">Groupe</span>
               <small class="d-block text-muted">{{ conversationSubtitle(conversation) }}</small>
@@ -284,7 +284,26 @@
               @if (conversation.type === 'GROUP' && !isMine(message)) {
                 <small class="messagerie__bubble-author">{{ message.expediteurNom }}</small>
               }
-              <div class="messagerie__bubble-content">{{ message.contenu }}</div>
+              @if (message.contenu) {
+                <div class="messagerie__bubble-content">{{ message.contenu }}</div>
+              }
+              @if (message.attachment; as attachment) {
+                <div class="messagerie__attachment" data-cy="messageAttachment">
+                  @if (isImage(attachment) && attachmentUrls()[attachment.id]) {
+                    <img
+                      class="messagerie__attachment-image"
+                      [src]="attachmentUrls()[attachment.id]"
+                      [alt]="attachment.nom"
+                      (click)="download(attachment)"
+                    />
+                  }
+                  <button type="button" class="messagerie__attachment-file" (click)="download(attachment)">
+                    <fa-icon icon="paperclip" />
+                    <span class="messagerie__attachment-name">{{ attachment.nom }}</span>
+                    <small>{{ formatSize(attachment.taille) }}</small>
+                  </button>
+                </div>
+              }
               <small class="messagerie__bubble-date">{{ formatDateTime(message.dateEnvoi) }}</small>
             </div>
           } @empty {
@@ -292,7 +311,34 @@
           }
         </div>
         <footer class="card-footer">
+          @if (selectedFile(); as fichier) {
+            <div class="messagerie__pending-file" data-cy="pendingAttachment">
+              <fa-icon icon="paperclip" />
+              <span class="messagerie__attachment-name">{{ fichier.name }}</span>
+              <small>{{ formatSize(fichier.size) }}</small>
+              <button
+                type="button"
+                class="btn btn-sm btn-link text-danger p-0"
+                data-cy="removeAttachment"
+                (click)="clearFile(fileInput)"
+                [title]="'messagerie.removeAttachment' | translate"
+              >
+                <fa-icon icon="times" />
+              </button>
+            </div>
+          }
           <form class="d-flex gap-2" (ngSubmit)="send()">
+            <input #fileInput type="file" class="d-none" data-cy="attachmentInput" (change)="onFileSelected($event)" />
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-cy="attachButton"
+              (click)="fileInput.click()"
+              [title]="'messagerie.attach' | translate"
+              [attr.aria-label]="'messagerie.attach' | translate"
+            >
+              <fa-icon icon="paperclip" />
+            </button>
             <input
               class="form-control"
               name="draft"
@@ -302,7 +348,12 @@
               (ngModelChange)="draft.set($event)"
               [placeholder]="'messagerie.messagePlaceholder' | translate"
             />
-            <button class="btn btn-primary" type="submit" data-cy="sendMessage" [disabled]="sending() || !draft().trim()">
+            <button
+              class="btn btn-primary"
+              type="submit"
+              data-cy="sendMessage"
+              [disabled]="sending() || (!draft().trim() && !selectedFile())"
+            >
               <fa-icon icon="paper-plane" />
               <span jhiTranslate="messagerie.send">Envoyer</span>
             </button>

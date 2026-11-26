@@ -1,10 +1,15 @@
 package com.mamadou.scolaire.web.rest;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -22,6 +27,7 @@ import com.mamadou.scolaire.repository.MessageRepository;
 import com.mamadou.scolaire.repository.UserRepository;
 import com.mamadou.scolaire.security.AuthoritiesConstants;
 import com.mamadou.scolaire.service.CleConversation;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -31,13 +37,17 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 @IntegrationTest
 @AutoConfigureMockMvc
 @Transactional
+@TestPropertySource(properties = "douschool.messaging.attachments-dir=target/test-attachments")
 class MessageResourceIT {
 
     private static final String SENDER = "e2e_msg_sender";
@@ -179,6 +189,78 @@ class MessageResourceIT {
             .andExpect(jsonPath("$[*].nom", hasItem("Moussa Destinataire")))
             .andExpect(jsonPath("$[*].login", hasItem(RECIPIENT)))
             .andExpect(jsonPath("$[*].role", hasItem(AuthoritiesConstants.PROFESSEUR)));
+    }
+
+    @Test
+    @WithMockUser(username = SENDER, authorities = { "ROLE_PROFESSEUR" })
+    void shouldUploadAndDownloadAttachment() throws Exception {
+        long conversationId = createDirect(RECIPIENT);
+        byte[] contenu = "preuve".getBytes(StandardCharsets.UTF_8);
+        MockMultipartFile fichier = new MockMultipartFile("file", "note.txt", "text/plain", contenu);
+
+        String upload = restMessageMockMvc
+            .perform(multipart("/api/messages/attachments").file(fichier).param("conversationId", String.valueOf(conversationId)))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.nom").value("note.txt"))
+            .andExpect(jsonPath("$.type").value("text/plain"))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+        long attachmentId = om.readTree(upload).get("id").asLong();
+
+        restMessageMockMvc
+            .perform(
+                post("/api/messages/conversations/" + conversationId + "/messages")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"contenu\":\"\",\"attachmentId\":" + attachmentId + "}")
+            )
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.attachment.id").value(attachmentId))
+            .andExpect(jsonPath("$.attachment.nom").value("note.txt"));
+
+        restMessageMockMvc
+            .perform(get("/api/messages/attachments/" + attachmentId))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Content-Disposition", containsString("note.txt")))
+            .andExpect(content().bytes(contenu));
+    }
+
+    @Test
+    @WithMockUser(username = SENDER, authorities = { "ROLE_PROFESSEUR" })
+    void shouldRejectAttachmentDownloadForNonParticipant() throws Exception {
+        long conversationId = createDirect(RECIPIENT);
+        MockMultipartFile fichier = new MockMultipartFile("file", "note.txt", "text/plain", "secret".getBytes(StandardCharsets.UTF_8));
+        String upload = restMessageMockMvc
+            .perform(multipart("/api/messages/attachments").file(fichier).param("conversationId", String.valueOf(conversationId)))
+            .andExpect(status().isCreated())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+        long attachmentId = om.readTree(upload).get("id").asLong();
+
+        restMessageMockMvc
+            .perform(
+                get("/api/messages/attachments/" + attachmentId).with(
+                    user(THIRD).authorities(new SimpleGrantedAuthority("ROLE_PROFESSEUR"))
+                )
+            )
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = SENDER, authorities = { "ROLE_PROFESSEUR" })
+    void shouldRejectForbiddenAttachmentType() throws Exception {
+        long conversationId = createDirect(RECIPIENT);
+        MockMultipartFile fichier = new MockMultipartFile(
+            "file",
+            "virus.exe",
+            "application/octet-stream",
+            "x".getBytes(StandardCharsets.UTF_8)
+        );
+
+        restMessageMockMvc
+            .perform(multipart("/api/messages/attachments").file(fichier).param("conversationId", String.valueOf(conversationId)))
+            .andExpect(status().isBadRequest());
     }
 
     @Test

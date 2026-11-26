@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <!-- Pieces jointes de la messagerie interne. -->
+    <changeSet id="20261126120000-1" author="dou-school">
+        <createTable tableName="message_attachment">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="conversation_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="message_id" type="bigint"/>
+            <column name="uploader_login" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="nom_original" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="nom_stockage" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type_mime" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="taille" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_upload" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint
+            tableName="message_attachment"
+            columnNames="nom_stockage"
+            constraintName="uk_message_attachment_stockage"
+        />
+        <addUniqueConstraint
+            tableName="message_attachment"
+            columnNames="message_id"
+            constraintName="uk_message_attachment_message"
+        />
+        <addForeignKeyConstraint
+            baseTableName="message_attachment"
+            baseColumnNames="conversation_id"
+            constraintName="fk_message_attachment_conversation"
+            referencedTableName="conversation"
+            referencedColumnNames="id"
+            onDelete="CASCADE"
+        />
+        <addForeignKeyConstraint
+            baseTableName="message_attachment"
+            baseColumnNames="message_id"
+            constraintName="fk_message_attachment_message"
+            referencedTableName="message"
+            referencedColumnNames="id"
+            onDelete="SET NULL"
+        />
+        <createIndex tableName="message_attachment" indexName="idx_message_attachment_conversation">
+            <column name="conversation_id"/>
+        </createIndex>
+        <createIndex tableName="message_attachment" indexName="idx_message_attachment_message">
+            <column name="message_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

@@ -39,6 +39,10 @@
     "contactRemoved": "Contact removed.",
     "groupError": "Unable to create the group.",
     "groupCreated": "Group created.",
+    "attach": "Attach a file",
+    "removeAttachment": "Remove attachment",
+    "attachmentError": "Unable to process the attachment.",
+    "attachmentTooLarge": "The attachment exceeds 5 MB.",
     "roles": {
       "admin": "Administrator",
       "direction": "Direction",

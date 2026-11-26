@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -9,7 +9,7 @@ import { AccountService } from 'app/core/auth/account.service';
 import { TranslateDirective } from 'app/shared/language';
 
 import { IMessagingEvent, MessagerieRealtimeService } from './messagerie-realtime.service';
-import { IContact, IConversation, IMessage, IRecipient } from './messagerie.model';
+import { IAttachment, IContact, IConversation, IMessage, IRecipient } from './messagerie.model';
 import { MessagerieService } from './messagerie.service';
 
 @Component({
@@ -38,11 +38,14 @@ export default class Messagerie implements OnInit, OnDestroy {
   readonly groupCandidates = signal<IRecipient[]>([]);
   readonly groupMembers = signal<string[]>([]);
   readonly memberNoms = signal<Record<string, string>>({});
+  readonly selectedFile = signal<File | null>(null);
+  readonly attachmentUrls = signal<Record<number, string>>({});
   readonly unreadTotal = computed(() => this.conversations().reduce((total, conversation) => total + conversation.unreadCount, 0));
   readonly account = inject(AccountService).account;
 
   private readonly messagerieService = inject(MessagerieService);
   private readonly realtimeService = inject(MessagerieRealtimeService);
+  private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
   private realtimeSubscription?: Subscription;
   private intervalId: ReturnType<typeof setInterval> | null = null;
 
@@ -62,6 +65,7 @@ export default class Messagerie implements OnInit, OnDestroy {
     if (this.intervalId) {
       clearInterval(this.intervalId);
     }
+    Object.values(this.attachmentUrls()).forEach(url => URL.revokeObjectURL(url));
   }
 
   loadConversations(selectFirst = false): void {
@@ -97,6 +101,7 @@ export default class Messagerie implements OnInit, OnDestroy {
     this.messagerieService.conversation(conversation.id).subscribe({
       next: messages => {
         this.messages.set(messages);
+        this.loadAttachmentUrls(messages);
         this.loading.set(false);
         this.loadConversations();
       },
@@ -112,7 +117,10 @@ export default class Messagerie implements OnInit, OnDestroy {
     const conversation = this.selectedConversation();
     if (conversation) {
       this.messagerieService.conversation(conversation.id).subscribe({
-        next: messages => this.messages.set(messages),
+        next: messages => {
+          this.messages.set(messages);
+          this.loadAttachmentUrls(messages);
+        },
         error: () => undefined,
       });
     }
@@ -128,6 +136,7 @@ export default class Messagerie implements OnInit, OnDestroy {
       const message = payload.message;
       if (this.selectedConversation()?.id === conversationId) {
         this.messages.update(messages => (messages.some(item => item.id === message.id) ? messages : [...messages, message]));
+        this.loadAttachmentUrls([message]);
         this.messagerieService.markRead(conversationId).subscribe({
           next: () => this.loadConversations(),
           error: () => this.loadConversations(),
@@ -150,20 +159,69 @@ export default class Messagerie implements OnInit, OnDestroy {
   send(): void {
     const conversation = this.selectedConversation();
     const contenu = this.draft().trim();
-    if (!conversation || !contenu || this.sending()) {
+    const fichier = this.selectedFile();
+    if (!conversation || (!contenu && !fichier) || this.sending()) {
       return;
     }
     this.sending.set(true);
-    this.messagerieService.send(conversation.id, contenu).subscribe({
-      next: () => {
-        this.draft.set('');
-        this.sending.set(false);
-        this.loadMessages();
+    if (fichier) {
+      this.messagerieService.uploadAttachment(conversation.id, fichier).subscribe({
+        next: attachment => this.envoyer(conversation.id, contenu, attachment.id),
+        error: () => {
+          this.sending.set(false);
+          this.feedback.set('messagerie.attachmentError');
+        },
+      });
+    } else {
+      this.envoyer(conversation.id, contenu, null);
+    }
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const fichier = input.files?.[0] ?? null;
+    if (fichier && fichier.size > 5 * 1024 * 1024) {
+      this.feedback.set('messagerie.attachmentTooLarge');
+      input.value = '';
+      return;
+    }
+    this.selectedFile.set(fichier);
+  }
+
+  clearFile(input?: HTMLInputElement): void {
+    this.selectedFile.set(null);
+    if (input) {
+      input.value = '';
+    }
+  }
+
+  isImage(attachment: IAttachment): boolean {
+    return attachment.type.startsWith('image/');
+  }
+
+  formatSize(octets: number): string {
+    if (octets < 1024) {
+      return `${octets} o`;
+    }
+    if (octets < 1024 * 1024) {
+      return `${Math.round(octets / 1024)} Ko`;
+    }
+    return `${(octets / (1024 * 1024)).toFixed(1)} Mo`;
+  }
+
+  download(attachment: IAttachment): void {
+    const url = this.attachmentUrls()[attachment.id];
+    if (url) {
+      this.declencherTelechargement(url, attachment.nom);
+      return;
+    }
+    this.messagerieService.downloadAttachment(attachment.id).subscribe({
+      next: blob => {
+        const objectUrl = URL.createObjectURL(blob);
+        this.attachmentUrls.update(urls => ({ ...urls, [attachment.id]: objectUrl }));
+        this.declencherTelechargement(objectUrl, attachment.nom);
       },
-      error: () => {
-        this.sending.set(false);
-        this.error.set(true);
-      },
+      error: () => this.feedback.set('messagerie.attachmentError'),
     });
   }
 
@@ -397,5 +455,47 @@ export default class Messagerie implements OnInit, OnDestroy {
       this.recipients().find(recipient => recipient.login === login)?.nom ??
       login
     );
+  }
+
+  private envoyer(conversationId: number, contenu: string, attachmentId: number | null): void {
+    this.messagerieService.send(conversationId, contenu, attachmentId).subscribe({
+      next: () => {
+        this.draft.set('');
+        this.selectedFile.set(null);
+        const input = this.fileInput()?.nativeElement;
+        if (input) {
+          input.value = '';
+        }
+        this.sending.set(false);
+        this.loadMessages();
+      },
+      error: () => {
+        this.sending.set(false);
+        this.error.set(true);
+      },
+    });
+  }
+
+  private loadAttachmentUrls(messages: IMessage[]): void {
+    for (const message of messages) {
+      const attachment = message.attachment;
+      if (!attachment || this.attachmentUrls()[attachment.id]) {
+        continue;
+      }
+      this.messagerieService.downloadAttachment(attachment.id).subscribe({
+        next: blob => {
+          const url = URL.createObjectURL(blob);
+          this.attachmentUrls.update(urls => ({ ...urls, [attachment.id]: url }));
+        },
+        error: () => undefined,
+      });
+    }
+  }
+
+  private declencherTelechargement(url: string, nom: string): void {
+    const lien = document.createElement('a');
+    lien.href = url;
+    lien.download = nom;
+    lien.click();
   }
 }

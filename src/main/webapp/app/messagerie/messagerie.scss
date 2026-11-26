@@ -120,6 +120,55 @@
       margin-top: 0.2rem;
     }
   }
+
+  &__attachment {
+    margin-top: 0.35rem;
+    text-align: left;
+  }
+
+  &__attachment-image {
+    display: block;
+    max-width: 100%;
+    max-height: 220px;
+    border-radius: 8px;
+    cursor: pointer;
+    object-fit: contain;
+  }
+
+  &__attachment-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 0.8rem;
+    text-align: left;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__attachment-name {
+    overflow: hidden;
+    max-width: 240px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__pending-file {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid #dbe2ea;
+    border-radius: 6px;
+    background: #f8fafc;
+    font-size: 0.82rem;
+  }
 }
 
 @media (max-width: 768px) {

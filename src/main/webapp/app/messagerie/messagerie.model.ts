@@ -3,6 +3,14 @@ export interface IParticipant {
   nom: string;
 }
 
+export interface IAttachment {
+  id: number;
+  nom: string;
+  type: string;
+  taille: number;
+  url: string;
+}
+
 export interface IMessage {
   id: number;
   conversationId: number;
@@ -10,6 +18,7 @@ export interface IMessage {
   expediteurNom: string;
   contenu: string;
   dateEnvoi?: string | null;
+  attachment?: IAttachment | null;
 }
 
 export interface IConversation {

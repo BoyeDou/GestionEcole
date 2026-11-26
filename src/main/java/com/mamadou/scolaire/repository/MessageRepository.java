@@ -4,6 +4,7 @@ import com.mamadou.scolaire.domain.Message;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface MessageRepository extends JpaRepository<Message, Long> {
+    @EntityGraph(attributePaths = "attachment")
     List<Message> findByConversationIdOrderByDateEnvoiAscIdAsc(Long conversationId);
 
     Optional<Message> findFirstByConversationIdOrderByDateEnvoiDescIdDesc(Long conversationId);

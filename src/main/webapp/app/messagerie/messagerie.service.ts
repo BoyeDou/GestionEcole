@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 
-import { IContact, IConversation, IMessage, IRecipient } from './messagerie.model';
+import { IAttachment, IContact, IConversation, IMessage, IRecipient } from './messagerie.model';
 
 @Injectable({ providedIn: 'root' })
 export class MessagerieService {
@@ -29,8 +29,22 @@ export class MessagerieService {
     return this.http.get<IMessage[]>(`${this.resourceUrl}/conversations/${id}`);
   }
 
-  send(conversationId: number, contenu: string): Observable<IMessage> {
-    return this.http.post<IMessage>(`${this.resourceUrl}/conversations/${conversationId}/messages`, { contenu });
+  send(conversationId: number, contenu: string, attachmentId?: number | null): Observable<IMessage> {
+    return this.http.post<IMessage>(`${this.resourceUrl}/conversations/${conversationId}/messages`, {
+      contenu,
+      attachmentId: attachmentId ?? null,
+    });
+  }
+
+  uploadAttachment(conversationId: number, file: File): Observable<IAttachment> {
+    const body = new FormData();
+    body.append('conversationId', String(conversationId));
+    body.append('file', file);
+    return this.http.post<IAttachment>(`${this.resourceUrl}/attachments`, body);
+  }
+
+  downloadAttachment(id: number): Observable<Blob> {
+    return this.http.get(`${this.resourceUrl}/attachments/${id}`, { responseType: 'blob' });
   }
 
   markRead(id: number): Observable<unknown> {

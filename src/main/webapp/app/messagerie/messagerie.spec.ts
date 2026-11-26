@@ -2,7 +2,17 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { faBan, faEnvelope, faPaperPlane, faPlus, faTimes, faTrashAlt, faUserPlus, faUsers } from '@fortawesome/free-solid-svg-icons';
+import {
+  faBan,
+  faEnvelope,
+  faPaperPlane,
+  faPaperclip,
+  faPlus,
+  faTimes,
+  faTrashAlt,
+  faUserPlus,
+  faUsers,
+} from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vitest } from 'vitest';
@@ -44,6 +54,8 @@ describe('Messagerie Component', () => {
     conversations: () => of([conversation]),
     conversation: () => of([message]),
     send: () => of(message),
+    uploadAttachment: () => of({ id: 9, nom: 'note.txt', type: 'text/plain', taille: 6, url: '/api/messages/attachments/9' }),
+    downloadAttachment: () => of(new Blob(['preuve'])),
     createDirect: () => of(conversation),
     createGroup: () => of({ ...conversation, id: 2, type: 'GROUP', nom: 'Groupe' }),
     deleteConversation: () => of({}),
@@ -77,7 +89,7 @@ describe('Messagerie Component', () => {
       ],
     }).compileComponents();
 
-    TestBed.inject(FaIconLibrary).addIcons(faBan, faEnvelope, faPaperPlane, faPlus, faTimes, faTrashAlt, faUserPlus, faUsers);
+    TestBed.inject(FaIconLibrary).addIcons(faBan, faEnvelope, faPaperPlane, faPaperclip, faPlus, faTimes, faTrashAlt, faUserPlus, faUsers);
     comp = TestBed.createComponent(Messagerie).componentInstance;
     comp.ngOnInit();
   });
@@ -109,6 +121,15 @@ describe('Messagerie Component', () => {
 
     expect(comp.messages().some(item => item.id === 99)).toBe(true);
     expect(comp.messages().at(-1)?.contenu).toBe('Message temps reel');
+  });
+
+  it('should send an attachment without text', () => {
+    comp.selectedFile.set(new File(['preuve'], 'note.txt', { type: 'text/plain' }));
+    comp.draft.set('');
+    comp.send();
+
+    expect(comp.selectedFile()).toBeNull();
+    expect(comp.draft()).toBe('');
   });
 
   it('should search recipients by name', () => {

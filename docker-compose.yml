@@ -25,7 +25,11 @@ services:
       MAIL_SMTP_STARTTLS: '${MAIL_SMTP_STARTTLS:-false}'
       MAIL_FROM: '${MAIL_FROM:-GestionEcole@localhost}'
       MAIL_BASE_URL: '${MAIL_BASE_URL:-http://localhost:8080}'
+      MESSAGING_ATTACHMENTS_DIR: '/app/data/attachments'
+      MESSAGING_MAX_ATTACHMENT_SIZE: '${MESSAGING_MAX_ATTACHMENT_SIZE:-5242880}'
       JAVA_OPTS: '${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+UseG1GC}'
+    volumes:
+      - attachments-data:/app/data/attachments
     depends_on:
       postgres:
         condition: service_healthy
@@ -53,3 +57,4 @@ services:
 
 volumes:
   postgres-data:
+  attachments-data:

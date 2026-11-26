@@ -36,10 +36,57 @@ describe('MessagerieService', () => {
 
     const req = httpMock.expectOne(request => request.url.endsWith('/conversations/4/messages'));
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ contenu: 'Bonjour' });
+    expect(req.request.body).toEqual({ contenu: 'Bonjour', attachmentId: null });
     req.flush({ id: 1, conversationId: 4, expediteurLogin: 'admin', expediteurNom: 'Admin', contenu: 'Bonjour' });
 
     expect(sent).toBe(true);
+  });
+
+  it('should send a message with an attachment', () => {
+    let sent = false;
+    service.send(4, '', 9).subscribe(() => (sent = true));
+
+    const req = httpMock.expectOne(request => request.url.endsWith('/conversations/4/messages'));
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ contenu: '', attachmentId: 9 });
+    req.flush({
+      id: 2,
+      conversationId: 4,
+      expediteurLogin: 'admin',
+      expediteurNom: 'Admin',
+      contenu: '',
+      attachment: { id: 9, nom: 'note.txt', type: 'text/plain', taille: 6, url: '/api/messages/attachments/9' },
+    });
+
+    expect(sent).toBe(true);
+  });
+
+  it('should upload an attachment', () => {
+    const fichier = new File(['preuve'], 'note.txt', { type: 'text/plain' });
+    let attachmentId = 0;
+    service.uploadAttachment(4, fichier).subscribe(attachment => (attachmentId = attachment.id));
+
+    const req = httpMock.expectOne(request => request.url.endsWith('/attachments'));
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body instanceof FormData).toBe(true);
+    const body = req.request.body as FormData;
+    expect(body.get('conversationId')).toBe('4');
+    expect((body.get('file') as File).name).toBe('note.txt');
+    req.flush({ id: 9, nom: 'note.txt', type: 'text/plain', taille: 6, url: '/api/messages/attachments/9' });
+
+    expect(attachmentId).toBe(9);
+  });
+
+  it('should download an attachment as a blob', () => {
+    let taille = 0;
+    service.downloadAttachment(9).subscribe(blob => (taille = blob.size));
+
+    const req = httpMock.expectOne(request => request.url.endsWith('/attachments/9'));
+    expect(req.request.method).toBe('GET');
+    expect(req.request.responseType).toBe('blob');
+    req.flush(new Blob(['preuve']));
+
+    expect(taille).toBeGreaterThan(0);
   });
 
   it('should create a group', () => {

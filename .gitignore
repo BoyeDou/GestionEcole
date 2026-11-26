@@ -165,6 +165,9 @@ coverage/
 Thumbs.db
 .DS_Store
 
+# Pieces jointes de la messagerie (stockage local)
+/data/attachments/
+
 # Variables locales Docker
 /.env
 

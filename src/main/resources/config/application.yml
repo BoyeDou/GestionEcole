@@ -93,6 +93,10 @@ management:
 spring:
   application:
     name: GestionEcole
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 8MB
   docker:
     compose:
       enabled: true
@@ -243,3 +247,6 @@ douschool:
   relances:
     enabled: ${RELANCE_AUTO_ENABLED:false}
     cron: '${RELANCE_AUTO_CRON:0 0 8 * * MON}'
+  messaging:
+    attachments-dir: ${MESSAGING_ATTACHMENTS_DIR:./data/attachments}
+    max-attachment-size: ${MESSAGING_MAX_ATTACHMENT_SIZE:5242880}

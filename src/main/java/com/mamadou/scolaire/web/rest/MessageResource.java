@@ -5,6 +5,7 @@ import com.mamadou.scolaire.domain.Contact;
 import com.mamadou.scolaire.domain.Conversation;
 import com.mamadou.scolaire.domain.ConversationParticipant;
 import com.mamadou.scolaire.domain.Message;
+import com.mamadou.scolaire.domain.MessageAttachment;
 import com.mamadou.scolaire.domain.User;
 import com.mamadou.scolaire.repository.ContactRepository;
 import com.mamadou.scolaire.repository.ConversationParticipantRepository;
@@ -14,9 +15,11 @@ import com.mamadou.scolaire.repository.UserRepository;
 import com.mamadou.scolaire.security.AuthoritiesConstants;
 import com.mamadou.scolaire.security.SecurityUtils;
 import com.mamadou.scolaire.service.CleConversation;
+import com.mamadou.scolaire.service.MessageAttachmentService;
 import com.mamadou.scolaire.service.MessagingEventService;
 import com.mamadou.scolaire.service.NotificationService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -29,6 +32,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -36,6 +42,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
@@ -67,6 +74,8 @@ public class MessageResource {
 
     private final MessagingEventService messagingEventService;
 
+    private final MessageAttachmentService attachmentService;
+
     public MessageResource(
         MessageRepository messageRepository,
         ConversationRepository conversationRepository,
@@ -74,7 +83,8 @@ public class MessageResource {
         ContactRepository contactRepository,
         UserRepository userRepository,
         NotificationService notificationService,
-        MessagingEventService messagingEventService
+        MessagingEventService messagingEventService,
+        MessageAttachmentService attachmentService
     ) {
         this.messageRepository = messageRepository;
         this.conversationRepository = conversationRepository;
@@ -83,6 +93,7 @@ public class MessageResource {
         this.userRepository = userRepository;
         this.notificationService = notificationService;
         this.messagingEventService = messagingEventService;
+        this.attachmentService = attachmentService;
     }
 
     // ------------------------------------------------------------------
@@ -92,6 +103,43 @@ public class MessageResource {
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream() {
         return messagingEventService.subscribe(currentLogin());
+    }
+
+    @PostMapping(value = "/attachments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<AttachmentDTO> deposerPieceJointe(
+        @RequestParam("conversationId") Long conversationId,
+        @RequestParam("file") MultipartFile fichier
+    ) {
+        String login = currentLogin();
+        participant(conversationId, login);
+        try {
+            MessageAttachment attachment = attachmentService.stocker(conversationId, login, fichier);
+            return ResponseEntity.status(HttpStatus.CREATED).body(toAttachmentDTO(attachment));
+        } catch (IllegalArgumentException exception) {
+            throw new BadRequestAlertException(exception.getMessage(), ENTITY_NAME, "piecejointeinvalide");
+        } catch (IllegalStateException exception) {
+            throw new BadRequestAlertException("Impossible d'enregistrer la piece jointe", ENTITY_NAME, "piecejointeinvalide");
+        }
+    }
+
+    @GetMapping("/attachments/{id}")
+    public ResponseEntity<Resource> telechargerPieceJointe(@PathVariable("id") Long id) {
+        try {
+            MessageAttachment attachment = attachmentService.trouverAccessible(id, currentLogin());
+            Resource resource = attachmentService.ressource(attachment);
+            ContentDisposition disposition = ContentDisposition.builder(attachmentService.estImage(attachment) ? "inline" : "attachment")
+                .filename(attachment.getNomOriginal(), StandardCharsets.UTF_8)
+                .build();
+            return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .header(HttpHeaders.CONTENT_TYPE, attachment.getTypeMime())
+                .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
+                .header("X-Content-Type-Options", "nosniff")
+                .contentLength(attachment.getTaille())
+                .body(resource);
+        } catch (IllegalArgumentException exception) {
+            throw new BadRequestAlertException(exception.getMessage(), ENTITY_NAME, "piecejointeintrouvable");
+        }
     }
 
     @GetMapping("/conversations")
@@ -198,7 +246,15 @@ public class MessageResource {
             }
         }
         String contenu = request == null || request.contenu() == null ? "" : request.contenu().trim();
-        if (contenu.isBlank()) {
+        MessageAttachment attachment = null;
+        if (request != null && request.attachmentId() != null) {
+            try {
+                attachment = attachmentService.trouverPourMessage(request.attachmentId(), id, login);
+            } catch (IllegalArgumentException exception) {
+                throw new BadRequestAlertException(exception.getMessage(), ENTITY_NAME, "piecejointeinvalide");
+            }
+        }
+        if (contenu.isBlank() && attachment == null) {
             throw new BadRequestAlertException("Le message est vide", ENTITY_NAME, "messagevide");
         }
         if (contenu.length() > MAX_CONTENU) {
@@ -215,6 +271,10 @@ public class MessageResource {
             message.setDestinataireLogin(autreParticipant(conversation, login));
         }
         message = messageRepository.save(message);
+        if (attachment != null) {
+            attachmentService.rattacher(attachment, message);
+            message.setAttachment(attachment);
+        }
         participantRepository.unhideAll(id);
         messagingEventService.publish(
             loginsParticipants(id),
@@ -559,7 +619,21 @@ public class MessageResource {
             message.getExpediteurLogin(),
             nomUtilisateur(message.getExpediteurLogin()),
             message.getContenu(),
-            message.getDateEnvoi() == null ? null : message.getDateEnvoi().toString()
+            message.getDateEnvoi() == null ? null : message.getDateEnvoi().toString(),
+            toAttachmentDTO(message.getAttachment())
+        );
+    }
+
+    private AttachmentDTO toAttachmentDTO(MessageAttachment attachment) {
+        if (attachment == null) {
+            return null;
+        }
+        return new AttachmentDTO(
+            attachment.getId(),
+            attachment.getNomOriginal(),
+            attachment.getTypeMime(),
+            attachment.getTaille(),
+            "/api/messages/attachments/" + attachment.getId()
         );
     }
 
@@ -615,8 +689,11 @@ public class MessageResource {
         String expediteurLogin,
         String expediteurNom,
         String contenu,
-        String dateEnvoi
+        String dateEnvoi,
+        AttachmentDTO attachment
     ) {}
+
+    public record AttachmentDTO(Long id, String nom, String type, long taille, String url) {}
 
     public record ConversationDTO(
         Long id,
@@ -642,7 +719,7 @@ public class MessageResource {
 
     public record GroupRequest(String nom, List<String> membres) {}
 
-    public record MessageRequest(String contenu) {}
+    public record MessageRequest(String contenu, Long attachmentId) {}
 
     public record ContactRequest(String login) {}
 }

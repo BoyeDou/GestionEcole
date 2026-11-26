@@ -27,6 +27,9 @@ public class Message implements Serializable {
     @JoinColumn(name = "conversation_id")
     private Conversation conversation;
 
+    @OneToOne(fetch = FetchType.LAZY, mappedBy = "message")
+    private MessageAttachment attachment;
+
     @NotNull
     @Size(max = 50)
     @Column(name = "expediteur_login", nullable = false, length = 50)
@@ -63,6 +66,14 @@ public class Message implements Serializable {
 
     public void setConversation(Conversation conversation) {
         this.conversation = conversation;
+    }
+
+    public MessageAttachment getAttachment() {
+        return attachment;
+    }
+
+    public void setAttachment(MessageAttachment attachment) {
+        this.attachment = attachment;
     }
 
     public String getExpediteurLogin() {

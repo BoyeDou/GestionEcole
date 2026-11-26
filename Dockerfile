@@ -39,6 +39,7 @@ RUN apt-get update \
  && mkdir -p /app/target && chown -R appuser:appuser /app
 COPY --from=backend /build/target/gestion-ecole-0.0.1-SNAPSHOT.jar /app/app.jar
 RUN chown appuser:appuser /app/app.jar
+RUN mkdir -p /app/data/attachments && chown -R appuser:appuser /app/data
 USER appuser
 ENV SPRING_PROFILES_ACTIVE=prod \
     JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+UseG1GC" \

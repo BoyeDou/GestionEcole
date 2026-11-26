@@ -39,6 +39,10 @@
     "contactRemoved": "Contact retiré.",
     "groupError": "Impossible de créer le groupe.",
     "groupCreated": "Groupe créé.",
+    "attach": "Joindre un fichier",
+    "removeAttachment": "Retirer la pièce jointe",
+    "attachmentError": "Impossible de traiter la pièce jointe.",
+    "attachmentTooLarge": "La pièce jointe dépasse 5 Mo.",
     "roles": {
       "admin": "Administrateur",
       "direction": "Direction",
