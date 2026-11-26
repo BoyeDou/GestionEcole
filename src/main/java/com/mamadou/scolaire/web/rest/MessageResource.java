@@ -14,6 +14,7 @@ import com.mamadou.scolaire.repository.UserRepository;
 import com.mamadou.scolaire.security.AuthoritiesConstants;
 import com.mamadou.scolaire.security.SecurityUtils;
 import com.mamadou.scolaire.service.CleConversation;
+import com.mamadou.scolaire.service.MessagingEventService;
 import com.mamadou.scolaire.service.NotificationService;
 import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import java.time.Instant;
@@ -29,11 +30,13 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
  * Messagerie interne : conversations directes et de groupe, contacts, demandes et blocage.
@@ -62,13 +65,16 @@ public class MessageResource {
 
     private final NotificationService notificationService;
 
+    private final MessagingEventService messagingEventService;
+
     public MessageResource(
         MessageRepository messageRepository,
         ConversationRepository conversationRepository,
         ConversationParticipantRepository participantRepository,
         ContactRepository contactRepository,
         UserRepository userRepository,
-        NotificationService notificationService
+        NotificationService notificationService,
+        MessagingEventService messagingEventService
     ) {
         this.messageRepository = messageRepository;
         this.conversationRepository = conversationRepository;
@@ -76,11 +82,17 @@ public class MessageResource {
         this.contactRepository = contactRepository;
         this.userRepository = userRepository;
         this.notificationService = notificationService;
+        this.messagingEventService = messagingEventService;
     }
 
     // ------------------------------------------------------------------
     // Conversations
     // ------------------------------------------------------------------
+
+    @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter stream() {
+        return messagingEventService.subscribe(currentLogin());
+    }
 
     @GetMapping("/conversations")
     public List<ConversationDTO> getConversations() {
@@ -118,6 +130,7 @@ public class MessageResource {
         ajouterParticipant(conversation, login);
         ajouterParticipant(conversation, autre);
         participantRepository.unhideAll(conversation.getId());
+        publierConversation(conversation);
         return ResponseEntity.ok(toConversationDTO(conversation, login));
     }
 
@@ -154,6 +167,7 @@ public class MessageResource {
         for (String membre : membres) {
             ajouterParticipant(conversation, membre);
         }
+        publierConversation(conversation);
         return ResponseEntity.status(HttpStatus.CREATED).body(toConversationDTO(conversation, login));
     }
 
@@ -202,6 +216,11 @@ public class MessageResource {
         }
         message = messageRepository.save(message);
         participantRepository.unhideAll(id);
+        messagingEventService.publish(
+            loginsParticipants(id),
+            MessagingEventService.MESSAGE,
+            new RealtimeMessageDTO(id, toMessageDTO(message))
+        );
         LOG.debug("Message {} envoye dans la conversation {}", message.getId(), id);
         return ResponseEntity.status(HttpStatus.CREATED).body(toMessageDTO(message));
     }
@@ -327,6 +346,7 @@ public class MessageResource {
             "CONTACT",
             "/messagerie"
         );
+        messagingEventService.publish(cible, MessagingEventService.CONTACTS, Map.of("login", login));
         return ResponseEntity.status(HttpStatus.CREATED).body(toContactDTO(contact));
     }
 
@@ -361,6 +381,7 @@ public class MessageResource {
             "CONTACT",
             "/messagerie"
         );
+        messagingEventService.publish(demande.getProprietaireLogin(), MessagingEventService.CONTACTS, Map.of("login", login));
         return ResponseEntity.noContent().build();
     }
 
@@ -374,6 +395,7 @@ public class MessageResource {
         demande.setStatut(Contact.DECLINED);
         demande.setDateReponse(Instant.now());
         contactRepository.save(demande);
+        messagingEventService.publish(demande.getProprietaireLogin(), MessagingEventService.CONTACTS, Map.of("login", login));
         return ResponseEntity.noContent().build();
     }
 
@@ -397,6 +419,7 @@ public class MessageResource {
         contact.setStatut(Contact.BLOCKED);
         contact.setDateReponse(Instant.now());
         contactRepository.save(contact);
+        messagingEventService.publish(cible, MessagingEventService.CONTACTS, Map.of("login", courant));
         return ResponseEntity.noContent().build();
     }
 
@@ -421,12 +444,25 @@ public class MessageResource {
                 contact.setDateReponse(Instant.now());
                 contactRepository.save(contact);
             });
+        messagingEventService.publish(List.of(courant, cible), MessagingEventService.CONTACTS, Map.of("login", courant));
         return ResponseEntity.noContent().build();
     }
 
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
+
+    private List<String> loginsParticipants(Long conversationId) {
+        return participantRepository.findByConversationId(conversationId).stream().map(ConversationParticipant::getLogin).toList();
+    }
+
+    private void publierConversation(Conversation conversation) {
+        messagingEventService.publish(
+            loginsParticipants(conversation.getId()),
+            MessagingEventService.CONVERSATION,
+            new ConversationEventDTO(conversation.getId())
+        );
+    }
 
     private String currentLogin() {
         return SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new AccessDeniedException("Utilisateur non connecte"));
@@ -595,6 +631,10 @@ public class MessageResource {
     public record ParticipantDTO(String login, String nom) {}
 
     public record RecipientDTO(String login, String nom, String role) {}
+
+    public record RealtimeMessageDTO(Long conversationId, MessageDTO message) {}
+
+    public record ConversationEventDTO(Long conversationId) {}
 
     public record ContactDTO(Long id, String login, String nom, String statut, String dateDemande) {}
 

@@ -3,10 +3,12 @@ import { FormsModule } from '@angular/forms';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
 
 import { AccountService } from 'app/core/auth/account.service';
 import { TranslateDirective } from 'app/shared/language';
 
+import { IMessagingEvent, MessagerieRealtimeService } from './messagerie-realtime.service';
 import { IContact, IConversation, IMessage, IRecipient } from './messagerie.model';
 import { MessagerieService } from './messagerie.service';
 
@@ -40,16 +42,23 @@ export default class Messagerie implements OnInit, OnDestroy {
   readonly account = inject(AccountService).account;
 
   private readonly messagerieService = inject(MessagerieService);
+  private readonly realtimeService = inject(MessagerieRealtimeService);
+  private realtimeSubscription?: Subscription;
   private intervalId: ReturnType<typeof setInterval> | null = null;
 
   ngOnInit(): void {
     this.loadConversations(true);
     this.loadContacts();
     this.loadRequests();
-    this.intervalId = setInterval(() => this.refresh(), 3000);
+    this.realtimeSubscription = this.realtimeService.events$.subscribe(event => this.onRealtimeEvent(event));
+    this.realtimeService.start();
+    // Filet de securite si le flux temps reel est interrompu par un proxy.
+    this.intervalId = setInterval(() => this.refresh(), 30000);
   }
 
   ngOnDestroy(): void {
+    this.realtimeSubscription?.unsubscribe();
+    this.realtimeService.stop();
     if (this.intervalId) {
       clearInterval(this.intervalId);
     }
@@ -106,6 +115,35 @@ export default class Messagerie implements OnInit, OnDestroy {
         next: messages => this.messages.set(messages),
         error: () => undefined,
       });
+    }
+  }
+
+  onRealtimeEvent(event: IMessagingEvent): void {
+    if (event.type === 'MESSAGE') {
+      const payload = event.payload as { conversationId?: number; message?: IMessage } | null;
+      if (!payload?.conversationId || !payload.message) {
+        return;
+      }
+      const conversationId = payload.conversationId;
+      const message = payload.message;
+      if (this.selectedConversation()?.id === conversationId) {
+        this.messages.update(messages => (messages.some(item => item.id === message.id) ? messages : [...messages, message]));
+        this.messagerieService.markRead(conversationId).subscribe({
+          next: () => this.loadConversations(),
+          error: () => this.loadConversations(),
+        });
+      } else {
+        this.loadConversations();
+      }
+      return;
+    }
+    if (event.type === 'CONVERSATION') {
+      this.loadConversations();
+      return;
+    }
+    if (event.type === 'CONTACTS') {
+      this.loadContacts();
+      this.loadRequests();
     }
   }
 
@@ -279,14 +317,6 @@ export default class Messagerie implements OnInit, OnDestroy {
     return this.memberNoms()[login] ?? login;
   }
 
-  private nomConnu(login: string): string {
-    return (
-      this.contacts().find(contact => contact.login === login)?.nom ??
-      this.recipients().find(recipient => recipient.login === login)?.nom ??
-      login
-    );
-  }
-
   isGroupMember(login: string): boolean {
     return this.groupMembers().includes(login);
   }
@@ -300,7 +330,7 @@ export default class Messagerie implements OnInit, OnDestroy {
   }
 
   roleLabel(role?: string | null): string {
-    const keys: Record<string, string> = {
+    const keys: Partial<Record<string, string>> = {
       ROLE_ADMIN: 'messagerie.roles.admin',
       ROLE_DIRECTION: 'messagerie.roles.direction',
       ROLE_PROFESSEUR: 'messagerie.roles.enseignant',
@@ -357,7 +387,15 @@ export default class Messagerie implements OnInit, OnDestroy {
       .split(/\s+/)
       .filter(part => part.length > 0)
       .slice(0, 2)
-      .map(part => part[0]?.toUpperCase() ?? '')
+      .map(part => part.charAt(0).toUpperCase())
       .join('');
+  }
+
+  private nomConnu(login: string): string {
+    return (
+      this.contacts().find(contact => contact.login === login)?.nom ??
+      this.recipients().find(recipient => recipient.login === login)?.nom ??
+      login
+    );
   }
 }

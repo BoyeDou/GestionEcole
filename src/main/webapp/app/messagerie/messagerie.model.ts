@@ -14,7 +14,7 @@ export interface IMessage {
 
 export interface IConversation {
   id: number;
-  type: 'DIRECT' | 'GROUP' | string;
+  type: string;
   nom: string;
   participants: IParticipant[];
   lastMessage?: string | null;

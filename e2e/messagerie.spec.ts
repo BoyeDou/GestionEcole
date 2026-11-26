@@ -30,6 +30,40 @@ test.describe('Messagerie', () => {
     await expect(page.locator('[data-cy="messageThread"]')).toContainText(texte);
   });
 
+  test('les messages arrivent en temps réel sans rechargement', async ({ browser }) => {
+    const contexteA = await browser.newContext();
+    const contexteB = await browser.newContext();
+    const pageA = await contexteA.newPage();
+    const pageB = await contexteB.newPage();
+    try {
+      await login(pageA, 'admin', 'admin');
+      await login(pageB, 'admin', 'admin');
+      await pageA.goto('/messagerie');
+      await pageB.goto('/messagerie');
+
+      for (const page of [pageA, pageB]) {
+        await page.locator('[data-cy="recipientSearch"]').fill('Direction');
+        const destinataire = page.locator('[data-cy="recipientList"] .list-group-item', { hasText: 'Direction' }).first();
+        await expect(destinataire).toBeVisible();
+        await destinataire.locator('[data-cy="startConversation"]').click();
+      }
+
+      // Laisse le temps aux deux flux SSE de s'ouvrir.
+      await pageB.waitForTimeout(1000);
+
+      const texte = `Temps reel ${Date.now()}`;
+      await pageA.locator('[data-cy="messageInput"]').fill(texte);
+      await pageA.locator('[data-cy="sendMessage"]').click();
+
+      await expect(pageA.locator('[data-cy="messageThread"]')).toContainText(texte);
+      // B reçoit le message sans rechargement de page.
+      await expect(pageB.locator('[data-cy="messageThread"]')).toContainText(texte, { timeout: 10000 });
+    } finally {
+      await contexteA.close();
+      await contexteB.close();
+    }
+  });
+
   test("l'administrateur crée un groupe de discussion", async ({ page }) => {
     await login(page, 'admin', 'admin');
     await page.goto('/messagerie');

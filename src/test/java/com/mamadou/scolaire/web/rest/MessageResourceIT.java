@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -178,6 +179,17 @@ class MessageResourceIT {
             .andExpect(jsonPath("$[*].nom", hasItem("Moussa Destinataire")))
             .andExpect(jsonPath("$[*].login", hasItem(RECIPIENT)))
             .andExpect(jsonPath("$[*].role", hasItem(AuthoritiesConstants.PROFESSEUR)));
+    }
+
+    @Test
+    @WithMockUser(username = SENDER, authorities = { "ROLE_PROFESSEUR" })
+    void shouldOpenRealtimeStream() throws Exception {
+        restMessageMockMvc.perform(get("/api/messages/stream")).andExpect(status().isOk()).andExpect(request().asyncStarted());
+    }
+
+    @Test
+    void shouldRejectRealtimeStreamWithoutAuthentication() throws Exception {
+        restMessageMockMvc.perform(get("/api/messages/stream")).andExpect(status().isUnauthorized());
     }
 
     private long createDirect(String destinataire) throws Exception {

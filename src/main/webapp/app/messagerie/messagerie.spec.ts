@@ -4,18 +4,20 @@ import { TestBed } from '@angular/core/testing';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faBan, faEnvelope, faPaperPlane, faPlus, faTimes, faTrashAlt, faUserPlus, faUsers } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vitest } from 'vitest';
 
 import { AccountService } from 'app/core/auth/account.service';
 
 import Messagerie from './messagerie';
+import { IMessagingEvent, MessagerieRealtimeService } from './messagerie-realtime.service';
 import { MessagerieService } from './messagerie.service';
 
 vitest.useFakeTimers();
 
 describe('Messagerie Component', () => {
   let comp: Messagerie;
+  let realtimeEvents: Subject<IMessagingEvent>;
   const conversation = {
     id: 1,
     type: 'DIRECT',
@@ -59,10 +61,18 @@ describe('Messagerie Component', () => {
   };
 
   beforeEach(async () => {
+    realtimeEvents = new Subject<IMessagingEvent>();
+    const realtime = {
+      events$: realtimeEvents.asObservable(),
+      start: vitest.fn(),
+      stop: vitest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [Messagerie, TranslateModule.forRoot()],
       providers: [
         { provide: MessagerieService, useValue: service },
+        { provide: MessagerieRealtimeService, useValue: realtime },
         { provide: AccountService, useValue: { account: signal({ login: 'admin' }) } },
       ],
     }).compileComponents();
@@ -90,6 +100,15 @@ describe('Messagerie Component', () => {
     comp.send();
 
     expect(comp.draft()).toBe('');
+  });
+
+  it('should append a message received in realtime on the open conversation', () => {
+    const recu = { ...message, id: 99, contenu: 'Message temps reel' };
+
+    realtimeEvents.next({ type: 'MESSAGE', payload: { conversationId: 1, message: recu } });
+
+    expect(comp.messages().some(item => item.id === 99)).toBe(true);
+    expect(comp.messages().at(-1)?.contenu).toBe('Message temps reel');
   });
 
   it('should search recipients by name', () => {
