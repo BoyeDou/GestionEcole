@@ -25,7 +25,8 @@
       "DELETE": "Deletion",
       "ARCHIVE": "Archiving",
       "RESTORE": "Restoration",
-      "CANCEL": "Cancellation"
+      "CANCEL": "Cancellation",
+      "QR_VERIFICATION": "QR verification"
     },
     "entities": {
       "ELEVE": "Student",
@@ -33,7 +34,9 @@
       "NOTE": "Grade",
       "UTILISATEUR": "User",
       "PARENT": "Parent",
-      "BULLETIN": "Report card"
+      "BULLETIN": "Report card",
+      "RECU": "Receipt",
+      "INCONNU": "Unknown"
     },
     "empty": "No audit event.",
     "error": "Unable to load the audit log.",

@@ -34,10 +34,15 @@ public class AuditService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void record(String action, String entityType, Object entityId, String details) {
+        recordAs(SecurityUtils.getCurrentUserLogin().orElse("system"), action, entityType, entityId, details);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void recordAs(String login, String action, String entityType, Object entityId, String details) {
         try {
             AuditEvent event = new AuditEvent();
             event.setEventDate(Instant.now());
-            event.setLogin(SecurityUtils.getCurrentUserLogin().orElse("system"));
+            event.setLogin(login);
             event.setAction(action);
             event.setEntityType(entityType);
             event.setEntityId(entityId == null ? null : entityId.toString());

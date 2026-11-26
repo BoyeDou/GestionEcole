@@ -4,8 +4,13 @@ import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.domain.Paiement;
 import com.mamadou.scolaire.repository.EleveRepository;
 import com.mamadou.scolaire.repository.PaiementRepository;
+import com.mamadou.scolaire.service.AuditService;
 import com.mamadou.scolaire.service.VerificationTokenService;
+import jakarta.servlet.http.HttpServletRequest;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Instant;
+import java.util.HexFormat;
 import java.util.Optional;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +18,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
  * Verification publique des recus et bulletins a partir du QR code.
@@ -31,14 +38,18 @@ public class PublicVerificationResource {
 
     private final EleveRepository eleveRepository;
 
+    private final AuditService auditService;
+
     public PublicVerificationResource(
         VerificationTokenService tokenService,
         PaiementRepository paiementRepository,
-        EleveRepository eleveRepository
+        EleveRepository eleveRepository,
+        AuditService auditService
     ) {
         this.tokenService = tokenService;
         this.paiementRepository = paiementRepository;
         this.eleveRepository = eleveRepository;
+        this.auditService = auditService;
     }
 
     @GetMapping("/{token}")
@@ -46,30 +57,35 @@ public class PublicVerificationResource {
         Optional<String> contenu = tokenService.verifier(token);
         String valeurJeton = contenu.orElse(null);
         if (valeurJeton == null) {
+            auditer("INCONNU", "inconnu", "INVALIDE", token, "signature");
             return ResponseEntity.notFound().build();
         }
         String[] parties = valeurJeton.split("\\|", -1);
         try {
             if (parties.length == 2 && "RECU".equals(parties[0])) {
-                return verifierRecu(Long.valueOf(parties[1]));
+                return verifierRecu(Long.valueOf(parties[1]), token);
             }
             if (parties.length == 4 && "BULLETIN".equals(parties[0])) {
-                return verifierBulletin(Long.valueOf(parties[1]), Integer.valueOf(parties[2]), parties[3]);
+                return verifierBulletin(Long.valueOf(parties[1]), Integer.valueOf(parties[2]), parties[3], token);
             }
         } catch (NumberFormatException exception) {
+            auditer("INCONNU", "inconnu", "INVALIDE", token, "format");
             return ResponseEntity.notFound().build();
         }
+        auditer("INCONNU", "inconnu", "INVALIDE", token, "type");
         return ResponseEntity.notFound().build();
     }
 
-    private ResponseEntity<VerificationDTO> verifierRecu(Long id) {
+    private ResponseEntity<VerificationDTO> verifierRecu(Long id, String token) {
         Optional<Paiement> paiement = paiementRepository.findOneWithEagerRelationships(id);
         Paiement valeur = paiement.orElse(null);
         if (valeur == null) {
+            auditer("RECU", "paiement." + id, "INTROUVABLE", token, null);
             return ResponseEntity.notFound().build();
         }
         Eleve eleve = valeur.getEleve();
         boolean annule = valeur.isAnnule();
+        auditer("RECU", "paiement." + id, annule ? "ANNULE" : "VALIDE", token, null);
         return ResponseEntity.ok(
             new VerificationDTO(
                 "RECU",
@@ -88,13 +104,16 @@ public class PublicVerificationResource {
         );
     }
 
-    private ResponseEntity<VerificationDTO> verifierBulletin(Long eleveId, Integer semestre, String moyenne) {
+    private ResponseEntity<VerificationDTO> verifierBulletin(Long eleveId, Integer semestre, String moyenne, String token) {
         Optional<Eleve> eleve = eleveRepository.findById(eleveId);
         Eleve valeurEleve = eleve.orElse(null);
+        String reference = "eleve." + eleveId + ".S" + semestre;
         if (valeurEleve == null) {
+            auditer("BULLETIN", reference, "INTROUVABLE", token, null);
             return ResponseEntity.notFound().build();
         }
         Double valeurMoyenne = moyenne == null || moyenne.isBlank() ? null : Double.valueOf(moyenne);
+        auditer("BULLETIN", reference, "VALIDE", token, null);
         return ResponseEntity.ok(
             new VerificationDTO(
                 "BULLETIN",
@@ -119,6 +138,41 @@ public class PublicVerificationResource {
         }
         String nom = ((eleve.getPrenom() == null ? "" : eleve.getPrenom() + " ") + (eleve.getNom() == null ? "" : eleve.getNom())).trim();
         return nom.isBlank() ? eleve.getMatricule() : nom;
+    }
+
+    private void auditer(String type, String reference, String resultat, String token, String raison) {
+        String details = "resultat=" + resultat + "; tokenHash=" + hashToken(token);
+        if (raison != null) {
+            details += "; raison=" + raison;
+        }
+        HttpServletRequest request = requeteCourante();
+        if (request != null) {
+            String userAgent = request.getHeader("User-Agent");
+            if (userAgent != null && !userAgent.isBlank()) {
+                details += "; userAgent=" + tronquer(userAgent, 300);
+            }
+        }
+        auditService.recordAs("public", "QR_VERIFICATION", type, reference, details);
+    }
+
+    private HttpServletRequest requeteCourante() {
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
+            return attributes.getRequest();
+        }
+        return null;
+    }
+
+    private String hashToken(String token) {
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest((token == null ? "" : token).getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch (Exception exception) {
+            return "indisponible";
+        }
+    }
+
+    private String tronquer(String valeur, int longueur) {
+        return valeur.length() <= longueur ? valeur : valeur.substring(0, longueur);
     }
 
     public record VerificationDTO(

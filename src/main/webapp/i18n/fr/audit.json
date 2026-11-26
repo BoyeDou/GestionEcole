@@ -25,7 +25,8 @@
       "DELETE": "Suppression",
       "ARCHIVE": "Archivage",
       "RESTORE": "Restauration",
-      "CANCEL": "Annulation"
+      "CANCEL": "Annulation",
+      "QR_VERIFICATION": "Vérification QR"
     },
     "entities": {
       "ELEVE": "Élève",
@@ -33,7 +34,9 @@
       "NOTE": "Note",
       "UTILISATEUR": "Utilisateur",
       "PARENT": "Parent",
-      "BULLETIN": "Bulletin"
+      "BULLETIN": "Bulletin",
+      "RECU": "Reçu",
+      "INCONNU": "Inconnu"
     },
     "empty": "Aucun événement d'audit.",
     "error": "Impossible de charger le journal d'audit.",

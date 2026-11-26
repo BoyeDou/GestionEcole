@@ -1,12 +1,15 @@
 package com.mamadou.scolaire.web.rest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.mamadou.scolaire.IntegrationTest;
+import com.mamadou.scolaire.domain.AuditEvent;
 import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.domain.Paiement;
+import com.mamadou.scolaire.repository.AuditEventRepository;
 import com.mamadou.scolaire.repository.EleveRepository;
 import com.mamadou.scolaire.repository.PaiementRepository;
 import com.mamadou.scolaire.service.VerificationTokenService;
@@ -15,6 +18,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +40,9 @@ class PublicVerificationResourceIT {
     @Autowired
     private EleveRepository eleveRepository;
 
+    @Autowired
+    private AuditEventRepository auditEventRepository;
+
     @Test
     void devraitVerifierUnRecuSansAuthentification() throws Exception {
         Paiement paiement = creerPaiement(false);
@@ -47,6 +55,11 @@ class PublicVerificationResourceIT {
             .andExpect(jsonPath("$.valide").value(true))
             .andExpect(jsonPath("$.statut").value("VALIDE"))
             .andExpect(jsonPath("$.montant").value(1000.0));
+
+        Page<AuditEvent> evenements = auditEventRepository.search("public", "QR_VERIFICATION", "RECU", PageRequest.of(0, 20));
+        assertThat(evenements.getContent()).anyMatch(
+            evenement -> evenement.getDetails().contains("resultat=VALIDE") && evenement.getDetails().contains("tokenHash=")
+        );
     }
 
     @Test
@@ -82,6 +95,9 @@ class PublicVerificationResourceIT {
     @Test
     void devraitRefuserUnJetonInvalide() throws Exception {
         restMockMvc.perform(get("/api/public/verification/jeton.invalide")).andExpect(status().isNotFound());
+
+        Page<AuditEvent> evenements = auditEventRepository.search("public", "QR_VERIFICATION", "INCONNU", PageRequest.of(0, 20));
+        assertThat(evenements.getContent()).anyMatch(evenement -> evenement.getDetails().contains("resultat=INVALIDE"));
     }
 
     private Paiement creerPaiement(boolean annule) {

@@ -105,6 +105,8 @@ export default class Audit implements OnInit {
         return 'bg-secondary';
       case 'RESTORE':
         return 'bg-info';
+      case 'QR_VERIFICATION':
+        return 'bg-warning';
       default:
         return 'bg-dark';
     }
