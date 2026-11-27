@@ -113,7 +113,7 @@ class MessageResourceIT {
         restMessageMockMvc
             .perform(get("/api/messages/conversations/" + conversationId))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$[*].contenu", hasItem("Message non lu")));
+            .andExpect(jsonPath("$.messages[*].contenu", hasItem("Message non lu")));
 
         restMessageMockMvc.perform(get("/api/messages/unread-count")).andExpect(status().isOk()).andExpect(jsonPath("$.count").value(0));
     }
@@ -261,6 +261,56 @@ class MessageResourceIT {
         restMessageMockMvc
             .perform(multipart("/api/messages/attachments").file(fichier).param("conversationId", String.valueOf(conversationId)))
             .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(username = SENDER, authorities = { "ROLE_PROFESSEUR" })
+    void shouldPaginateConversationMessages() throws Exception {
+        long conversationId = createDirect(RECIPIENT);
+        Conversation conversation = conversationRepository.findById(conversationId).orElseThrow();
+        for (int i = 1; i <= 5; i++) {
+            Message message = new Message();
+            message.setConversation(conversation);
+            message.setExpediteurLogin(SENDER);
+            message.setDestinataireLogin(RECIPIENT);
+            message.setContenu("Pagine " + i);
+            message.setDateEnvoi(Instant.now().plusSeconds(i));
+            message.setLu(false);
+            messageRepository.saveAndFlush(message);
+        }
+
+        String premiere = restMessageMockMvc
+            .perform(get("/api/messages/conversations/" + conversationId).param("size", "2"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages.length()").value(2))
+            .andExpect(jsonPath("$.hasMore").value(true))
+            .andExpect(jsonPath("$.messages[0].contenu").value("Pagine 4"))
+            .andExpect(jsonPath("$.messages[1].contenu").value("Pagine 5"))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+        long plusAncien = om.readTree(premiere).get("messages").get(0).get("id").asLong();
+
+        String deuxieme = restMessageMockMvc
+            .perform(get("/api/messages/conversations/" + conversationId).param("size", "2").param("before", String.valueOf(plusAncien)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages.length()").value(2))
+            .andExpect(jsonPath("$.hasMore").value(true))
+            .andExpect(jsonPath("$.messages[0].contenu").value("Pagine 2"))
+            .andExpect(jsonPath("$.messages[1].contenu").value("Pagine 3"))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+        long encorePlusAncien = om.readTree(deuxieme).get("messages").get(0).get("id").asLong();
+
+        restMessageMockMvc
+            .perform(
+                get("/api/messages/conversations/" + conversationId).param("size", "2").param("before", String.valueOf(encorePlusAncien))
+            )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages.length()").value(1))
+            .andExpect(jsonPath("$.hasMore").value(false))
+            .andExpect(jsonPath("$.messages[0].contenu").value("Pagine 1"));
     }
 
     @Test

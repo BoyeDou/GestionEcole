@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 
-import { IAttachment, IContact, IConversation, IMessage, IRecipient } from './messagerie.model';
+import { IAttachment, IContact, IConversation, IMessage, IMessagePage, IRecipient } from './messagerie.model';
 
 @Injectable({ providedIn: 'root' })
 export class MessagerieService {
@@ -25,8 +25,12 @@ export class MessagerieService {
     return this.http.post<IConversation>(`${this.resourceUrl}/conversations/group`, { nom, membres });
   }
 
-  conversation(id: number): Observable<IMessage[]> {
-    return this.http.get<IMessage[]>(`${this.resourceUrl}/conversations/${id}`);
+  conversation(id: number, before?: number, size = 30): Observable<IMessagePage> {
+    const params: Record<string, string> = { size: String(size) };
+    if (before) {
+      params['before'] = String(before);
+    }
+    return this.http.get<IMessagePage>(`${this.resourceUrl}/conversations/${id}`, { params });
   }
 
   send(conversationId: number, contenu: string, attachmentId?: number | null): Observable<IMessage> {

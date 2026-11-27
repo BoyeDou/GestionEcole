@@ -29,6 +29,8 @@ export default class Messagerie implements OnInit, OnDestroy {
   readonly draft = signal('');
   readonly recipientQuery = signal('');
   readonly loading = signal(false);
+  readonly loadingOlder = signal(false);
+  readonly hasMoreOlder = signal(false);
   readonly sending = signal(false);
   readonly error = signal(false);
   readonly feedback = signal<string | null>(null);
@@ -74,10 +76,9 @@ export default class Messagerie implements OnInit, OnDestroy {
         this.conversations.set(conversations);
         const selected = this.selectedConversation();
         if (selected) {
-          const updated = conversations.find(conversation => conversation.id === selected.id) ?? null;
-          this.selectedConversation.set(updated);
-          if (!updated) {
-            this.messages.set([]);
+          const updated = conversations.find(conversation => conversation.id === selected.id);
+          if (updated) {
+            this.selectedConversation.set(updated);
           }
         } else if (selectFirst && conversations.length > 0) {
           this.selectConversation(conversations[0]);
@@ -99,9 +100,10 @@ export default class Messagerie implements OnInit, OnDestroy {
     }
     this.loading.set(true);
     this.messagerieService.conversation(conversation.id).subscribe({
-      next: messages => {
-        this.messages.set(messages);
-        this.loadAttachmentUrls(messages);
+      next: page => {
+        this.messages.set(page.messages);
+        this.hasMoreOlder.set(page.hasMore);
+        this.loadAttachmentUrls(page.messages);
         this.loading.set(false);
         this.loadConversations();
       },
@@ -112,14 +114,36 @@ export default class Messagerie implements OnInit, OnDestroy {
     });
   }
 
+  loadOlder(): void {
+    const conversation = this.selectedConversation();
+    if (!conversation || this.messages().length === 0 || !this.hasMoreOlder() || this.loadingOlder()) {
+      return;
+    }
+    const plusAncien = this.messages()[0];
+    this.loadingOlder.set(true);
+    this.messagerieService.conversation(conversation.id, plusAncien.id).subscribe({
+      next: page => {
+        this.messages.update(messages => [...page.messages, ...messages]);
+        this.hasMoreOlder.set(page.hasMore);
+        this.loadAttachmentUrls(page.messages);
+        this.loadingOlder.set(false);
+      },
+      error: () => this.loadingOlder.set(false),
+    });
+  }
+
   refresh(): void {
     this.loadConversations();
     const conversation = this.selectedConversation();
     if (conversation) {
       this.messagerieService.conversation(conversation.id).subscribe({
-        next: messages => {
-          this.messages.set(messages);
-          this.loadAttachmentUrls(messages);
+        next: page => {
+          this.messages.update(messages => {
+            const fusion = new Map<number, IMessage>();
+            [...messages, ...page.messages].forEach(message => fusion.set(message.id, message));
+            return [...fusion.values()].sort((a, b) => a.id - b.id);
+          });
+          this.loadAttachmentUrls(page.messages);
         },
         error: () => undefined,
       });
@@ -467,7 +491,7 @@ export default class Messagerie implements OnInit, OnDestroy {
           input.value = '';
         }
         this.sending.set(false);
-        this.loadMessages();
+        this.refresh();
       },
       error: () => {
         this.sending.set(false);

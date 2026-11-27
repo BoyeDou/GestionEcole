@@ -10,6 +10,8 @@
     "selectConversation": "Sélectionnez une conversation ou recherchez un utilisateur pour commencer.",
     "loading": "Chargement des messages…",
     "noMessage": "Aucun message. Écrivez le premier.",
+    "loadOlder": "Charger les messages précédents",
+    "loadingOlder": "Chargement…",
     "messagePlaceholder": "Votre message…",
     "send": "Envoyer",
     "error": "Une erreur est survenue lors du chargement de la messagerie.",

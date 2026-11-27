@@ -21,6 +21,11 @@ export interface IMessage {
   attachment?: IAttachment | null;
 }
 
+export interface IMessagePage {
+  messages: IMessage[];
+  hasMore: boolean;
+}
+
 export interface IConversation {
   id: number;
   type: string;

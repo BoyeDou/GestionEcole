@@ -22,6 +22,7 @@ import com.mamadou.scolaire.web.rest.errors.BadRequestAlertException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -33,6 +34,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -220,16 +222,23 @@ public class MessageResource {
     }
 
     @GetMapping("/conversations/{id}")
-    public List<MessageDTO> getConversation(@PathVariable("id") Long id) {
+    public ResponseEntity<MessagePageDTO> getConversation(
+        @PathVariable("id") Long id,
+        @RequestParam(name = "before", required = false) Long before,
+        @RequestParam(name = "size", required = false, defaultValue = "30") int size
+    ) {
         String login = currentLogin();
         participant(id, login);
-        List<MessageDTO> messages = messageRepository
-            .findByConversationIdOrderByDateEnvoiAscIdAsc(id)
-            .stream()
-            .map(this::toMessageDTO)
-            .toList();
+        int taille = Math.min(Math.max(size, 1), 100);
+        List<Message> page = new ArrayList<>(messageRepository.findPageForConversation(id, before, PageRequest.of(0, taille + 1)));
+        boolean hasMore = page.size() > taille;
+        if (hasMore) {
+            page = page.subList(0, taille);
+        }
+        List<MessageDTO> messages = page.stream().map(this::toMessageDTO).collect(Collectors.toCollection(ArrayList::new));
+        Collections.reverse(messages);
         participantRepository.markRead(id, login, Instant.now());
-        return messages;
+        return ResponseEntity.ok(new MessagePageDTO(messages, hasMore));
     }
 
     @PostMapping("/conversations/{id}/messages")
@@ -316,21 +325,10 @@ public class MessageResource {
     @GetMapping("/recipients")
     public List<RecipientDTO> getRecipients(@RequestParam(name = "q", required = false, defaultValue = "") String q) {
         String courant = currentLogin();
-        String terme = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
+        String terme = q == null ? "" : q.trim();
         return userRepository
-            .findAll()
+            .searchRecipients(courant, terme, PageRequest.of(0, 50))
             .stream()
-            .filter(User::isActivated)
-            .filter(user -> !courant.equals(user.getLogin()))
-            .filter(user -> {
-                if (terme.isEmpty()) {
-                    return true;
-                }
-                String nom = nomUtilisateur(user);
-                return nom.toLowerCase(Locale.ROOT).contains(terme) || user.getLogin().toLowerCase(Locale.ROOT).contains(terme);
-            })
-            .sorted((a, b) -> nomUtilisateur(a).compareToIgnoreCase(nomUtilisateur(b)))
-            .limit(50)
             .map(user -> new RecipientDTO(user.getLogin(), nomUtilisateur(user), roleUtilisateur(user)))
             .toList();
     }
@@ -694,6 +692,8 @@ public class MessageResource {
     ) {}
 
     public record AttachmentDTO(Long id, String nom, String type, long taille, String url) {}
+
+    public record MessagePageDTO(List<MessageDTO> messages, boolean hasMore) {}
 
     public record ConversationDTO(
         Long id,

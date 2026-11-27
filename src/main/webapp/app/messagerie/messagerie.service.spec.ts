@@ -30,6 +30,22 @@ describe('MessagerieService', () => {
     expect(count).toBe(1);
   });
 
+  it('should load a page of messages with a cursor', () => {
+    let hasMore = false;
+    service.conversation(4, 10, 30).subscribe(page => (hasMore = page.hasMore));
+
+    const req = httpMock.expectOne(request => request.url.endsWith('/conversations/4'));
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.get('before')).toBe('10');
+    expect(req.request.params.get('size')).toBe('30');
+    req.flush({
+      messages: [{ id: 10, conversationId: 4, expediteurLogin: 'admin', expediteurNom: 'Admin', contenu: 'Ancien' }],
+      hasMore: true,
+    });
+
+    expect(hasMore).toBe(true);
+  });
+
   it('should send a message in a conversation', () => {
     let sent = false;
     service.send(4, 'Bonjour').subscribe(() => (sent = true));

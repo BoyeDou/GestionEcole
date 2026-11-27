@@ -276,6 +276,19 @@
           </button>
         </header>
         <div class="card-body messagerie__messages" data-cy="messageThread">
+          @if (hasMoreOlder()) {
+            <div class="text-center mb-2">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                data-cy="loadOlderMessages"
+                [disabled]="loadingOlder()"
+                (click)="loadOlder()"
+              >
+                {{ (loadingOlder() ? 'messagerie.loadingOlder' : 'messagerie.loadOlder') | translate }}
+              </button>
+            </div>
+          }
           @if (loading()) {
             <p class="text-muted" jhiTranslate="messagerie.loading">Chargement des messages…</p>
           }

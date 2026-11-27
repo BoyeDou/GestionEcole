@@ -52,7 +52,7 @@ describe('Messagerie Component', () => {
 
   const service = {
     conversations: () => of([conversation]),
-    conversation: () => of([message]),
+    conversation: vitest.fn(() => of({ messages: [message], hasMore: false })),
     send: () => of(message),
     uploadAttachment: () => of({ id: 9, nom: 'note.txt', type: 'text/plain', taille: 6, url: '/api/messages/attachments/9' }),
     downloadAttachment: () => of(new Blob(['preuve'])),
@@ -105,6 +105,17 @@ describe('Messagerie Component', () => {
     expect(comp.contacts().length).toBe(1);
     expect(comp.incomingRequests().length).toBe(1);
     expect(comp.unreadTotal()).toBe(1);
+  });
+
+  it('should load older messages with the cursor', () => {
+    const ancien = { ...message, id: 0, contenu: 'Message ancien' };
+    service.conversation.mockReturnValueOnce(of({ messages: [ancien], hasMore: false }));
+    comp.hasMoreOlder.set(true);
+
+    comp.loadOlder();
+
+    expect(comp.messages()[0].contenu).toBe('Message ancien');
+    expect(comp.hasMoreOlder()).toBe(false);
   });
 
   it('should send the draft message', () => {

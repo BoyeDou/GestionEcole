@@ -4,6 +4,7 @@ import com.mamadou.scolaire.domain.Message;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -17,7 +18,14 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface MessageRepository extends JpaRepository<Message, Long> {
     @EntityGraph(attributePaths = "attachment")
-    List<Message> findByConversationIdOrderByDateEnvoiAscIdAsc(Long conversationId);
+    @Query(
+        "select message from Message message where message.conversation.id = :conversationId and (:beforeId is null or message.id < :beforeId) order by message.id desc"
+    )
+    List<Message> findPageForConversation(
+        @Param("conversationId") Long conversationId,
+        @Param("beforeId") Long beforeId,
+        Pageable pageable
+    );
 
     Optional<Message> findFirstByConversationIdOrderByDateEnvoiDescIdDesc(Long conversationId);
 

@@ -10,6 +10,8 @@
     "selectConversation": "Select a conversation or search for a user to start.",
     "loading": "Loading messages…",
     "noMessage": "No message. Write the first one.",
+    "loadOlder": "Load earlier messages",
+    "loadingOlder": "Loading…",
     "messagePlaceholder": "Your message…",
     "send": "Send",
     "error": "An error occurred while loading the messaging page.",

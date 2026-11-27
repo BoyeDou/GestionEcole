@@ -8,6 +8,8 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -40,4 +42,17 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findOneWithAuthoritiesByEmailIgnoreCase(String email);
 
     Page<User> findAllByIdNotNullAndActivatedIsTrue(Pageable pageable);
+
+    /**
+     * Recherche les destinataires actifs par nom ou identifiant, cote base.
+     */
+    @Query(
+        "select user from User user where user.activated = true and user.login <> :login and (" +
+            ":q = '' or lower(user.login) like lower(concat('%', :q, '%')) or " +
+            "lower(coalesce(user.firstName, '')) like lower(concat('%', :q, '%')) or " +
+            "lower(coalesce(user.lastName, '')) like lower(concat('%', :q, '%')) or " +
+            "lower(concat(coalesce(user.firstName, ''), ' ', coalesce(user.lastName, ''))) like lower(concat('%', :q, '%'))) " +
+            "order by user.lastName asc, user.firstName asc, user.login asc"
+    )
+    List<User> searchRecipients(@Param("login") String login, @Param("q") String q, Pageable pageable);
 }
