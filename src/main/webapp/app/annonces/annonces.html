@@ -1,0 +1,175 @@
+<div class="annonces container py-4">
+  <div class="d-flex justify-content-between align-items-start mb-4 gap-3">
+    <div>
+      <h1 class="h3 mb-1" jhiTranslate="annonces.title">Annonces</h1>
+      <p class="text-muted mb-0" jhiTranslate="annonces.subtitle">Tableau d'affichage de l'établissement.</p>
+    </div>
+    @if (canManage()) {
+      <button type="button" class="btn btn-primary" data-cy="newAnnonce" (click)="openCreate()">
+        <span jhiTranslate="annonces.new">Nouvelle annonce</span>
+      </button>
+    }
+  </div>
+
+  @if (feedback()) {
+    <div class="alert alert-success" role="status" data-cy="annoncesFeedback">{{ feedback() | translate }}</div>
+  }
+
+  @if (showForm()) {
+    <div class="card mb-4 annonces__form" data-cy="annonceForm">
+      <div class="card-body">
+        <h2 class="h5 mb-3">
+          {{ (editingId() ? 'annonces.editTitle' : 'annonces.newTitle') | translate }}
+        </h2>
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label" for="annonce-titre" jhiTranslate="annonces.titleLabel">Titre</label>
+            <input
+              id="annonce-titre"
+              class="form-control"
+              type="text"
+              maxlength="150"
+              data-cy="annonceTitre"
+              [ngModel]="titre()"
+              (ngModelChange)="titre.set($event)"
+            />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="annonce-expiration" jhiTranslate="annonces.expirationLabel">Expiration</label>
+            <input
+              id="annonce-expiration"
+              class="form-control"
+              type="date"
+              data-cy="annonceExpiration"
+              [ngModel]="expiration()"
+              (ngModelChange)="expiration.set($event)"
+            />
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="annonce-contenu" jhiTranslate="annonces.contentLabel">Contenu</label>
+            <textarea
+              id="annonce-contenu"
+              class="form-control"
+              rows="4"
+              maxlength="4000"
+              data-cy="annonceContenu"
+              [ngModel]="contenu()"
+              (ngModelChange)="contenu.set($event)"
+            ></textarea>
+          </div>
+          <div class="col-md-6">
+            <span class="form-label d-block" jhiTranslate="annonces.rolesLabel">Rôles ciblés</span>
+            <div class="d-flex flex-wrap gap-3">
+              @for (role of roleOptions; track role) {
+                <label class="form-check form-check-inline mb-0">
+                  <input class="form-check-input" type="checkbox" [checked]="isRoleSelected(role)" (change)="toggleRole(role)" />
+                  <span class="form-check-label">{{ roleKey(role) | translate }}</span>
+                </label>
+              }
+            </div>
+            <div class="form-text" jhiTranslate="annonces.rolesHint">Aucun rôle sélectionné : tous les rôles.</div>
+          </div>
+          <div class="col-md-6">
+            <span class="form-label d-block" jhiTranslate="annonces.classesLabel">Classes ciblées</span>
+            @if (classes().length > 0) {
+              <div class="annonces__classes border rounded p-2">
+                @for (classe of classes(); track classe.id) {
+                  <label class="form-check d-block mb-1">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      [checked]="isClasseSelected(classe.id)"
+                      (change)="toggleClasse(classe.id)"
+                    />
+                    <span class="form-check-label">{{ classe.nomclasse }}</span>
+                  </label>
+                }
+              </div>
+            } @else {
+              <p class="text-muted small mb-0" jhiTranslate="annonces.classesHint">Aucune classe disponible.</p>
+            }
+          </div>
+          <div class="col-12 d-flex align-items-center justify-content-between">
+            <label class="form-check mb-0">
+              <input class="form-check-input" type="checkbox" [checked]="epinglee()" (change)="epinglee.set(!epinglee())" />
+              <span class="form-check-label" jhiTranslate="annonces.pinnedLabel">Épingler en haut</span>
+            </label>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-secondary" (click)="cancel()" jhiTranslate="annonces.cancel">Annuler</button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                data-cy="annoncePublier"
+                [disabled]="saving() || !titre().trim() || !contenu().trim()"
+                (click)="save()"
+              >
+                {{ (editingId() ? 'annonces.update' : 'annonces.save') | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="text-muted" jhiTranslate="annonces.loading">Chargement des annonces…</p>
+  } @else if (error()) {
+    <div class="alert alert-danger" role="alert" jhiTranslate="annonces.error">Impossible de charger les annonces.</div>
+  } @else {
+    <div data-cy="annoncesList">
+      @for (annonce of annonces(); track annonce.id) {
+        <article class="card mb-3 annonces__card" data-cy="annonceCard">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <h2 class="h5 mb-1">
+                {{ annonce.titre }}
+                @if (annonce.epinglee) {
+                  <span class="badge bg-warning text-dark ms-1" jhiTranslate="annonces.pinned">Épinglée</span>
+                }
+                @if (annonce.archive) {
+                  <span class="badge bg-secondary ms-1" jhiTranslate="annonces.archivedBadge">Archivée</span>
+                }
+              </h2>
+              @if (canManage() && !annonce.archive) {
+                <div class="d-flex gap-1 flex-shrink-0">
+                  <button type="button" class="btn btn-sm btn-outline-primary" (click)="openEdit(annonce)">
+                    <span jhiTranslate="annonces.edit">Modifier</span>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="archive(annonce)">
+                    <span jhiTranslate="annonces.archive">Archiver</span>
+                  </button>
+                </div>
+              }
+            </div>
+            <p class="annonces__contenu mb-2">{{ annonce.contenu }}</p>
+            <div class="annonces__meta mb-2">
+              <span jhiTranslate="annonces.author">Publié par</span> {{ annonce.auteurLogin }} —
+              {{ annonce.dateCreation | date: 'dd/MM/yyyy HH:mm' }}
+              @if (annonce.dateExpiration) {
+                <span class="ms-2">
+                  <span jhiTranslate="annonces.expires">Expire le</span>
+                  {{ annonce.dateExpiration | date: 'dd/MM/yyyy' }}
+                </span>
+              }
+            </div>
+            <div class="d-flex flex-wrap gap-1">
+              @if (annonce.roles.length === 0 && annonce.classes.length === 0) {
+                <span class="badge bg-secondary" jhiTranslate="annonces.targetAll">Tous</span>
+              } @else {
+                @for (role of annonce.roles; track role) {
+                  <span class="badge bg-info text-dark">{{ roleKey(role) | translate }}</span>
+                }
+                @for (classe of annonce.classes; track classe.id) {
+                  <span class="badge bg-primary">{{ classe.nom }}</span>
+                }
+              }
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <div class="alert alert-info" jhiTranslate="annonces.empty">Aucune annonce pour le moment.</div>
+      }
+    </div>
+  }
+</div>

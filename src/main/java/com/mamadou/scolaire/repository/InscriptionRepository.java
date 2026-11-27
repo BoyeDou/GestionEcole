@@ -24,4 +24,14 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Long> 
     List<Inscription> findByClasseId(Long classeId);
 
     long countByClasseIdAndArchiveFalse(Long classeId);
+
+    @Query(
+        "select inscription.classe.id from Inscription inscription where inscription.archive = false and inscription.eleve.userLogin = :login and inscription.id = (select max(autre.id) from Inscription autre where autre.eleve = inscription.eleve and autre.archive = false)"
+    )
+    List<Long> findCurrentClasseIdsByEleveLogin(@Param("login") String login);
+
+    @Query(
+        "select inscription.classe.id from Inscription inscription where inscription.archive = false and inscription.eleve.parentLogin = :login and inscription.id = (select max(autre.id) from Inscription autre where autre.eleve = inscription.eleve and autre.archive = false)"
+    )
+    List<Long> findCurrentClasseIdsByParentLogin(@Param("login") String login);
 }

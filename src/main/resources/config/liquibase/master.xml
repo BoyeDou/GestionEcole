@@ -65,5 +65,6 @@
     <include file="config/liquibase/changelog/20261126100000_messaging_groups_contacts.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261126120000_message_attachments.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261127100000_message_pagination_index.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261127120000_annonce.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>

@@ -96,6 +96,8 @@ public class SecurityConfiguration {
                     .requestMatchers("/api/account/**").authenticated()
                     // Les notifications internes sont accessibles a tout utilisateur authentifie.
                     .requestMatchers("/api/notifications/**").authenticated()
+                    // Les annonces sont accessibles a tout utilisateur authentifie (lecture).
+                    .requestMatchers(HttpMethod.GET, "/api/annonces/**").authenticated()
                     // La verification publique des documents est accessible sans authentification.
                     .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
                     // La messagerie interne est accessible a tout utilisateur authentifie.

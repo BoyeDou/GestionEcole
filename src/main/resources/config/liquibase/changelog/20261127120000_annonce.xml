@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <!-- Tableau d'affichage : annonces ciblees par role ou par classe. -->
+    <changeSet id="20261127120000-1" author="dou-school">
+        <createTable tableName="annonce">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="titre" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="contenu" type="varchar(4000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="auteur_login" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_creation" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_expiration" type="timestamp"/>
+            <column name="epinglee" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="archive" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="annonce" indexName="idx_annonce_archive_date">
+            <column name="archive"/>
+            <column name="date_creation"/>
+        </createIndex>
+
+        <createTable tableName="annonce_role">
+            <column name="annonce_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="role_name" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addPrimaryKey tableName="annonce_role" columnNames="annonce_id, role_name" constraintName="pk_annonce_role"/>
+        <addForeignKeyConstraint
+            baseTableName="annonce_role"
+            baseColumnNames="annonce_id"
+            constraintName="fk_annonce_role_annonce"
+            referencedTableName="annonce"
+            referencedColumnNames="id"
+            onDelete="CASCADE"
+        />
+
+        <createTable tableName="annonce_classe">
+            <column name="annonce_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="classe_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addPrimaryKey tableName="annonce_classe" columnNames="annonce_id, classe_id" constraintName="pk_annonce_classe"/>
+        <addForeignKeyConstraint
+            baseTableName="annonce_classe"
+            baseColumnNames="annonce_id"
+            constraintName="fk_annonce_classe_annonce"
+            referencedTableName="annonce"
+            referencedColumnNames="id"
+            onDelete="CASCADE"
+        />
+        <addForeignKeyConstraint
+            baseTableName="annonce_classe"
+            baseColumnNames="classe_id"
+            constraintName="fk_annonce_classe_classe"
+            referencedTableName="classe"
+            referencedColumnNames="id"
+            onDelete="CASCADE"
+        />
+        <createIndex tableName="annonce_classe" indexName="idx_annonce_classe_classe">
+            <column name="classe_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

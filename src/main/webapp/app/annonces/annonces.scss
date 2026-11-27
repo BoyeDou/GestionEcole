@@ -1,0 +1,24 @@
+.annonces {
+  &__contenu {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  &__meta {
+    color: #64748b;
+    font-size: 0.85rem;
+  }
+
+  &__classes {
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
+  &__card {
+    border-left: 4px solid #1f3864;
+  }
+
+  &__form {
+    border-left: 4px solid #b8860b;
+  }
+}

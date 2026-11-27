@@ -1,0 +1,41 @@
+{
+  "annonces": {
+    "title": "Annonces",
+    "subtitle": "Tableau d'affichage de l'établissement.",
+    "new": "Nouvelle annonce",
+    "newTitle": "Créer une annonce",
+    "editTitle": "Modifier l'annonce",
+    "edit": "Modifier",
+    "archive": "Archiver",
+    "save": "Publier",
+    "update": "Enregistrer",
+    "cancel": "Annuler",
+    "loading": "Chargement des annonces…",
+    "empty": "Aucune annonce pour le moment.",
+    "error": "Impossible de charger les annonces.",
+    "errorSave": "Impossible d'enregistrer l'annonce.",
+    "saved": "Annonce enregistrée.",
+    "archived": "Annonce archivée.",
+    "confirmArchive": "Archiver cette annonce ?",
+    "titleLabel": "Titre",
+    "contentLabel": "Contenu",
+    "expirationLabel": "Date d'expiration (optionnelle)",
+    "pinnedLabel": "Épingler en haut",
+    "rolesLabel": "Rôles ciblés",
+    "rolesHint": "Aucun rôle sélectionné : tous les rôles.",
+    "classesLabel": "Classes ciblées",
+    "classesHint": "Aucune classe disponible.",
+    "targetAll": "Tous",
+    "pinned": "Épinglée",
+    "archivedBadge": "Archivée",
+    "author": "Publié par",
+    "expires": "Expire le",
+    "roles": {
+      "admin": "Administrateur",
+      "direction": "Direction",
+      "professeur": "Enseignant",
+      "eleve": "Élève",
+      "parent": "Parent"
+    }
+  }
+}

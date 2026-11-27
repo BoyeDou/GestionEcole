@@ -78,6 +78,20 @@
           </a>
         </li>
         <li
+          *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_DIRECTION', 'ROLE_PROFESSEUR', 'ROLE_ELEVE', 'ROLE_PARENT']"
+          class="nav-item"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          data-cy="annoncesMenu"
+        >
+          <a class="nav-link" routerLink="/annonces" (click)="collapseNavbar()">
+            <span>
+              <fa-icon icon="bullhorn" />
+              <span jhiTranslate="global.menu.annonces">Annonces</span>
+            </span>
+          </a>
+        </li>
+        <li
           *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_DIRECTION']"
           class="nav-item"
           routerLinkActive="active"

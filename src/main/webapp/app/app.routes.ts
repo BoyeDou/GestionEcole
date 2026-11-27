@@ -52,6 +52,15 @@ const routes: Routes = [
     canActivate: [UserRouteAccessService],
   },
   {
+    path: 'annonces',
+    loadComponent: () => import('./annonces/annonces'),
+    title: 'annonces.title',
+    data: {
+      authorities: [Authority.ADMIN, Authority.DIRECTION, Authority.PROFESSEUR, Authority.ELEVE, Authority.PARENT],
+    },
+    canActivate: [UserRouteAccessService],
+  },
+  {
     path: 'pilotage',
     loadComponent: () => import('./pilotage/pilotage'),
     title: 'pilotage.title',

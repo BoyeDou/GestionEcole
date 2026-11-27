@@ -1,0 +1,41 @@
+{
+  "annonces": {
+    "title": "Announcements",
+    "subtitle": "School notice board.",
+    "new": "New announcement",
+    "newTitle": "Create an announcement",
+    "editTitle": "Edit announcement",
+    "edit": "Edit",
+    "archive": "Archive",
+    "save": "Publish",
+    "update": "Save",
+    "cancel": "Cancel",
+    "loading": "Loading announcements…",
+    "empty": "No announcement yet.",
+    "error": "Unable to load announcements.",
+    "errorSave": "Unable to save the announcement.",
+    "saved": "Announcement saved.",
+    "archived": "Announcement archived.",
+    "confirmArchive": "Archive this announcement?",
+    "titleLabel": "Title",
+    "contentLabel": "Content",
+    "expirationLabel": "Expiry date (optional)",
+    "pinnedLabel": "Pin to top",
+    "rolesLabel": "Target roles",
+    "rolesHint": "No role selected: all roles.",
+    "classesLabel": "Target classes",
+    "classesHint": "No class available.",
+    "targetAll": "Everyone",
+    "pinned": "Pinned",
+    "archivedBadge": "Archived",
+    "author": "Published by",
+    "expires": "Expires on",
+    "roles": {
+      "admin": "Administrator",
+      "direction": "Direction",
+      "professeur": "Teacher",
+      "eleve": "Student",
+      "parent": "Parent"
+    }
+  }
+}
