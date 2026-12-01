@@ -24,6 +24,13 @@ Le binaire se trouve alors dans
 powershell -ExecutionPolicy Bypass -File tools/loadtest/run.ps1
 ```
 
+Le scénario `audit.js` mesure les écritures métier auditées (mises à jour
+d'annonces) et vérifie que le journal d'audit ne bloque pas les transactions :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/loadtest/run.ps1 -Script audit.js
+```
+
 Options utiles :
 
 ```powershell

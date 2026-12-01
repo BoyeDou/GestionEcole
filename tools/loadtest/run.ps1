@@ -1,5 +1,6 @@
 param(
-    [string]$BaseUrl = "http://localhost:8080"
+    [string]$BaseUrl = "http://localhost:8080",
+    [string]$Script = "charge.js"
 )
 
 $ErrorActionPreference = "Stop"
@@ -20,14 +21,20 @@ try {
 
 New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot "..\..\target\loadtest") -Force | Out-Null
 
+$scriptPath = Join-Path $PSScriptRoot $Script
+if (-not (Test-Path $scriptPath)) {
+    throw "Scenario introuvable : $scriptPath."
+}
+
 $env:BASE_URL = $BaseUrl
 try {
-    & $k6 run (Join-Path $PSScriptRoot "charge.js")
+    & $k6 run $scriptPath
     $code = $LASTEXITCODE
 } finally {
     Remove-Item Env:BASE_URL -ErrorAction SilentlyContinue
 }
 
+$resume = if ($Script -eq "audit.js") { "target/loadtest/audit-summary.json" } else { "target/loadtest/summary.json" }
 Write-Host ""
-Write-Host "Resume : target/loadtest/summary.json"
+Write-Host "Resume : $resume"
 exit $code
