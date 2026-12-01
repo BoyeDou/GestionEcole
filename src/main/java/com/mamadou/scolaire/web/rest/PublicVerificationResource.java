@@ -13,7 +13,6 @@ import java.time.Instant;
 import java.util.HexFormat;
 import java.util.Optional;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,10 +25,15 @@ import org.springframework.web.context.request.ServletRequestAttributes;
  *
  * <p>Aucune authentification n'est requise : le jeton signe garantit que le
  * document a bien ete emis par la plateforme.</p>
+ *
+ * <p>La classe n'est volontairement pas annotee {@code @Transactional} : l'audit
+ * ouvre sa propre transaction ({@code REQUIRES_NEW}). Conserver une transaction
+ * englobante immobiliserait une connexion pendant que l'audit en demande une
+ * seconde, ce qui sature le pool et bloque les requetes concurrentes. Les
+ * lectures sont de toute facon chargees avec leurs relations utiles.</p>
  */
 @RestController
 @RequestMapping("/api/public/verification")
-@Transactional(readOnly = true)
 public class PublicVerificationResource {
 
     private final VerificationTokenService tokenService;
