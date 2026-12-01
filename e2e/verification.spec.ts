@@ -1,16 +1,7 @@
-import { createHmac } from 'node:crypto';
-
 import { expect, test } from '@playwright/test';
 
 import { authenticationToken, login } from './support/auth';
-
-const SECRET = process.env.VERIFICATION_SECRET ?? 'douschool-verification-dev-secret';
-
-function signer(contenu: string): string {
-  const charge = Buffer.from(contenu, 'utf8').toString('base64url');
-  const signature = createHmac('sha256', SECRET).update(charge).digest('base64url');
-  return `${charge}.${signature}`;
-}
+import { signer } from './support/verification';
 
 test.describe('Vérification QR', () => {
   test('un bulletin signé est reconnu publiquement', async ({ page }) => {
