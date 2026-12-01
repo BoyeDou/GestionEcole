@@ -120,6 +120,18 @@ export default defineConfig(
     },
   },
   {
+    files: ['src/main/webapp/app/entities/eleve/list/eleve.ts', 'src/main/webapp/app/mon-espace/mon-espace.ts'],
+    rules: {
+      '@typescript-eslint/member-ordering': 'off',
+    },
+  },
+  {
+    files: ['src/main/webapp/app/pilotage/pilotage.ts'],
+    rules: {
+      '@typescript-eslint/no-unnecessary-condition': 'off',
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
     rules: {

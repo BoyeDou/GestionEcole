@@ -81,7 +81,7 @@ describe('Paiement routing resolve service', () => {
 
       // WHEN
       await TestBed.runInInjectionContext(async () => {
-        await expect(lastValueFrom(paiementResolve(mockActivatedRouteSnapshot))).rejects.toThrowError('no elements in sequence');
+        await expect(lastValueFrom(paiementResolve(mockActivatedRouteSnapshot))).rejects.toThrow('no elements in sequence');
         // THEN
         expect(service.find).toHaveBeenCalledWith(123);
         expect(mockRouter.navigate).toHaveBeenCalledWith(['404']);
@@ -97,7 +97,7 @@ describe('Paiement routing resolve service', () => {
 
       // WHEN
       await TestBed.runInInjectionContext(async () => {
-        await expect(lastValueFrom(paiementResolve(mockActivatedRouteSnapshot))).rejects.toThrowError('no elements in sequence');
+        await expect(lastValueFrom(paiementResolve(mockActivatedRouteSnapshot))).rejects.toThrow('no elements in sequence');
         // THEN
         expect(service.find).toHaveBeenCalledWith(123);
         expect(mockRouter.navigate).toHaveBeenCalledWith(['error']);

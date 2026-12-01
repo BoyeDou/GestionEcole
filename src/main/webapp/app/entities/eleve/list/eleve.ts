@@ -50,7 +50,6 @@ export class Eleve implements OnInit {
 
   readonly router = inject(Router);
   protected readonly eleveService = inject(EleveService);
-  // eslint-disable-next-line @typescript-eslint/member-ordering
   readonly isLoading = this.eleveService.elevesResource.isLoading;
   protected readonly activatedRoute = inject(ActivatedRoute);
   protected readonly sortService = inject(SortService);

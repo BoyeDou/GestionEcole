@@ -287,12 +287,12 @@ export default class MonEspace implements OnInit {
 
   noteValue(eleveId: number, typenote: string, index = 0): string {
     const key = this.noteDraftKey(eleveId, typenote, index);
-    const draft = this.noteDrafts()[key];
-    if (draft !== undefined) {
-      return draft;
+    const drafts = this.noteDrafts();
+    if (Object.prototype.hasOwnProperty.call(drafts, key)) {
+      return drafts[key];
     }
     const existante = this.noteExistante(eleveId, typenote, index);
-    return existante?.valeur !== null && existante?.valeur !== undefined ? String(existante.valeur) : '';
+    return existante?.valeur != null ? String(existante.valeur) : '';
   }
 
   setNoteValue(eleveId: number, typenote: string, index: number, value: string): void {
@@ -321,10 +321,7 @@ export default class MonEspace implements OnInit {
       { typenote: 'Composition', index: 0 },
     ];
     const requests: NoteRequest[] = [];
-    for (const eleve of classe.eleves ?? []) {
-      if (eleve.id === undefined) {
-        continue;
-      }
+    for (const eleve of classe.eleves) {
       for (const champ of champs) {
         const raw = this.noteValue(eleve.id, champ.typenote, champ.index).trim().replace(',', '.');
         if (raw === '') {
