@@ -50,6 +50,9 @@ jobs:
       - name: Installer les dependances
         run: npm ci
 
+      - name: Audit des dependances de production
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Lint
         run: npm run lint
 
@@ -58,6 +61,38 @@ jobs:
 
       - name: Build Angular
         run: npm run webapp:build:dev
+
+  securite-dependances:
+    name: Dependances (Trivy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [backend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scanner les vulnerabilites
+        continue-on-error: true
+        run: |
+          mkdir -p target/security
+          docker run --rm -v "$PWD:/src" aquasec/trivy:0.58.1 fs \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --skip-dirs /src/node_modules \
+            --skip-dirs /src/target \
+            --skip-dirs /src/.git \
+            --skip-files /src/package-lock.json \
+            --skip-files /src/package.json \
+            --format table \
+            /src | tee target/security/trivy.txt
+
+      - name: Publier le rapport Trivy
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: target/security/
+          if-no-files-found: ignore
 
   e2e:
     name: E2E Playwright
@@ -100,6 +135,24 @@ jobs:
 
       - name: Executer les tests E2E
         run: npx playwright test
+
+      - name: Analyse ZAP baseline
+        continue-on-error: true
+        run: |
+          mkdir -p target/zap
+          docker run --rm --network host \
+            -v "$PWD/target/zap:/zap/wrk" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://127.0.0.1:8080 \
+            -r zap-report.html -J zap-report.json -I
+
+      - name: Publier le rapport ZAP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-report
+          path: target/zap/
+          if-no-files-found: ignore
 
       - name: Publier les artefacts
         if: always()
