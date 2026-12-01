@@ -1415,7 +1415,7 @@ Les tests de sécurité vérifient notamment :
 
 Les tests frontend vérifient les composants de liste, de détail et d'édition, les formulaires, les messages d'erreur et les espaces personnels. Ils contrôlent également les gardes de routes et les services HTTP, ainsi que le tableau de bord de pilotage et les méthodes d'export CSV.
 
-Le bilan est le suivant : **838 tests frontend** répartis dans **155 fichiers**, soit **838 réussites sur 838, un taux de réussite de 100 %**. La couverture mesurée par Vitest est de **58,8 % des lignes**, 61,6 % des instructions, 69,9 % des branches et 61,4 % des fonctions. Les tests sont exécutés avec `ng test --coverage` et les rapports sont produits aux formats texte et LCOV.
+Le bilan est le suivant : **838 tests frontend** répartis dans **155 fichiers**, soit **838 réussites sur 838, un taux de réussite de 100 %**. La couverture mesurée par Vitest est de **58,8 % des lignes**, 61,5 % des instructions, 69,9 % des branches et 61,4 % des fonctions. Les tests sont exécutés avec `ng test --coverage` et les rapports sont produits aux formats texte et LCOV.
 
 ### 3.4.4. Cas de tests fonctionnels
 
@@ -1507,7 +1507,7 @@ Le bilan consolidé est le suivant :
 - **tests de bout en bout** : 17 scénarios Playwright, 17 réussis, 0 échec ;
 - **total** : 1 313 tests automatisés et 17 scénarios E2E, **taux de réussite de 100 %** ;
 - **couverture backend** : 74,8 % des lignes, 71,6 % des instructions, 50,0 % des branches, 78,2 % des méthodes ;
-- **couverture frontend** : 58,8 % des lignes, 61,6 % des instructions, 69,9 % des branches, 61,4 % des fonctions.
+- **couverture frontend** : 58,8 % des lignes, 61,5 % des instructions, 69,9 % des branches, 61,4 % des fonctions.
 
 Ces résultats sont obtenus avec `mvn verify` pour le backend (JUnit 5, MockMvc, JaCoCo) et `ng test --coverage` pour le frontend (Vitest). La couverture globale est modérée parce qu'elle inclut le code généré par JHipster ; sur le cœur métier, elle atteint 88,2 % pour le domaine, 90,7 % pour la sécurité et 77,6 % pour les services. Les scénarios de gestion des comptes et de récupération ont également été exécutés : création d'un compte par la direction, refus de création par un professeur, refus d'attribution du rôle administrateur, protection des comptes administrateur, changement de mot de passe avec adresse de récupération, réinitialisation par lien SMTP, blocage temporaire, archivage d'un élève, annulation motivée d'un paiement, consultation du journal d'audit, justification d'une absence, envoi de SMS en mode journal, relance des impayés et envoi d'un message interne.
 
