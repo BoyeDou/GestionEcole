@@ -17,6 +17,7 @@ const SECRET = __ENV.VERIFICATION_SECRET || 'douschool-verification-dev-secret';
  * RATE_LIMIT_VERIFICATION_PER_MINUTE=100000 (valeur de production : 30).
  */
 export const options = {
+  insecureSkipTLSVerify: __ENV.INSECURE === 'true',
   scenarios: {
     lectures: {
       executor: 'ramping-vus',

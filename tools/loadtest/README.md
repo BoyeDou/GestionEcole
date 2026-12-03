@@ -31,6 +31,15 @@ d'annonces) et vérifie que le journal d'audit ne bloque pas les transactions :
 powershell -ExecutionPolicy Bypass -File tools/loadtest/run.ps1 -Script audit.js
 ```
 
+Pour la pile de production locale derrière Caddy (certificat interne), utiliser
+HTTPS avec `-Insecure` :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/loadtest/run.ps1 -BaseUrl https://localhost -Insecure
+```
+
+Le secret de vérification QR est lu automatiquement dans `.env`.
+
 Options utiles :
 
 ```powershell

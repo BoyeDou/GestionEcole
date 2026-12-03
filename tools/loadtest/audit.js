@@ -11,6 +11,7 @@ const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
  * suivie de l'ecriture d'audit. Les annonces creees sont archivees au teardown.
  */
 export const options = {
+  insecureSkipTLSVerify: __ENV.INSECURE === 'true',
   scenarios: {
     ecritures_auditees: {
       executor: 'constant-vus',

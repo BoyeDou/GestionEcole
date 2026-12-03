@@ -1,6 +1,7 @@
 param(
     [string]$BaseUrl = "http://localhost:8080",
-    [string]$Script = "charge.js"
+    [string]$Script = "charge.js",
+    [switch]$Insecure
 )
 
 $ErrorActionPreference = "Stop"
@@ -11,9 +12,16 @@ if (-not (Test-Path $k6)) {
 }
 
 try {
-    $sante = Invoke-WebRequest -Uri "$BaseUrl/management/health" -UseBasicParsing -TimeoutSec 5
-    if ($sante.StatusCode -ne 200) {
-        throw "Healthcheck en echec ($($sante.StatusCode))."
+    if ($Insecure) {
+        $code = & curl.exe -k -s -o NUL -w "%{http_code}" "$BaseUrl/management/health"
+        if ($code -ne "200") {
+            throw "Healthcheck en echec ($code)."
+        }
+    } else {
+        $sante = Invoke-WebRequest -Uri "$BaseUrl/management/health" -UseBasicParsing -TimeoutSec 5
+        if ($sante.StatusCode -ne 200) {
+            throw "Healthcheck en echec ($($sante.StatusCode))."
+        }
     }
 } catch {
     throw "Application indisponible sur $BaseUrl. Demarrez-la avant le test de charge."
@@ -26,12 +34,28 @@ if (-not (Test-Path $scriptPath)) {
     throw "Scenario introuvable : $scriptPath."
 }
 
+if (-not $env:VERIFICATION_SECRET) {
+    $envFile = Join-Path $PSScriptRoot "..\..\.env"
+    if (Test-Path $envFile) {
+        $ligne = Get-Content $envFile | Where-Object { $_ -match '^VERIFICATION_SECRET=' } | Select-Object -First 1
+        if ($ligne) {
+            $env:VERIFICATION_SECRET = $ligne.Substring('VERIFICATION_SECRET='.Length)
+        }
+    }
+}
+
 $env:BASE_URL = $BaseUrl
+if ($Insecure) {
+    $env:INSECURE = "true"
+} else {
+    Remove-Item Env:INSECURE -ErrorAction SilentlyContinue
+}
 try {
     & $k6 run $scriptPath
     $code = $LASTEXITCODE
 } finally {
     Remove-Item Env:BASE_URL -ErrorAction SilentlyContinue
+    Remove-Item Env:INSECURE -ErrorAction SilentlyContinue
 }
 
 $resume = if ($Script -eq "audit.js") { "target/loadtest/audit-summary.json" } else { "target/loadtest/summary.json" }
