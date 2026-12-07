@@ -1,0 +1,59 @@
+groups:
+  - name: douschool
+    rules:
+      - alert: ApplicationDown
+        expr: up{job="douschool"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Dou School est indisponible'
+          description: "Le scrape Prometheus de l'application échoue depuis plus d'une minute."
+
+      - alert: High5xxRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="douschool",status=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(http_server_requests_seconds_count{job="douschool"}[5m])), 0.001)
+          > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Taux de 5xx supérieur à 5 %'
+          description: 'Plus de 5 % des requêtes HTTP renvoient une erreur serveur depuis cinq minutes.'
+
+      - alert: HighP95Latency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(http_server_requests_seconds_bucket{job="douschool"}[5m])) by (le)
+          ) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Latence p95 supérieure à 1 seconde'
+          description: 'Le 95e centile des requêtes dépasse une seconde depuis dix minutes.'
+
+      - alert: HikariPoolSaturated
+        expr: |
+          hikaricp_connections_active{job="douschool"}
+          /
+          clamp_min(hikaricp_connections_max{job="douschool"}, 1)
+          > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Pool de connexions saturé'
+          description: 'Plus de 90 % des connexions Hikari sont utilisées depuis cinq minutes.'
+
+      - alert: AuditQueueBacklog
+        expr: douschool_audit_queue_size{job="douschool"} > 1000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "File d'audit en retard"
+          description: "Plus de 1 000 événements d'audit attendent d'être écrits depuis cinq minutes."

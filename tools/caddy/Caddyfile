@@ -28,6 +28,11 @@
     max_size 10MB
   }
 
+  # Les metriques ne sont pas exposees publiquement : Prometheus les scrape
+  # directement sur le reseau interne (app:8080).
+  @metrics path /management/prometheus
+  respond @metrics 404
+
   # flush_interval -1 : ne pas bufferiser les flux SSE de la messagerie.
   reverse_proxy {$APP_UPSTREAM} {
     flush_interval -1

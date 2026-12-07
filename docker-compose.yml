@@ -32,6 +32,7 @@ services:
       RATE_LIMIT_VERIFICATION_PER_MINUTE: '${RATE_LIMIT_VERIFICATION_PER_MINUTE:-30}'
       RATE_LIMIT_AUTH_PER_MINUTE: '${RATE_LIMIT_AUTH_PER_MINUTE:-30}'
       RATE_LIMIT_RESET_PER_HOUR: '${RATE_LIMIT_RESET_PER_HOUR:-5}'
+      MANAGEMENT_PROMETHEUS_METRICS_EXPORT_ENABLED: '${MANAGEMENT_PROMETHEUS_METRICS_EXPORT_ENABLED:-false}'
       JAVA_OPTS: '${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+UseG1GC}'
     volumes:
       - attachments-data:/app/data/attachments
@@ -85,8 +86,40 @@ services:
     ports:
       - '${MAILPIT_UI_PORT:-8025}:8025'
 
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    profiles: ['monitoring']
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${PROMETHEUS_PORT:-9090}:9090'
+    volumes:
+      - ./tools/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./tools/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      app:
+        condition: service_healthy
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    profiles: ['monitoring']
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${GRAFANA_PORT:-3000}:3000'
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: '${GRAFANA_PASSWORD:-admin}'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    volumes:
+      - ./tools/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./tools/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
 volumes:
   postgres-data:
   attachments-data:
   caddy-data:
   caddy-config:
+  prometheus-data:
+  grafana-data:

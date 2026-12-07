@@ -157,4 +157,4 @@ puis rétablir la valeur de production (30).
 - Jeu de données réduit ; un volume élevé modifiera les temps de réponse.
 - Pas de test de bascule ni de multi-instances ; le rate limiting reste en
   mémoire et devra être déplacé vers Redis en cas de scale-out.
-- La supervision Prometheus/Grafana et les alertes restent à brancher.
+- La supervision Prometheus/Grafana est branchée localement (profil `monitoring`) ; l'envoi d'alertes vers un canal externe (Alertmanager, e-mail) reste à configurer.
