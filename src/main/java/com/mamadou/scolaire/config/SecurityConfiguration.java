@@ -53,8 +53,7 @@ public class SecurityConfiguration {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) {
-        http
-            .cors(withDefaults())
+        http.cors(withDefaults())
             .csrf(csrf -> csrf.disable())
             .addFilterAfter(new SpaWebFilter(jHipsterProperties.getSecurity().getContentSecurityPolicy()), BasicAuthenticationFilter.class)
             .headers(headers -> {
@@ -94,6 +93,8 @@ public class SecurityConfiguration {
                     .requestMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.ADMIN)
                     // Chaque utilisateur connecte gere son propre compte (profil, mot de passe).
                     .requestMatchers("/api/account/**").authenticated()
+                    // Tout utilisateur authentifie peut consulter son etablissement courant.
+                    .requestMatchers(HttpMethod.GET, "/api/etablissements/current").authenticated()
                     // Les notifications internes sont accessibles a tout utilisateur authentifie.
                     .requestMatchers("/api/notifications/**").authenticated()
                     // Les annonces sont accessibles a tout utilisateur authentifie (lecture).

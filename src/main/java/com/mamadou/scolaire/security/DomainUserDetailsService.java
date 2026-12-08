@@ -58,14 +58,26 @@ public class DomainUserDetailsService implements UserDetailsService {
     public static class UserWithId extends org.springframework.security.core.userdetails.User {
 
         private final Long id;
+        private final Long etablissementId;
 
-        public UserWithId(String login, String password, Collection<? extends GrantedAuthority> authorities, Long id) {
+        public UserWithId(
+            String login,
+            String password,
+            Collection<? extends GrantedAuthority> authorities,
+            Long id,
+            Long etablissementId
+        ) {
             super(login, password, authorities);
             this.id = id;
+            this.etablissementId = etablissementId;
         }
 
         public Long getId() {
             return id;
+        }
+
+        public Long getEtablissementId() {
+            return etablissementId;
         }
 
         @Override
@@ -83,7 +95,8 @@ public class DomainUserDetailsService implements UserDetailsService {
                 user.getLogin(),
                 user.getPassword(),
                 user.getAuthorities().stream().map(Authority::getName).map(SimpleGrantedAuthority::new).toList(),
-                user.getId()
+                user.getId(),
+                user.getEtablissement() == null ? null : user.getEtablissement().getId()
             );
         }
     }

@@ -22,6 +22,7 @@ public final class SecurityUtils {
     public static final String AUTHORITIES_CLAIM = "auth";
 
     public static final String USER_ID_CLAIM = "userId";
+    public static final String ETABLISSEMENT_ID_CLAIM = "etablissementId";
 
     private SecurityUtils() {}
 
@@ -71,6 +72,23 @@ public final class SecurityUtils {
             .filter(authentication -> authentication.getPrincipal() instanceof ClaimAccessor)
             .map(authentication -> (ClaimAccessor) authentication.getPrincipal())
             .map(principal -> principal.getClaim(USER_ID_CLAIM));
+    }
+
+    /**
+     * Identifiant de l'etablissement porte par le jeton JWT courant.
+     *
+     * @return l'identifiant, ou vide pour un super-administrateur ou un appel public.
+     */
+    public static Optional<Long> getCurrentEtablissementId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof ClaimAccessor principal)) {
+            return Optional.empty();
+        }
+        Object valeur = principal.getClaim(ETABLISSEMENT_ID_CLAIM);
+        if (valeur instanceof Number nombre) {
+            return Optional.of(nombre.longValue());
+        }
+        return Optional.empty();
     }
 
     /**

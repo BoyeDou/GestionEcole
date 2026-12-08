@@ -6,6 +6,7 @@ package com.mamadou.scolaire.security;
 public final class AuthoritiesConstants {
 
     public static final String ADMIN = "ROLE_ADMIN";
+    public static final String SUPER_ADMIN = "ROLE_SUPER_ADMIN";
 
     /**
      * Profil direction : memes droits que l'administrateur sur la gestion scolaire et la

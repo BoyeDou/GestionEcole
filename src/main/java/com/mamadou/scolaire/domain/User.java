@@ -104,6 +104,16 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
     @Column(name = "reset_date")
     private Instant resetDate = null;
 
+    /**
+     * Etablissement de rattachement. Nullable pendant la phase 0 ; les
+     * comptes existants sont rattaches a l'etablissement par defaut par la
+     * migration. Les nouvelles regles de creation seront appliquees en phase 1.
+     */
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "etablissement_id")
+    private Etablissement etablissement;
+
     @JsonIgnore
     @ManyToMany
     @JoinTable(
@@ -121,6 +131,14 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Etablissement getEtablissement() {
+        return etablissement;
+    }
+
+    public void setEtablissement(Etablissement etablissement) {
+        this.etablissement = etablissement;
     }
 
     public String getLogin() {

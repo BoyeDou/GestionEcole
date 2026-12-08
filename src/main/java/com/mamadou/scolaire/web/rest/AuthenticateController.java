@@ -1,6 +1,7 @@
 package com.mamadou.scolaire.web.rest;
 
 import static com.mamadou.scolaire.security.SecurityUtils.AUTHORITIES_CLAIM;
+import static com.mamadou.scolaire.security.SecurityUtils.ETABLISSEMENT_ID_CLAIM;
 import static com.mamadou.scolaire.security.SecurityUtils.JWT_ALGORITHM;
 import static com.mamadou.scolaire.security.SecurityUtils.USER_ID_CLAIM;
 
@@ -172,6 +173,9 @@ public class AuthenticateController {
             .claim(AUTHORITIES_CLAIM, authorities);
         if (authentication.getPrincipal() instanceof UserWithId user) {
             builder.claim(USER_ID_CLAIM, user.getId());
+            if (user.getEtablissementId() != null) {
+                builder.claim(ETABLISSEMENT_ID_CLAIM, user.getEtablissementId());
+            }
         }
 
         JwsHeader jwsHeader = JwsHeader.with(JWT_ALGORITHM).build();

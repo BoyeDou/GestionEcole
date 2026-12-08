@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <!--
+        Phase 0 du multi-etablissement :
+        - creation de l'entite etablissement ;
+        - ecole par defaut DOUSCHOOL ;
+        - colonnes de rattachement sur les tables socles ;
+        - autorite ROLE_SUPER_ADMIN.
+        Les autres tables seront rattachees en phase 1 et 2.
+    -->
+    <changeSet id="20261208120000-1" author="dou-school">
+        <createSequence sequenceName="etablissement_seq" startValue="2" incrementBy="1"/>
+
+        <createTable tableName="etablissement">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="varchar(50)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="ux_etablissement_code"/>
+            </column>
+            <column name="nom" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="adresse" type="varchar(255)"/>
+            <column name="telephone" type="varchar(30)"/>
+            <column name="email" type="varchar(254)"/>
+            <column name="logo_url" type="varchar(256)"/>
+            <column name="actif" type="boolean" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <insert tableName="etablissement">
+            <column name="id" valueNumeric="1"/>
+            <column name="code" value="DOUSCHOOL"/>
+            <column name="nom" value="Dou School"/>
+            <column name="actif" valueBoolean="true"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="20261208120000-2" author="dou-school">
+        <addColumn tableName="jhi_user">
+            <column name="etablissement_id" type="bigint"/>
+        </addColumn>
+        <addColumn tableName="eleve">
+            <column name="etablissement_id" type="bigint"/>
+        </addColumn>
+        <addColumn tableName="classe">
+            <column name="etablissement_id" type="bigint"/>
+        </addColumn>
+        <addColumn tableName="annee_scolaire">
+            <column name="etablissement_id" type="bigint"/>
+        </addColumn>
+        <addColumn tableName="annonce">
+            <column name="etablissement_id" type="bigint"/>
+        </addColumn>
+        <addColumn tableName="audit_event">
+            <column name="etablissement_id" type="bigint"/>
+        </addColumn>
+
+        <addForeignKeyConstraint
+            baseTableName="jhi_user"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_user_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="eleve"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_eleve_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="classe"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_classe_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="annee_scolaire"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_annee_scolaire_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="annonce"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_annonce_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="audit_event"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_audit_event_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+
+        <createIndex tableName="jhi_user" indexName="idx_user_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="eleve" indexName="idx_eleve_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="classe" indexName="idx_classe_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="annee_scolaire" indexName="idx_annee_scolaire_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="annonce" indexName="idx_annonce_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="audit_event" indexName="idx_audit_event_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+
+        <sql>
+            update jhi_user set etablissement_id = 1 where etablissement_id is null;
+            update eleve set etablissement_id = 1 where etablissement_id is null;
+            update classe set etablissement_id = 1 where etablissement_id is null;
+            update annee_scolaire set etablissement_id = 1 where etablissement_id is null;
+            update annonce set etablissement_id = 1 where etablissement_id is null;
+            update audit_event set etablissement_id = 1 where etablissement_id is null;
+        </sql>
+
+        <insert tableName="jhi_authority">
+            <column name="name" value="ROLE_SUPER_ADMIN"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
