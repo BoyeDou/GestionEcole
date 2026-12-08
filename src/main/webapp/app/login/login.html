@@ -94,6 +94,23 @@
         </div>
 
         <div class="mb-3">
+          <label class="form-label" for="etablissementCode" jhiTranslate="login.form.etablissementCode">Code établissement</label>
+          <input
+            type="text"
+            class="form-control"
+            name="etablissementCode"
+            id="etablissementCode"
+            autocomplete="organization"
+            placeholder="{{ 'login.form.etablissementCodePlaceholder' | translate }}"
+            formControlName="etablissementCode"
+            data-cy="etablissementCode"
+          />
+          <small class="form-text text-muted" jhiTranslate="login.form.etablissementCodeHint">
+            Laissez vide pour l'établissement par défaut.
+          </small>
+        </div>
+
+        <div class="mb-3">
           <label class="form-label" for="password" jhiTranslate="login.form.password">Mot de passe</label>
           <div class="input-group">
             <input

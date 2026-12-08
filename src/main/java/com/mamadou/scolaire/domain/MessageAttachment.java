@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.Instant;
+import org.hibernate.annotations.TenantId;
 
 /**
  * Piece jointe envoyee dans une conversation.
@@ -18,6 +19,14 @@ public class MessageAttachment implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
+    /**
+     * Etablissement proprietaire de la donnee. Hibernate renseigne ce champ
+     * automatiquement et filtre les requetes sur le tenant courant.
+     */
+    @TenantId
+    @Column(name = "etablissement_id", nullable = false, updatable = false)
+    private Long etablissementId;
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
@@ -121,5 +130,13 @@ public class MessageAttachment implements Serializable {
 
     public void setDateUpload(Instant dateUpload) {
         this.dateUpload = dateUpload;
+    }
+
+    public Long getEtablissementId() {
+        return etablissementId;
+    }
+
+    public void setEtablissementId(Long etablissementId) {
+        this.etablissementId = etablissementId;
     }
 }

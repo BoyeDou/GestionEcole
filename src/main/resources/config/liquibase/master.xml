@@ -68,5 +68,6 @@
     <include file="config/liquibase/changelog/20261127120000_annonce.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261208120000_etablissement.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261208130000_etablissement_phase1.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261208140000_etablissement_phase2.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>

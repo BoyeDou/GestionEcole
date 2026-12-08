@@ -15,7 +15,10 @@
       "password": "Mot de passe",
       "password.placeholder": "Votre mot de passe",
       "rememberme": "Garder la session ouverte",
-      "button": "Connexion"
+      "button": "Connexion",
+      "etablissementCode": "Code ?tablissement",
+      "etablissementCodePlaceholder": "Ex. DOUSCHOOL",
+      "etablissementCodeHint": "Laissez vide pour l'?tablissement par d?faut."
     },
     "messages": {
       "error": {

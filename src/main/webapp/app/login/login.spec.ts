@@ -109,6 +109,7 @@ describe('Login', () => {
       const credentials = {
         username: 'admin',
         password: 'admin',
+        etablissementCode: '',
         rememberMe: true,
       };
 

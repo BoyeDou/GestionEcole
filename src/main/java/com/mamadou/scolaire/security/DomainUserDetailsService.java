@@ -96,7 +96,7 @@ public class DomainUserDetailsService implements UserDetailsService {
                 user.getPassword(),
                 user.getAuthorities().stream().map(Authority::getName).map(SimpleGrantedAuthority::new).toList(),
                 user.getId(),
-                user.getEtablissement() == null ? null : user.getEtablissement().getId()
+                user.getEtablissementId()
             );
         }
     }

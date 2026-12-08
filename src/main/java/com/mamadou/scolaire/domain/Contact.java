@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.Instant;
+import org.hibernate.annotations.TenantId;
 
 /**
  * Contact ou demande de contact entre deux utilisateurs.
@@ -15,6 +16,14 @@ public class Contact implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
+    /**
+     * Etablissement proprietaire de la donnee. Hibernate renseigne ce champ
+     * automatiquement et filtre les requetes sur le tenant courant.
+     */
+    @TenantId
+    @Column(name = "etablissement_id", nullable = false, updatable = false)
+    private Long etablissementId;
 
     public static final String PENDING = "PENDING";
 
@@ -93,5 +102,13 @@ public class Contact implements Serializable {
 
     public void setDateReponse(Instant dateReponse) {
         this.dateReponse = dateReponse;
+    }
+
+    public Long getEtablissementId() {
+        return etablissementId;
+    }
+
+    public void setEtablissementId(Long etablissementId) {
+        this.etablissementId = etablissementId;
     }
 }

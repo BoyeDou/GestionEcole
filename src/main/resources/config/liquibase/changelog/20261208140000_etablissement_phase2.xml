@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <!--
+        Phase 2 : etablissement sur les comptes, parents, enseignants,
+        notifications, annonces, audit et messagerie.
+    -->
+    <changeSet id="20261208140000-1" author="dou-school">
+        <addColumn tableName="parent">
+            <column name="etablissement_id" type="bigint" defaultValueNumeric="1"/>
+        </addColumn>
+        <addColumn tableName="enseignant">
+            <column name="etablissement_id" type="bigint" defaultValueNumeric="1"/>
+        </addColumn>
+        <addColumn tableName="notification">
+            <column name="etablissement_id" type="bigint" defaultValueNumeric="1"/>
+        </addColumn>
+        <addColumn tableName="conversation">
+            <column name="etablissement_id" type="bigint" defaultValueNumeric="1"/>
+        </addColumn>
+        <addColumn tableName="message">
+            <column name="etablissement_id" type="bigint" defaultValueNumeric="1"/>
+        </addColumn>
+        <addColumn tableName="contact">
+            <column name="etablissement_id" type="bigint" defaultValueNumeric="1"/>
+        </addColumn>
+        <addColumn tableName="message_attachment">
+            <column name="etablissement_id" type="bigint" defaultValueNumeric="1"/>
+        </addColumn>
+
+        <addDefaultValue tableName="jhi_user" columnName="etablissement_id" defaultValueNumeric="1"/>
+        <addDefaultValue tableName="annonce" columnName="etablissement_id" defaultValueNumeric="1"/>
+        <addDefaultValue tableName="audit_event" columnName="etablissement_id" defaultValueNumeric="1"/>
+
+        <addForeignKeyConstraint
+            baseTableName="parent"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_parent_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="enseignant"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_enseignant_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="notification"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_notification_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="conversation"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_conversation_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="message"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_message_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="contact"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_contact_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="message_attachment"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_message_attachment_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+
+        <createIndex tableName="parent" indexName="idx_parent_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="enseignant" indexName="idx_enseignant_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="notification" indexName="idx_notification_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="conversation" indexName="idx_conversation_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="message" indexName="idx_message_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="contact" indexName="idx_contact_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="message_attachment" indexName="idx_message_attachment_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+
+        <createIndex tableName="parent" indexName="idx_parent_etab_telephone">
+            <column name="etablissement_id"/>
+            <column name="telephone"/>
+        </createIndex>
+        <createIndex tableName="enseignant" indexName="idx_enseignant_etab_matricule">
+            <column name="etablissement_id"/>
+            <column name="matricule"/>
+        </createIndex>
+        <createIndex tableName="notification" indexName="idx_notification_etab_destinataire">
+            <column name="etablissement_id"/>
+            <column name="destinataire_login"/>
+        </createIndex>
+        <createIndex tableName="message" indexName="idx_message_etab_conversation">
+            <column name="etablissement_id"/>
+            <column name="conversation_id"/>
+        </createIndex>
+        <createIndex tableName="contact" indexName="idx_contact_etab_proprietaire">
+            <column name="etablissement_id"/>
+            <column name="proprietaire_login"/>
+        </createIndex>
+
+        <sql>
+            update jhi_user set etablissement_id = 1 where etablissement_id is null;
+            update parent set etablissement_id = 1 where etablissement_id is null;
+            update enseignant set etablissement_id = 1 where etablissement_id is null;
+            update notification set etablissement_id = 1 where etablissement_id is null;
+            update annonce set etablissement_id = 1 where etablissement_id is null;
+            update audit_event set etablissement_id = 1 where etablissement_id is null;
+            update conversation set etablissement_id = 1 where etablissement_id is null;
+            update message set etablissement_id = 1 where etablissement_id is null;
+            update contact set etablissement_id = 1 where etablissement_id is null;
+            update message_attachment set etablissement_id = 1 where etablissement_id is null;
+        </sql>
+
+        <dropUniqueConstraint tableName="conversation" constraintName="uk_conversation_cle"/>
+        <addUniqueConstraint
+            tableName="conversation"
+            columnNames="etablissement_id, cle"
+            constraintName="uk_conversation_cle_etablissement"
+        />
+
+        <addNotNullConstraint tableName="jhi_user" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="parent" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="enseignant" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="notification" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="annonce" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="audit_event" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="conversation" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="message" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="contact" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="message_attachment" columnName="etablissement_id" columnDataType="bigint"/>
+    </changeSet>
+</databaseChangeLog>

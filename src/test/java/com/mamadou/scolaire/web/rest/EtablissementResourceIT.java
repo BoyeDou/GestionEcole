@@ -12,6 +12,7 @@ import com.mamadou.scolaire.domain.Etablissement;
 import com.mamadou.scolaire.domain.User;
 import com.mamadou.scolaire.repository.EtablissementRepository;
 import com.mamadou.scolaire.repository.UserRepository;
+import com.mamadou.scolaire.security.TenantContext;
 import com.mamadou.scolaire.web.rest.vm.LoginVM;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -64,8 +65,9 @@ class EtablissementResourceIT {
         user.setEmail(login + "@example.com");
         user.setActivated(true);
         user.setPassword(passwordEncoder.encode("test"));
-        user.setEtablissement(etablissement);
+        TenantContext.set(etablissement.getId());
         userRepository.saveAndFlush(user);
+        TenantContext.clear();
 
         LoginVM loginVM = new LoginVM();
         loginVM.setUsername(login);

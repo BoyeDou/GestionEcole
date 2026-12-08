@@ -16,6 +16,13 @@ public class LoginVM {
     @Size(min = 4, max = 100)
     private String password;
 
+    /**
+     * Code de l'etablissement. Facultatif : l'ecole par defaut est utilisee
+     * lorsqu'il est absent (compatibilite avec les comptes existants).
+     */
+    @Size(max = 50)
+    private String etablissementCode;
+
     private boolean rememberMe;
 
     public String getUsername() {
@@ -32,6 +39,14 @@ public class LoginVM {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getEtablissementCode() {
+        return etablissementCode;
+    }
+
+    public void setEtablissementCode(String etablissementCode) {
+        this.etablissementCode = etablissementCode;
     }
 
     public boolean isRememberMe() {

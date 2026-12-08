@@ -3,11 +3,14 @@ package com.mamadou.scolaire.service;
 import com.mamadou.scolaire.domain.AuditEvent;
 import com.mamadou.scolaire.repository.AuditEventRepository;
 import com.mamadou.scolaire.security.SecurityUtils;
+import com.mamadou.scolaire.security.TenantContext;
+import com.mamadou.scolaire.security.TenantIdentifierResolver;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ExecutorService;
@@ -132,6 +135,7 @@ public class AuditService {
         event.setEntityId(entityId == null ? null : entityId.toString());
         event.setDetails(truncate(details));
         event.setIpAddress(currentIpAddress());
+        event.setEtablissementId(TenantContext.get().orElse(TenantIdentifierResolver.ETABLISSEMENT_PAR_DEFAUT));
         return event;
     }
 
@@ -168,6 +172,8 @@ public class AuditService {
     }
 
     private void ecrire(AuditEvent event) {
+        Optional<Long> precedent = TenantContext.get();
+        TenantContext.set(event.getEtablissementId());
         try {
             requiresNew.executeWithoutResult(status -> auditEventRepository.save(event));
         } catch (RuntimeException exception) {
@@ -178,6 +184,8 @@ public class AuditService {
                 event.getEntityId(),
                 exception
             );
+        } finally {
+            precedent.ifPresentOrElse(TenantContext::set, TenantContext::clear);
         }
     }
 

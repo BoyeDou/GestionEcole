@@ -17,6 +17,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.TenantId;
 
 /**
  * A user.
@@ -105,14 +106,12 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
     private Instant resetDate = null;
 
     /**
-     * Etablissement de rattachement. Nullable pendant la phase 0 ; les
-     * comptes existants sont rattaches a l'etablissement par defaut par la
-     * migration. Les nouvelles regles de creation seront appliquees en phase 1.
+     * Etablissement du compte. Hibernate renseigne ce champ a la creation et
+     * filtre les comptes sur le tenant courant.
      */
-    @JsonIgnore
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "etablissement_id")
-    private Etablissement etablissement;
+    @TenantId
+    @Column(name = "etablissement_id", nullable = false, updatable = false)
+    private Long etablissementId;
 
     @JsonIgnore
     @ManyToMany
@@ -133,12 +132,12 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
         this.id = id;
     }
 
-    public Etablissement getEtablissement() {
-        return etablissement;
+    public Long getEtablissementId() {
+        return etablissementId;
     }
 
-    public void setEtablissement(Etablissement etablissement) {
-        this.etablissement = etablissement;
+    public void setEtablissementId(Long etablissementId) {
+        this.etablissementId = etablissementId;
     }
 
     public String getLogin() {

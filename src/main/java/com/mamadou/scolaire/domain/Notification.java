@@ -5,6 +5,7 @@ import jakarta.validation.constraints.*;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.hibernate.annotations.TenantId;
 
 /**
  * Notification interne destinee a un utilisateur.
@@ -16,6 +17,14 @@ public class Notification implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
+    /**
+     * Etablissement proprietaire de la donnee. Hibernate renseigne ce champ
+     * automatiquement et filtre les requetes sur le tenant courant.
+     */
+    @TenantId
+    @Column(name = "etablissement_id", nullable = false, updatable = false)
+    private Long etablissementId;
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
@@ -127,5 +136,13 @@ public class Notification implements Serializable {
 
     public void setLien(String lien) {
         this.lien = lien;
+    }
+
+    public Long getEtablissementId() {
+        return etablissementId;
+    }
+
+    public void setEtablissementId(Long etablissementId) {
+        this.etablissementId = etablissementId;
     }
 }

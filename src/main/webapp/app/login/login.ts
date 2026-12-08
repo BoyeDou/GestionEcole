@@ -32,6 +32,7 @@ export default class Login implements OnInit, AfterViewInit, OnDestroy {
   loginForm = new FormGroup({
     username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    etablissementCode: new FormControl('', { nonNullable: true }),
     rememberMe: new FormControl(false, { nonNullable: true, validators: [Validators.required] }),
   });
 

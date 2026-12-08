@@ -6,6 +6,7 @@ import java.io.Serializable;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
+import org.hibernate.annotations.TenantId;
 
 /**
  * Conversation directe ou de groupe.
@@ -17,6 +18,14 @@ public class Conversation implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
+    /**
+     * Etablissement proprietaire de la donnee. Hibernate renseigne ce champ
+     * automatiquement et filtre les requetes sur le tenant courant.
+     */
+    @TenantId
+    @Column(name = "etablissement_id", nullable = false, updatable = false)
+    private Long etablissementId;
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
@@ -101,5 +110,13 @@ public class Conversation implements Serializable {
     public void addParticipant(ConversationParticipant participant) {
         participants.add(participant);
         participant.setConversation(this);
+    }
+
+    public Long getEtablissementId() {
+        return etablissementId;
+    }
+
+    public void setEtablissementId(Long etablissementId) {
+        this.etablissementId = etablissementId;
     }
 }
