@@ -12,6 +12,7 @@ import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.TenantId;
 
 /**
  * A Eleve.
@@ -25,6 +26,14 @@ public class Eleve implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
+    /**
+     * Etablissement proprietaire de la donnee. Hibernate renseigne ce champ
+     * automatiquement et filtre les requetes sur le tenant courant.
+     */
+    @TenantId
+    @Column(name = "etablissement_id", nullable = false, updatable = false)
+    private Long etablissementId;
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
@@ -397,6 +406,14 @@ public class Eleve implements Serializable {
         this.notes.remove(note);
         note.setEleve(null);
         return this;
+    }
+
+    public Long getEtablissementId() {
+        return etablissementId;
+    }
+
+    public void setEtablissementId(Long etablissementId) {
+        this.etablissementId = etablissementId;
     }
 
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here

@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <!--
+        Phase 1 : rattachement des entites socles a un etablissement.
+        Les colonnes sont alimentees par defaut avec l'ecole 1 pour ne pas
+        casser les donnees existantes ; Hibernate les renseigne ensuite
+        automatiquement via @TenantId.
+    -->
+    <changeSet id="20261208130000-1" author="dou-school">
+        <addColumn tableName="matiere">
+            <column name="etablissement_id" type="bigint" defaultValueNumeric="1"/>
+        </addColumn>
+        <addColumn tableName="inscription">
+            <column name="etablissement_id" type="bigint" defaultValueNumeric="1"/>
+        </addColumn>
+        <addColumn tableName="note">
+            <column name="etablissement_id" type="bigint" defaultValueNumeric="1"/>
+        </addColumn>
+        <addColumn tableName="bulletin">
+            <column name="etablissement_id" type="bigint" defaultValueNumeric="1"/>
+        </addColumn>
+        <addColumn tableName="paiement">
+            <column name="etablissement_id" type="bigint" defaultValueNumeric="1"/>
+        </addColumn>
+        <addColumn tableName="absence">
+            <column name="etablissement_id" type="bigint" defaultValueNumeric="1"/>
+        </addColumn>
+        <addColumn tableName="emploi_du_temps">
+            <column name="etablissement_id" type="bigint" defaultValueNumeric="1"/>
+        </addColumn>
+
+        <addDefaultValue tableName="eleve" columnName="etablissement_id" defaultValueNumeric="1"/>
+        <addDefaultValue tableName="classe" columnName="etablissement_id" defaultValueNumeric="1"/>
+        <addDefaultValue tableName="annee_scolaire" columnName="etablissement_id" defaultValueNumeric="1"/>
+
+        <addForeignKeyConstraint
+            baseTableName="matiere"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_matiere_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="inscription"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_inscription_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="note"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_note_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="bulletin"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_bulletin_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="paiement"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_paiement_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="absence"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_absence_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+            baseTableName="emploi_du_temps"
+            baseColumnNames="etablissement_id"
+            constraintName="fk_emploi_du_temps_etablissement"
+            referencedTableName="etablissement"
+            referencedColumnNames="id"
+        />
+
+        <createIndex tableName="matiere" indexName="idx_matiere_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="inscription" indexName="idx_inscription_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="note" indexName="idx_note_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="bulletin" indexName="idx_bulletin_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="paiement" indexName="idx_paiement_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="absence" indexName="idx_absence_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+        <createIndex tableName="emploi_du_temps" indexName="idx_emploi_du_temps_etablissement">
+            <column name="etablissement_id"/>
+        </createIndex>
+
+        <createIndex tableName="eleve" indexName="idx_eleve_etab_matricule">
+            <column name="etablissement_id"/>
+            <column name="matricule"/>
+        </createIndex>
+        <createIndex tableName="inscription" indexName="idx_inscription_etab_eleve">
+            <column name="etablissement_id"/>
+            <column name="eleve_id"/>
+        </createIndex>
+        <createIndex tableName="note" indexName="idx_note_etab_eleve">
+            <column name="etablissement_id"/>
+            <column name="eleve_id"/>
+        </createIndex>
+        <createIndex tableName="bulletin" indexName="idx_bulletin_etab_eleve">
+            <column name="etablissement_id"/>
+            <column name="eleve_id"/>
+        </createIndex>
+        <createIndex tableName="paiement" indexName="idx_paiement_etab_eleve">
+            <column name="etablissement_id"/>
+            <column name="eleve_id"/>
+        </createIndex>
+        <createIndex tableName="absence" indexName="idx_absence_etab_eleve">
+            <column name="etablissement_id"/>
+            <column name="eleve_id"/>
+        </createIndex>
+        <createIndex tableName="emploi_du_temps" indexName="idx_emploi_etab_classe">
+            <column name="etablissement_id"/>
+            <column name="classe_id"/>
+        </createIndex>
+
+        <sql>
+            update eleve set etablissement_id = 1 where etablissement_id is null;
+            update classe set etablissement_id = 1 where etablissement_id is null;
+            update annee_scolaire set etablissement_id = 1 where etablissement_id is null;
+            update matiere set etablissement_id = 1 where etablissement_id is null;
+            update inscription set etablissement_id = 1 where etablissement_id is null;
+            update note set etablissement_id = 1 where etablissement_id is null;
+            update bulletin set etablissement_id = 1 where etablissement_id is null;
+            update paiement set etablissement_id = 1 where etablissement_id is null;
+            update absence set etablissement_id = 1 where etablissement_id is null;
+            update emploi_du_temps set etablissement_id = 1 where etablissement_id is null;
+        </sql>
+
+        <addNotNullConstraint tableName="eleve" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="classe" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="annee_scolaire" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="matiere" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="inscription" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="note" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="bulletin" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="paiement" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="absence" columnName="etablissement_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="emploi_du_temps" columnName="etablissement_id" columnDataType="bigint"/>
+    </changeSet>
+</databaseChangeLog>

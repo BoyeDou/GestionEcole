@@ -19,65 +19,91 @@ L'approche recommandée est le **schéma partagé avec `etablissement_id`** :
 
 L'alternative **un schéma PostgreSQL par école** offre une isolation plus forte
 et des sauvegardes par école, au prix de migrations et d'une exploitation plus
-lourdes. Le choix définitif doit être pris avant la phase 1.
+lourdes. La phase 1 met en œuvre le **schéma partagé** ; le passage à un schéma
+par école reste possible si l'isolation devient une exigence réglementaire.
 
 ## Ce qui est implémenté
 
-| Élément | Détail |
-|---|---|
-| Entité `Etablissement` | code unique, nom, adresse, téléphone, email, logo, actif |
-| École par défaut | `DOUSCHOOL` / « Dou School », identifiant 1 |
-| Rattachement utilisateur | `jhi_user.etablissement_id` + relation `User.etablissement` |
-| Tables socles | `eleve`, `classe`, `annee_scolaire`, `annonce`, `audit_event` préparées avec `etablissement_id` |
-| Contexte | `TenantContext` (ThreadLocal) alimenté par `TenantFilter` |
-| JWT | claim `etablissementId` ajouté au jeton |
-| Autorité | `ROLE_SUPER_ADMIN` créée (non attribuée automatiquement) |
-| Endpoint | `GET /api/etablissements/current` |
-| Backfill | toutes les données existantes rattachées à l'école 1 |
+| Élément                  | Détail                                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| Entité `Etablissement`   | code unique, nom, adresse, téléphone, email, logo, actif                                        |
+| École par défaut         | `DOUSCHOOL` / « Dou School », identifiant 1                                                     |
+| Rattachement utilisateur | `jhi_user.etablissement_id` + relation `User.etablissement`                                     |
+| Tables socles            | `eleve`, `classe`, `annee_scolaire`, `annonce`, `audit_event` préparées avec `etablissement_id` |
+| Contexte                 | `TenantContext` (ThreadLocal) alimenté par `TenantFilter`                                       |
+| JWT                      | claim `etablissementId` ajouté au jeton                                                         |
+| Autorité                 | `ROLE_SUPER_ADMIN` créée (non attribuée automatiquement)                                        |
+| Endpoint                 | `GET /api/etablissements/current`                                                               |
+| Backfill                 | toutes les données existantes rattachées à l'école 1                                            |
+
+### Phase 1 — isolation des entités socles
+
+| Entité          | Isolation                        |
+| --------------- | -------------------------------- |
+| `Eleve`         | `@TenantId` + filtre automatique |
+| `Classe`        | `@TenantId`                      |
+| `AnneeScolaire` | `@TenantId`                      |
+| `Matiere`       | `@TenantId`                      |
+| `Inscription`   | `@TenantId`                      |
+| `Note`          | `@TenantId`                      |
+| `Bulletin`      | `@TenantId`                      |
+| `Paiement`      | `@TenantId`                      |
+| `Absence`       | `@TenantId`                      |
+| `EmploiDuTemps` | `@TenantId`                      |
+
+- Hibernate filtre automatiquement les lectures, les `findById` et les
+  collections par établissement.
+- Le champ `etablissementId` est renseigné automatiquement à la création.
+- Le cache de second niveau encode l'établissement dans sa clé.
+- Les colonnes sont non nulles et disposent d'index composites
+  `(etablissement_id, ...)` pour les requêtes fréquentes.
+- Le resolver `TenantIdentifierResolver` retombe sur l'école 1 lorsqu'aucun
+  contexte n'est présent (appels publics, tests, tâches système).
 
 ## Migration
 
-Le changelog `20261208120000_etablissement.xml` :
+Deux changelogs :
 
-1. crée la séquence et la table `etablissement` ;
-2. insère l'école par défaut ;
-3. ajoute les colonnes `etablissement_id`, les clés étrangères et les index ;
-4. rattache les données existantes à l'école 1 ;
-5. ajoute `ROLE_SUPER_ADMIN`.
+1. `20261208120000_etablissement.xml` : table, école par défaut, colonnes
+   socles, `ROLE_SUPER_ADMIN` ;
+2. `20261208130000_etablissement_phase1.xml` : colonnes des entités de la
+   phase 1, valeurs par défaut, clés étrangères, index composites, backfill et
+   contraintes de non-nullité.
 
-Les colonnes restent **nullable** pendant la phase 0 : les services existants
-continuent de fonctionner sans être modifiés. La phase 1 les rendra obligatoires
-après avoir mis à jour tous les points de création.
+Les données existantes sont rattachées à l'école 1.
 
 ## Sécurité
 
 - Le jeton JWT porte `etablissementId` pour un utilisateur rattaché.
 - `TenantFilter` place cet identifiant dans `TenantContext` puis nettoie le
   contexte dans un `finally`.
-- Un super-administrateur sans établissement n'a pas de contexte : l'endpoint
-  courant renvoie 404.
-- Le filtrage automatique des requêtes Hibernate n'est **pas encore activé** :
-  la phase 0 ne doit pas être exposée à plusieurs écoles réelles.
+- `@TenantId` active le filtrage Hibernate pour les entités de la phase 1.
+- Un super-administrateur sans établissement utilise actuellement l'école 1 ;
+  le mode multi-écoles super-admin sera traité en phase 3.
+- Les endpoints publics (QR) utilisent l'école 1 par défaut ; les jetons
+  multi-écoles seront enrichis en phase 2/3.
 
 ## Suite
 
-| Phase | Contenu |
-|---|---|
-| 1 | Filtrage Hibernate/repositories, contraintes composites, élèves, classes, inscriptions, notes, bulletins, paiements, absences, emplois du temps |
-| 2 | Utilisateurs, parents, enseignants, messagerie, annonces, notifications, audit, pièces jointes |
-| 3 | Login par école/sous-domaine, sélecteur super-admin, branding, onboarding |
-| 4 | Migration des données, tests d'isolation, sauvegardes par école, documentation |
+| Phase | Contenu                                                                                        |
+| ----- | ---------------------------------------------------------------------------------------------- |
+| 2     | Utilisateurs, parents, enseignants, messagerie, annonces, notifications, audit, pièces jointes |
+| 3     | Login par école/sous-domaine, sélecteur super-admin, branding, onboarding                      |
+| 4     | Migration des données, sauvegardes par école, tests de charge, documentation finale            |
 
-## Tests de la phase 0
+## Tests
 
 - `TenantContextTest` : set/get/require/clear.
 - `EtablissementResourceIT` : école par défaut, claim `etablissementId`,
   endpoint `/api/etablissements/current`.
+- `MultiTenantIsolationIT` : un élève/une classe créés dans l'école A sont
+  invisibles pour l'école B, et inversement.
 
 ## Limites
 
-- Pas encore d'isolation automatique : une requête peut toujours lire les
-  données d'une autre école si elle connaît l'identifiant.
-- Pas encore de sélection d'école à la connexion.
-- Les autres tables seront rattachées en phase 1 et 2.
+- Les utilisateurs, parents, enseignants, annonces, messages, notifications,
+  pièces jointes et audit ne sont pas encore filtrés (phase 2).
+- Le login par école et le super-admin multi-écoles restent à faire (phase 3).
+- Les QR codes d'autres écoles que l'école par défaut ne sont pas encore
+  résolus par tenant (phase 2/3).
 - Les sauvegardes restent globales.
