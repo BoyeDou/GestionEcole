@@ -4,6 +4,7 @@ import com.mamadou.scolaire.domain.Eleve;
 import com.mamadou.scolaire.domain.Paiement;
 import com.mamadou.scolaire.repository.EleveRepository;
 import com.mamadou.scolaire.repository.PaiementRepository;
+import com.mamadou.scolaire.security.TenantContext;
 import com.mamadou.scolaire.service.AuditService;
 import com.mamadou.scolaire.service.VerificationTokenService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,6 +13,7 @@ import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.HexFormat;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -67,10 +69,18 @@ public class PublicVerificationResource {
         String[] parties = valeurJeton.split("\\|", -1);
         try {
             if (parties.length == 2 && "RECU".equals(parties[0])) {
-                return verifierRecu(Long.valueOf(parties[1]), token);
+                return avecTenant(1L, () -> verifierRecu(Long.valueOf(parties[1]), token));
+            }
+            if (parties.length == 3 && "RECU".equals(parties[0])) {
+                return avecTenant(lireTenant(parties[1]), () -> verifierRecu(Long.valueOf(parties[2]), token));
             }
             if (parties.length == 4 && "BULLETIN".equals(parties[0])) {
-                return verifierBulletin(Long.valueOf(parties[1]), Integer.valueOf(parties[2]), parties[3], token);
+                return avecTenant(1L, () -> verifierBulletin(Long.valueOf(parties[1]), Integer.valueOf(parties[2]), parties[3], token));
+            }
+            if (parties.length == 5 && "BULLETIN".equals(parties[0])) {
+                return avecTenant(lireTenant(parties[1]), () ->
+                    verifierBulletin(Long.valueOf(parties[2]), Integer.valueOf(parties[3]), parties[4], token)
+                );
             }
         } catch (NumberFormatException exception) {
             auditer("INCONNU", "inconnu", "INVALIDE", token, "format");
@@ -78,6 +88,23 @@ public class PublicVerificationResource {
         }
         auditer("INCONNU", "inconnu", "INVALIDE", token, "type");
         return ResponseEntity.notFound().build();
+    }
+
+    private Long lireTenant(String valeur) {
+        long tenant = Long.parseLong(valeur);
+        if (tenant <= 0) {
+            throw new NumberFormatException("Etablissement invalide");
+        }
+        return tenant;
+    }
+
+    private ResponseEntity<VerificationDTO> avecTenant(Long tenant, Supplier<ResponseEntity<VerificationDTO>> action) {
+        TenantContext.set(tenant);
+        try {
+            return action.get();
+        } finally {
+            TenantContext.clear();
+        }
     }
 
     private ResponseEntity<VerificationDTO> verifierRecu(Long id, String token) {

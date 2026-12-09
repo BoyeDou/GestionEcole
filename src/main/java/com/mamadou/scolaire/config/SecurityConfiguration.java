@@ -95,6 +95,8 @@ public class SecurityConfiguration {
                     .requestMatchers("/api/account/**").authenticated()
                     // Tout utilisateur authentifie peut consulter son etablissement courant.
                     .requestMatchers(HttpMethod.GET, "/api/etablissements/current").authenticated()
+                    // La liste des etablissements est reservee au super-administrateur.
+                    .requestMatchers(HttpMethod.GET, "/api/etablissements").hasAuthority(AuthoritiesConstants.SUPER_ADMIN)
                     // Les notifications internes sont accessibles a tout utilisateur authentifie.
                     .requestMatchers("/api/notifications/**").authenticated()
                     // Les annonces sont accessibles a tout utilisateur authentifie (lecture).

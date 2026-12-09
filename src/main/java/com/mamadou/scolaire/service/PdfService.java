@@ -67,15 +67,12 @@ public class PdfService {
 
             Eleve eleve = paiement.getEleve();
             ajouterEntete(document, "REÇU DE PAIEMENT", "Reçu n° PAIE-" + paiement.getId());
-            ajouterBlocInfos(
-                document,
-                new String[][] {
-                    { "Élève", nomComplet(eleve) },
-                    { "Matricule", eleve == null ? "—" : texte(eleve.getMatricule()) },
-                    { "Classe", classeDe(eleve) },
-                    { "Date du paiement", paiement.getDatepaiement() == null ? "—" : paiement.getDatepaiement().toString() },
-                }
-            );
+            ajouterBlocInfos(document, new String[][] {
+                { "Élève", nomComplet(eleve) },
+                { "Matricule", eleve == null ? "—" : texte(eleve.getMatricule()) },
+                { "Classe", classeDe(eleve) },
+                { "Date du paiement", paiement.getDatepaiement() == null ? "—" : paiement.getDatepaiement().toString() },
+            });
 
             PdfPTable table = new PdfPTable(new float[] { 3, 2, 2, 2 });
             table.setWidthPercentage(100);
@@ -114,7 +111,7 @@ public class PdfService {
             document.add(mention);
 
             ajouterPiedSignature(document, "Le service comptable");
-            ajouterQr(document, verificationTokenService.lien("RECU|" + paiement.getId()));
+            ajouterQr(document, verificationTokenService.lien("RECU|" + paiement.getEtablissementId() + "|" + paiement.getId()));
             document.close();
             return out.toByteArray();
         } catch (Exception exception) {
@@ -131,15 +128,12 @@ public class PdfService {
             document.open();
 
             ajouterEntete(document, "BULLETIN DE NOTES", "Semestre " + semestre + " — " + LocalDate.now().getYear());
-            ajouterBlocInfos(
-                document,
-                new String[][] {
-                    { "Élève", nomComplet(eleve) },
-                    { "Matricule", eleve == null ? "—" : texte(eleve.getMatricule()) },
-                    { "Classe", classeDe(eleve) },
-                    { "Année scolaire", anneeScolaireDe(eleve) },
-                }
-            );
+            ajouterBlocInfos(document, new String[][] {
+                { "Élève", nomComplet(eleve) },
+                { "Matricule", eleve == null ? "—" : texte(eleve.getMatricule()) },
+                { "Classe", classeDe(eleve) },
+                { "Année scolaire", anneeScolaireDe(eleve) },
+            });
 
             Map<String, List<Note>> notesParMatiere = notes
                 .stream()
@@ -216,7 +210,16 @@ public class PdfService {
             ajouterPiedSignature(document, "Le Directeur");
             ajouterQr(
                 document,
-                verificationTokenService.lien("BULLETIN|" + (eleve == null ? "" : eleve.getId()) + "|" + semestre + "|" + moyenneGenerale)
+                verificationTokenService.lien(
+                    "BULLETIN|" +
+                        (eleve == null ? 1L : eleve.getEtablissementId()) +
+                        "|" +
+                        (eleve == null ? "" : eleve.getId()) +
+                        "|" +
+                        semestre +
+                        "|" +
+                        moyenneGenerale
+                )
             );
             document.close();
             return out.toByteArray();
@@ -390,7 +393,7 @@ public class PdfService {
         if (eleve == null) {
             return "—";
         }
-        return ((texte(eleve.getPrenom()) + " " + texte(eleve.getNom())).trim());
+        return (texte(eleve.getPrenom()) + " " + texte(eleve.getNom())).trim();
     }
 
     private String classeDe(Eleve eleve) {

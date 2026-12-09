@@ -54,6 +54,27 @@ class MultiTenantLoginIT {
     }
 
     @Test
+    void autorise_le_meme_login_dans_deux_ecoles() throws Exception {
+        Etablissement ecoleA = creerEcole("A");
+        Etablissement ecoleB = creerEcole("B");
+        String login = "partage-" + UUID.randomUUID().toString().substring(0, 8);
+        creerUtilisateur(ecoleA, login);
+        creerUtilisateur(ecoleB, login);
+
+        TenantContext.set(ecoleA.getId());
+        assertThat(userRepository.findOneByLogin(login).orElseThrow().getEtablissementId()).isEqualTo(ecoleA.getId());
+        TenantContext.set(ecoleB.getId());
+        assertThat(userRepository.findOneByLogin(login).orElseThrow().getEtablissementId()).isEqualTo(ecoleB.getId());
+        TenantContext.clear();
+
+        Jwt jwtA = jwtDecoder.decode(connecter(login, ecoleA.getCode()));
+        Jwt jwtB = jwtDecoder.decode(connecter(login, ecoleB.getCode()));
+
+        assertThat(((Number) jwtA.getClaim("etablissementId")).longValue()).isEqualTo(ecoleA.getId());
+        assertThat(((Number) jwtB.getClaim("etablissementId")).longValue()).isEqualTo(ecoleB.getId());
+    }
+
+    @Test
     void connecte_un_utilisateur_de_lecole_demandee() throws Exception {
         Etablissement ecole = new Etablissement();
         ecole.setCode("LOGIN-" + UUID.randomUUID().toString().substring(0, 8));
@@ -90,5 +111,36 @@ class MultiTenantLoginIT {
         String token = objectMapper.readTree(result.getResponse().getContentAsString()).get("id_token").asText();
         Jwt jwt = jwtDecoder.decode(token);
         assertThat(((Number) jwt.getClaim("etablissementId")).longValue()).isEqualTo(ecole.getId());
+    }
+
+    private Etablissement creerEcole(String suffixe) {
+        Etablissement ecole = new Etablissement();
+        ecole.setCode("LOGIN-" + suffixe + "-" + UUID.randomUUID().toString().substring(0, 8));
+        ecole.setNom("Ecole " + suffixe);
+        ecole.setActif(true);
+        return etablissementRepository.saveAndFlush(ecole);
+    }
+
+    private void creerUtilisateur(Etablissement ecole, String login) {
+        User user = new User();
+        user.setLogin(login);
+        user.setEmail(login + "-" + ecole.getId() + "@example.com");
+        user.setActivated(true);
+        user.setPassword(passwordEncoder.encode("test"));
+        TenantContext.set(ecole.getId());
+        userRepository.saveAndFlush(user);
+        TenantContext.clear();
+    }
+
+    private String connecter(String login, String code) throws Exception {
+        LoginVM loginVM = new LoginVM();
+        loginVM.setUsername(login);
+        loginVM.setPassword("test");
+        loginVM.setEtablissementCode(code);
+        MvcResult result = mockMvc
+            .perform(post("/api/authenticate").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsBytes(loginVM)))
+            .andExpect(status().isOk())
+            .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString()).get("id_token").asText();
     }
 }

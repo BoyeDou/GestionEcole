@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <!--
+        Phase 3 :
+        - unicite des comptes par etablissement ;
+        - attribution de ROLE_SUPER_ADMIN a l'administrateur technique.
+    -->
+    <changeSet id="20261208150000-1" author="dou-school">
+        <dropUniqueConstraint tableName="jhi_user" constraintName="ux_user_login"/>
+        <dropUniqueConstraint tableName="jhi_user" constraintName="ux_user_email"/>
+
+        <addUniqueConstraint
+            tableName="jhi_user"
+            columnNames="etablissement_id, login"
+            constraintName="ux_user_etablissement_login"
+        />
+        <addUniqueConstraint
+            tableName="jhi_user"
+            columnNames="etablissement_id, email"
+            constraintName="ux_user_etablissement_email"
+        />
+
+        <sql>
+            insert into jhi_user_authority (user_id, authority_name)
+            select u.id, 'ROLE_SUPER_ADMIN'
+            from jhi_user u
+            where u.login = 'admin'
+              and not exists (
+                  select 1 from jhi_user_authority a
+                  where a.user_id = u.id and a.authority_name = 'ROLE_SUPER_ADMIN'
+              );
+        </sql>
+    </changeSet>
+</databaseChangeLog>

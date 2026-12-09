@@ -14,6 +14,7 @@ import com.mamadou.scolaire.security.UserNotActivatedException;
 import com.mamadou.scolaire.service.LoginAttemptService;
 import com.mamadou.scolaire.service.LoginAttemptService.LoginAttemptResult;
 import com.mamadou.scolaire.web.rest.vm.LoginVM;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.time.Instant;
@@ -75,16 +76,13 @@ public class AuthenticateController {
     }
 
     @PostMapping("/authenticate")
-    public ResponseEntity<?> authorize(@Valid @RequestBody LoginVM loginVM) {
+    public ResponseEntity<?> authorize(@Valid @RequestBody LoginVM loginVM, HttpServletRequest request) {
         Optional<Long> lockRemaining = loginAttemptService.lockRemainingSeconds(loginVM.getUsername());
         if (lockRemaining.isPresent()) {
             return lockedResponse(lockRemaining.orElseThrow());
         }
 
-        String code =
-            loginVM.getEtablissementCode() == null || loginVM.getEtablissementCode().isBlank()
-                ? ETABLISSEMENT_PAR_DEFAUT
-                : loginVM.getEtablissementCode().trim();
+        String code = codeEtablissement(loginVM, request);
         Optional<Etablissement> etablissement = resoudreEtablissement(code);
         if (etablissement.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new LoginError("BAD_CREDENTIALS", null, 0, null));
@@ -128,6 +126,20 @@ public class AuthenticateController {
         } finally {
             TenantContext.clear();
         }
+    }
+
+    private String codeEtablissement(LoginVM loginVM, HttpServletRequest request) {
+        if (loginVM.getEtablissementCode() != null && !loginVM.getEtablissementCode().isBlank()) {
+            return loginVM.getEtablissementCode().trim();
+        }
+        String serveur = request.getServerName();
+        if (serveur != null) {
+            String premier = serveur.split("\\.")[0];
+            if (!premier.isBlank() && !"localhost".equalsIgnoreCase(premier) && !premier.matches("\\d+")) {
+                return premier;
+            }
+        }
+        return ETABLISSEMENT_PAR_DEFAUT;
     }
 
     private Optional<Etablissement> resoudreEtablissement(String code) {

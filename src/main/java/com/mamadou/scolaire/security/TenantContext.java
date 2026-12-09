@@ -11,6 +11,8 @@ import java.util.Optional;
  */
 public final class TenantContext {
 
+    public static final String HEADER_ETABLISSEMENT = "X-Etablissement-Id";
+
     private static final ThreadLocal<Long> ETABLISSEMENT = new ThreadLocal<>();
 
     private TenantContext() {}
