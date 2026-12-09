@@ -41,5 +41,13 @@ describe('PasswordResetInit Service', () => {
       // THEN
       expect(testRequest.request.body).toEqual(mail);
     });
+
+    it('ajoute le code etablissement quand il est fourni', () => {
+      service.save('test@test.com', 'ECOLE2').subscribe();
+
+      const testRequest = httpMock.expectOne(request => request.url.includes('reset-password/init'));
+
+      expect(testRequest.request.params.get('etablissementCode')).toBe('ECOLE2');
+    });
   });
 });

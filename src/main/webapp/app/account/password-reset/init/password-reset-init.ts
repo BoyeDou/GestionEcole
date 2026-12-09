@@ -25,6 +25,7 @@ export default class PasswordResetInit implements AfterViewInit {
   constructor() {
     this.resetRequestForm = this.fb.group({
       email: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(254), Validators.email]],
+      etablissementCode: [''],
     });
   }
 
@@ -33,7 +34,9 @@ export default class PasswordResetInit implements AfterViewInit {
   }
 
   requestReset(): void {
-    this.passwordResetInitService.save(this.resetRequestForm.get(['email'])!.value).subscribe({
+    const { email, etablissementCode } = this.resetRequestForm.getRawValue();
+    const code = etablissementCode?.trim() ?? '';
+    this.passwordResetInitService.save(email ?? '', code === '' ? null : code).subscribe({
       next: () => this.success.set(true),
       error() {
         // Ignore error

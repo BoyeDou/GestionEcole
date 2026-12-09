@@ -4,7 +4,9 @@
       "title": "Réinitialiser son mot de passe",
       "form": {
         "button": "Réinitialiser le mot de passe",
-        "emailLabel": "Adresse e-mail de récupération"
+        "emailLabel": "Adresse e-mail de récupération",
+        "etablissementLabel": "Code établissement (optionnel)",
+        "etablissementHint": "Laissez vide si vous utilisez l'établissement par défaut."
       },
       "messages": {
         "info": "Veuillez renseigner votre adresse e-mail de récupération",

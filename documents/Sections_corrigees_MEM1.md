@@ -1,6 +1,6 @@
 # Mémoire — Sections corrigées et compléments
 
-**Projet :** Dou School — Plateforme numérique de gestion intégrée d'un établissement scolaire
+**Projet :** Dou School — Plateforme numérique de gestion intégrée d'établissements scolaires
 **Document de travail :** version alignée sur l'application réellement développée
 **Usage :** remplacer les sections correspondantes de `MEM1.pdf` par les textes ci-dessous, puis mettre à jour les figures indiquées.
 
@@ -23,7 +23,7 @@
 | Migrations de base | Liquibase | Versionnement du schéma et des données, reproductibilité des déploiements. |
 | Sécurité | Spring Security, JWT, BCrypt, AES-256-GCM | Authentification sans état, hachage des mots de passe et chiffrement des données sensibles. |
 | Gestion des dépendances et build | Maven, npm / Angular CLI | Standardisation de la compilation, des tests et du packaging. |
-| Tests | JUnit 5, MockMvc, Vitest | Tests unitaires et d'intégration côté backend, tests de composants côté frontend. |
+| Tests | JUnit 5, MockMvc, Vitest, Playwright | Tests unitaires et d'intégration côté backend, tests de composants côté frontend et scénarios de bout en bout dans le navigateur. |
 | Gestion de version | Git et GitHub | Suivi des versions, travail par branches et traçabilité des évolutions. |
 | Outils de conception | StarUML, IDE de développement, JHipster 9 | Modélisation UML, développement et génération de la structure initiale de l'application. |
 
@@ -37,17 +37,20 @@ La plateforme adopte une architecture monolithique organisée en couches : prés
 
 *(Remplace la page 2 du document.)*
 
-Ce mémoire porte sur la conception et la mise en œuvre de **Dou School**, une plateforme web intégrée de gestion d'établissement scolaire. L'objectif est de centraliser les activités administratives, pédagogiques et financières dans un outil unique, sécurisé et adapté au contexte sénégalais.
+Ce mémoire porte sur la conception et la mise en œuvre de **Dou School**, une plateforme web intégrée de gestion d'établissements scolaires. L'objectif est de centraliser les activités administratives, pédagogiques et financières dans un outil unique, sécurisé et adapté au contexte sénégalais. La plateforme héberge plusieurs écoles dans une même instance : chaque établissement dispose de ses données, de ses comptes et de son identité visuelle, tandis qu'un super-administrateur pilote l'ensemble.
 
 La plateforme couvre les besoins suivants :
 
-- **Gestion des comptes et des rôles** : administrateur, direction, professeur, élève et parent, avec des droits distincts.
+- **Gestion des comptes et des rôles** : administrateur, direction, professeur, élève, parent et super-administrateur, avec des droits distincts.
 - **Gestion des élèves et des enseignants** : matricules générés automatiquement, création automatique des comptes, suivi des informations personnelles et scolaires.
 - **Gestion des classes et des matières** : affectation des matières aux classes et des enseignants aux couples classe-matière, avec coefficients.
 - **Gestion des inscriptions** : rattachement d'un élève à une classe pour une année scolaire donnée.
 - **Gestion des notes et des bulletins** : notes de 0 à 20, devoirs et compositions, calcul automatique des moyennes, rang, appréciations et impression des bulletins par semestre.
 - **Gestion des absences et de l'emploi du temps**.
 - **Gestion des paiements** : factures d'inscription et mensualités, statuts et suivi par élève.
+- **Communication interne** : annonces, messagerie et notifications.
+- **Gestion multi-établissements** : rattachement des données à une école, connexion par code ou sous-domaine, bascule contrôlée du super-administrateur, QR et réinitialisation de mot de passe par école.
+- **Exploitation** : sauvegardes, supervision, métriques et journal d'audit.
 - **Espaces personnels filtrés par rôle** : chaque utilisateur accède uniquement aux informations qui le concernent.
 
 La sécurité constitue une dimension transversale du projet : authentification par identifiant et mot de passe, hachage BCrypt, jetons JWT, contrôle d'accès par rôle, protection contre les tentatives de connexion répétées et chiffrement des données sensibles.
@@ -74,9 +77,12 @@ Pour atteindre l'objectif général, les objectifs spécifiques suivants ont ét
   - gestion des notes, des bulletins et des absences ;
   - gestion des emplois du temps ;
   - gestion des frais scolaires et des paiements ;
+  - communication interne (annonces, messagerie, notifications) ;
+  - hébergement de plusieurs établissements avec isolation des données ;
   - espaces personnels adaptés à chaque rôle.
 - Mettre en place une gestion automatique des comptes : matricule comme identifiant, mot de passe initial, procédure de changement de mot de passe.
 - Intégrer des mécanismes de sécurité : hachage BCrypt, chiffrement AES-256-GCM des champs sensibles, authentification JWT, contrôle d'accès par rôle et protection contre les tentatives de connexion abusives.
+- Garantir l'isolation entre établissements : filtrage automatique par école, unicité des comptes et des e-mails par école, jetons QR signés portant l'école et réinitialisation de mot de passe par établissement.
 - Définir et appliquer les règles métier : notes de 0 à 20, coefficients de 1 à 6, calcul des moyennes, factures scolaires, année scolaire d'octobre à juillet.
 - Mettre en place une stratégie de tests unitaires, d'intégration et de composants pour garantir la fiabilité de la solution.
 - Évaluer la solution en termes de couverture fonctionnelle, de sécurité et d'utilisabilité.
@@ -328,7 +334,7 @@ La journalisation technique existe via SLF4J et l'audit JPA des utilisateurs, ma
 
 ## 4.8. Diagrammes à mettre à jour
 
-- **Figure 1 — Cas d'utilisation global** : retirer le rôle Comptable et le cas « Envoyer des notifications » ; ajouter les inscriptions, l'emploi du temps, les absences, la consultation et l'impression des bulletins, la réactivation des comptes et la gestion du mot de passe.
+- **Figure 1 — Cas d'utilisation global** : retirer le rôle Comptable et le cas « Envoyer des notifications » ; ajouter les inscriptions, l'emploi du temps, les absences, la consultation et l'impression des bulletins, la réactivation des comptes, la gestion du mot de passe, la messagerie, les annonces et les cas du super-administrateur (lister les écoles, choisir l'école active).
 - **Figure 2 — Cas d'utilisation de la direction** : distinguer clairement les droits métier de la direction de ceux de l'administrateur.
 - **Figure 3 — Diagramme de classes** : intégrer les entités `Utilisateur`/`User`, `Role`, `Eleve`, `Enseignant`, `Classe`, `Matiere`, `ClasseMatiere`, `Inscription`, `Note`, `Bulletin`, `Absence`, `Paiement` et `EmploiDuTemps`. Supprimer le lien direct entre `Classe` et `Matiere` au profit de `ClasseMatiere` ; porter l'année scolaire sur `Inscription` ; supprimer les relations obsolètes avec `AnneeScolaire`.
 - **Figure 4 — Authentification** : identifiant/matricule, contrôle des tentatives, JWT, redirection par rôle.
@@ -358,17 +364,32 @@ Décrire successivement :
 7. **Module emploi du temps** : grille jours/heures, cours, salles.
 8. **Module paiements** : factures, montants, statuts, anti-double paiement.
 9. **Module Mon espace** : tableaux de bord et données filtrées par rôle.
+10. **Module communication** : annonces, messagerie interne, notifications et flux temps réel.
+11. **Module multi-établissements** : entité `Etablissement`, rattachement des données par `etablissement_id`, filtrage Hibernate `@TenantId`, connexion par code ou sous-domaine, sélecteur du super-administrateur, unicité des comptes par école, QR et réinitialisation par école.
+12. **Module exploitation** : sauvegardes PostgreSQL, supervision, métriques Prometheus et journal d'audit.
 
 ## 5.3. Sécurité implémentée
 
 Décrire les mécanismes de la section 4.6 : JWT, BCrypt, AES-256-GCM, anti-bruteforce, RBAC, validation des entrées, séparation ADMIN/DIRECTION.
 
+Ajouter l'isolation multi-établissements :
+
+- claim `etablissementId` dans le jeton JWT et contexte de requête nettoyé systématiquement ;
+- filtrage automatique des entités par école et clés d'unicité composites ;
+- en-tête de bascule `X-Etablissement-Id` réservé au super-administrateur ;
+- jetons QR signés portant l'école, avec compatibilité des anciens jetons ;
+- liens publics d'activation et de réinitialisation résolus par clé globale puis replacés dans l'école du compte.
+
 ## 5.4. Tests et validation
 
 - Tests unitaires et d'intégration backend avec JUnit 5 et MockMvc.
 - Tests de composants frontend avec Vitest.
+- Scénarios de bout en bout avec Playwright : authentification, saisie de notes, paiements et reçus, vérification publique des QR, recherche globale, messagerie et sélection d'école par le super-administrateur.
 - Scénarios fonctionnels : authentification, création de comptes, saisie de notes, calcul des moyennes, paiements, suppressions avec dépendances, contrôle des accès.
+- Vérification de l'isolation multi-établissements : même login dans deux écoles, lecture d'un QR d'une autre école, refus de la bascule pour un utilisateur ordinaire, réinitialisation et activation d'un compte d'une autre école.
 - Vérification de la sécurité : compte désactivé après cinq échecs, réactivation par l'administrateur, champs chiffrés en base, absence de mot de passe dans les réponses API.
+
+État de la suite à la date de rédaction : **102 tests unitaires et 387 tests d'intégration** côté backend, **846 tests de composants** côté frontend et **18 scénarios de bout en bout** avec Playwright, tous au vert.
 
 ## 5.5. Déploiement et formation
 
@@ -376,6 +397,7 @@ Décrire les mécanismes de la section 4.6 : JWT, BCrypt, AES-256-GCM, anti-brut
 - Base H2 en développement et PostgreSQL en production.
 - Migrations Liquibase au démarrage.
 - Configuration de la clé de chiffrement via `DOU_SCHOOL_ENCRYPTION_KEY`.
+- Configuration multi-écoles : code d'établissement, école par défaut `DOUSCHOOL`, sous-domaines et certificat wildcard.
 - Guide utilisateur par rôle et présentation des écrans principaux.
 
 ---
@@ -396,17 +418,18 @@ Présenter la couverture fonctionnelle : gestion des élèves et enseignants, in
 
 ## 6.3. Avantages et inconvénients
 
-**Avantages :** centralisation, cohérence des données, sécurité renforcée, séparation des rôles, simplicité du déploiement monolithique.
+**Avantages :** centralisation, cohérence des données, sécurité renforcée, séparation des rôles, messagerie et annonces intégrées, hébergement de plusieurs écoles dans une seule instance, supervision et sauvegardes outillées, simplicité du déploiement monolithique.
 
-**Inconvénients :** absence de messagerie/notifications, absence de comptabilité générale, dépendance à une clé de chiffrement unique, sauvegardes et audit métier à compléter.
+**Inconvénients :** absence de comptabilité générale, dépendance à une clé de chiffrement unique, sauvegardes encore globales (pas de restauration sélective par école), isolation applicative plutôt que physique entre établissements.
 
 ## 6.4. Perspectives
 
-- Messagerie et notifications internes.
 - Comptabilité et gestion budgétaire.
-- Sauvegardes automatisées et piste d'audit métier.
+- Sauvegardes et restauration par établissement.
 - Application mobile ou mode hors ligne.
-- Gestion multi-établissements.
+- Schéma PostgreSQL dédié par école si l'isolation devient une exigence réglementaire.
+- Unicité des téléphones parents par établissement.
+- Configuration Caddy en wildcard pour le login par sous-domaine réel.
 - Tableaux de bord statistiques avancés.
 
 ---

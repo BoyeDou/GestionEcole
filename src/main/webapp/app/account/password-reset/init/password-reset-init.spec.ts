@@ -41,8 +41,20 @@ describe('PasswordResetInit', () => {
 
     comp.requestReset();
 
-    expect(service.save).toHaveBeenCalledWith('user@domain.com');
+    expect(service.save).toHaveBeenCalledWith('user@domain.com', null);
     expect(comp.success()).toBe(true);
+  });
+
+  it('transmet le code etablissement saisi', () => {
+    vitest.spyOn(service, 'save').mockReturnValue(of({}));
+    comp.resetRequestForm.patchValue({
+      email: 'user@domain.com',
+      etablissementCode: ' ECOLE2 ',
+    });
+
+    comp.requestReset();
+
+    expect(service.save).toHaveBeenCalledWith('user@domain.com', 'ECOLE2');
   });
 
   it('no notification of success upon error response', () => {
@@ -53,7 +65,7 @@ describe('PasswordResetInit', () => {
     });
     comp.requestReset();
 
-    expect(service.save).toHaveBeenCalledWith('user@domain.com');
+    expect(service.save).toHaveBeenCalledWith('user@domain.com', null);
     expect(comp.success()).toBe(false);
   });
 });

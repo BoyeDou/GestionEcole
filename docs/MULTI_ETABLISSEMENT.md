@@ -1,4 +1,4 @@
-# Multi-établissement (phases 0 à 3)
+# Multi-établissement (phases 0 à 4)
 
 Branche : `multi-écoles`.
 
@@ -22,15 +22,15 @@ Elle reste possible si l'isolation devient une exigence réglementaire.
 
 ## Ce qui est implémenté
 
-| Élément | Détail |
-|---|---|
-| Entité `Etablissement` | code unique, nom, adresse, téléphone, email, logo, actif |
-| École par défaut | `DOUSCHOOL` / « Dou School », identifiant 1 |
-| Contexte | `TenantContext` (ThreadLocal) alimenté par `TenantFilter` |
-| JWT | claim `etablissementId` |
-| Endpoint courant | `GET /api/etablissements/current` |
-| Super-admin | `ROLE_SUPER_ADMIN`, liste des écoles, en-tête `X-Etablissement-Id` |
-| Backfill | données existantes rattachées à l'école 1 |
+| Élément                | Détail                                                             |
+| ---------------------- | ------------------------------------------------------------------ |
+| Entité `Etablissement` | code unique, nom, adresse, téléphone, email, logo, actif           |
+| École par défaut       | `DOUSCHOOL` / « Dou School », identifiant 1                        |
+| Contexte               | `TenantContext` (ThreadLocal) alimenté par `TenantFilter`          |
+| JWT                    | claim `etablissementId`                                            |
+| Endpoint courant       | `GET /api/etablissements/current`                                  |
+| Super-admin            | `ROLE_SUPER_ADMIN`, liste des écoles, en-tête `X-Etablissement-Id` |
+| Backfill               | données existantes rattachées à l'école 1                          |
 
 ### Phase 1 — entités socles
 
@@ -64,6 +64,22 @@ Elle reste possible si l'isolation devient une exigence réglementaire.
   (`RECU|etablissement|id`, `BULLETIN|etablissement|eleve|semestre|moyenne`).
   Les anciens jetons restent acceptés et utilisent l'école 1.
 
+### Phase 4 — sélecteur, branding et comptes publics
+
+- La barre de navigation affiche le nom de l'école courante.
+- Un sélecteur permet au seul `ROLE_SUPER_ADMIN` de basculer d'école ; le choix
+  est conservé dans `localStorage` et envoyé par l'en-tête `X-Etablissement-Id`.
+- L'intercepteur Angular n'ajoute pas cet en-tête aux appels `/api/authenticate`
+  et `/api/account` : le compte reste celui de l'utilisateur connecté.
+- La réinitialisation de mot de passe accepte un code d'établissement optionnel,
+  ce qui lève l'ambiguïté quand un même e-mail existe dans deux écoles.
+- Les liens publics d'activation et de réinitialisation sont résolus sans filtre
+  de tenant (la clé est globalement unique), puis le contexte est positionné sur
+  l'école du compte avant l'écriture.
+- L'endpoint `POST /api/account/reset-password/init` accepte le paramètre
+  `etablissementCode` ; sans lui, la recherche reste compatible et parcourt
+  toutes les écoles.
+
 ## Migration
 
 Quatre changelogs :
@@ -77,6 +93,8 @@ Quatre changelogs :
 4. `20261208150000_etablissement_phase3.xml` : unicité des comptes par école et
    attribution du rôle super-admin.
 
+La phase 4 n'ajoute pas de changelog : elle ne modifie pas le schéma.
+
 Les données existantes sont rattachées à l'école 1.
 
 ## Sécurité
@@ -89,12 +107,18 @@ Les données existantes sont rattachées à l'école 1.
   positionnent le contexte avant la lecture.
 - Le cache Spring `usersByLogin` a été retiré : il ne tenait pas compte du
   tenant et pouvait renvoyer l'utilisateur d'une autre école.
+- Les flux publics (activation, réinitialisation) utilisent des requêtes
+  natives non filtrées uniquement pour retrouver la clé, puis restaurent le
+  contexte de l'école du compte.
 
-## Suite
+## Interfaces
 
-| Phase | Contenu |
-|---|---|
-| 4 | Sélecteur d'école et branding dans l'interface, réinitialisation de mot de passe par école, QR multi-écoles des PDF, tests de charge et documentation finale |
+- `EtablissementService` charge l'école courante et, pour un super-admin, la
+  liste des écoles actives.
+- `tenantInterceptor` ajoute `X-Etablissement-Id` à partir du choix mémorisé,
+  sauf sur les appels d'authentification et de compte.
+- La navbar affiche le nom de l'école et le sélecteur super-admin.
+- L'écran de réinitialisation propose un code d'établissement optionnel.
 
 ## Tests
 
@@ -107,14 +131,18 @@ Les données existantes sont rattachées à l'école 1.
 - `SuperAdminIT` : liste des écoles, bascule par en-tête, refus pour un
   utilisateur ordinaire.
 - `MultiTenantQrIT` : vérification d'un reçu d'une autre école.
+- `MultiTenantPasswordResetIT` : réinitialisation par code, recherche sans code
+  et activation d'un compte d'une autre école.
+- Frontend : `EtablissementService`, `tenantInterceptor`, page de
+  réinitialisation (code optionnel).
+- E2E : `multi-ecoles.spec.ts` (école courante et sélecteur super-admin).
 
 ## Limites
 
-- Le sélecteur d'école et le branding ne sont pas encore dans l'interface.
-- La réinitialisation de mot de passe et l'activation par e-mail utilisent
-  encore l'école par défaut.
 - Les téléphones parents restent globalement uniques.
 - Les QR des PDF utilisent le nouveau format, mais les anciens restent acceptés
   pour l'école 1.
+- Sans code d'établissement, la réinitialisation prend le premier compte trouvé
+  quand un même e-mail existe dans plusieurs écoles ; le code lève l'ambiguïté.
 - Les sauvegardes restent globales.
 - Caddy doit être configuré en wildcard pour le login par sous-domaine réel.

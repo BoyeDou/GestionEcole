@@ -1,8 +1,10 @@
 package com.mamadou.scolaire.web.rest;
 
 import com.mamadou.scolaire.domain.User;
+import com.mamadou.scolaire.repository.EtablissementRepository;
 import com.mamadou.scolaire.repository.UserRepository;
 import com.mamadou.scolaire.security.SecurityUtils;
+import com.mamadou.scolaire.security.TenantContext;
 import com.mamadou.scolaire.service.MailService;
 import com.mamadou.scolaire.service.UserService;
 import com.mamadou.scolaire.service.dto.AdminUserDTO;
@@ -41,10 +43,18 @@ public class AccountResource {
 
     private final MailService mailService;
 
-    public AccountResource(UserRepository userRepository, UserService userService, MailService mailService) {
+    private final EtablissementRepository etablissementRepository;
+
+    public AccountResource(
+        UserRepository userRepository,
+        UserService userService,
+        MailService mailService,
+        EtablissementRepository etablissementRepository
+    ) {
         this.userRepository = userRepository;
         this.userService = userService;
         this.mailService = mailService;
+        this.etablissementRepository = etablissementRepository;
     }
 
     /**
@@ -113,7 +123,7 @@ public class AccountResource {
             new AccountResourceException("Current user login not found")
         );
         Optional<User> existingUser = userRepository.findOneByEmailIgnoreCase(userDTO.getEmail());
-        if (existingUser.isPresent() && (!existingUser.orElseThrow().getLogin().equalsIgnoreCase(userLogin))) {
+        if (existingUser.isPresent() && !existingUser.orElseThrow().getLogin().equalsIgnoreCase(userLogin)) {
             throw new EmailAlreadyUsedException();
         }
         Optional<User> user = userRepository.findOneByLogin(userLogin);
@@ -151,16 +161,34 @@ public class AccountResource {
      * {@code POST   /account/reset-password/init} : Send an email to reset the password of the user.
      *
      * @param mail the mail of the user.
+     * @param etablissementCode optional code of the school (needed when an email exists in several schools).
      */
     @PostMapping(path = "/account/reset-password/init")
-    public void requestPasswordReset(@RequestBody String mail) {
-        Optional<User> user = userService.requestPasswordReset(mail);
-        if (user.isPresent()) {
-            mailService.sendPasswordResetMail(user.orElseThrow());
-        } else {
-            // Pretend the request has been successful to prevent checking which emails really exist
-            // but log that an invalid attempt has been made
-            LOG.warn("Password reset requested for non existing mail");
+    public void requestPasswordReset(
+        @RequestBody String mail,
+        @RequestParam(value = "etablissementCode", required = false) String etablissementCode
+    ) {
+        Long etablissementId = StringUtils.isBlank(etablissementCode)
+            ? null
+            : etablissementRepository
+                  .findByCodeIgnoreCase(etablissementCode.trim())
+                  .map(etablissement -> etablissement.getId())
+                  .orElse(null);
+        Optional<Long> precedent = TenantContext.get();
+        if (etablissementId != null) {
+            TenantContext.set(etablissementId);
+        }
+        try {
+            Optional<User> user = userService.requestPasswordReset(mail, etablissementId);
+            if (user.isPresent()) {
+                mailService.sendPasswordResetMail(user.orElseThrow());
+            } else {
+                // Pretend the request has been successful to prevent checking which emails really exist
+                // but log that an invalid attempt has been made
+                LOG.warn("Password reset requested for non existing mail");
+            }
+        } finally {
+            precedent.ifPresentOrElse(TenantContext::set, TenantContext::clear);
         }
     }
 

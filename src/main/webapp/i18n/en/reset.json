@@ -4,7 +4,9 @@
       "title": "Reset your password",
       "form": {
         "button": "Reset password",
-        "emailLabel": "Recovery email address"
+        "emailLabel": "Recovery email address",
+        "etablissementLabel": "School code (optional)",
+        "etablissementHint": "Leave empty to use the default school."
       },
       "messages": {
         "info": "Enter your recovery email address",

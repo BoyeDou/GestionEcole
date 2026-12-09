@@ -4,7 +4,9 @@
       <img class="ds-brand__logo" src="content/images/douschool.jpg" alt="Dou School" />
       <span class="ds-brand__text">
         <span class="ds-brand__name">Dou School</span>
-        <span class="ds-brand__tagline" jhiTranslate="global.brand.tagline">Gestion scolaire</span>
+        <span class="ds-brand__tagline" data-cy="currentEtablissement">
+          {{ currentEtablissement()?.nom || ('global.brand.tagline' | translate) }}
+        </span>
       </span>
       <span class="navbar-version">{{ version }}</span>
     </a>
@@ -376,6 +378,30 @@
             </ul>
           </li>
         }
+        <li *jhiHasAnyAuthority="'ROLE_SUPER_ADMIN'" ngbDropdown class="nav-item dropdown pointer" display="dynamic">
+          <a
+            class="nav-link dropdown-toggle"
+            ngbDropdownToggle
+            href="javascript:void(0);"
+            id="etablissement-menu"
+            data-cy="etablissementSelector"
+          >
+            <span>
+              <fa-icon icon="th-list" />
+              <span>{{ currentEtablissement()?.nom || 'Établissement' }}</span>
+            </span>
+          </a>
+          <ul class="dropdown-menu" ngbDropdownMenu aria-labelledby="etablissement-menu">
+            @for (etablissement of etablissements(); track etablissement.id) {
+              <li>
+                <button type="button" class="dropdown-item" data-cy="etablissementOption" (click)="changerEtablissement(etablissement.id)">
+                  <span>{{ etablissement.nom }}</span>
+                  <small class="text-muted ms-2">{{ etablissement.code }}</small>
+                </button>
+              </li>
+            }
+          </ul>
+        </li>
         <li
           ngbDropdown
           class="nav-item dropdown pointer"

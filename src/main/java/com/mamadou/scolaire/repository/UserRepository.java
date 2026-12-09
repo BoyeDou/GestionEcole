@@ -22,6 +22,31 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findOneByActivationKey(String activationKey);
     List<User> findAllByActivatedIsFalseAndActivationKeyIsNotNullAndCreatedDateBefore(Instant dateTime);
     Optional<User> findOneByResetKey(String resetKey);
+
+    /**
+     * Recherche une cle d'activation sans filtre d'etablissement.
+     * Le lien d'activation est public et la cle est globalement unique ; le
+     * tenant est ensuite positionne sur celui du compte trouve.
+     */
+    @Query(value = "select * from jhi_user where activation_key = :key", nativeQuery = true)
+    Optional<User> findOneByActivationKeySansTenant(@Param("key") String key);
+
+    /** Recherche une cle de reinitialisation sans filtre d'etablissement. */
+    @Query(value = "select * from jhi_user where reset_key = :key", nativeQuery = true)
+    Optional<User> findOneByResetKeySansTenant(@Param("key") String key);
+
+    /** Recherche un compte par e-mail toutes ecoles confondues. */
+    @Query(value = "select * from jhi_user where lower(email) = lower(:email) order by id", nativeQuery = true)
+    List<User> findAllByEmailSansTenant(@Param("email") String email);
+
+    /** Recherche un compte par e-mail de recuperation toutes ecoles confondues. */
+    @Query(value = "select * from jhi_user where lower(recovery_email) = lower(:email) order by id", nativeQuery = true)
+    List<User> findAllByRecoveryEmailSansTenant(@Param("email") String email);
+
+    /** Recherche un compte par login toutes ecoles confondues. */
+    @Query(value = "select * from jhi_user where lower(login) = lower(:login) order by id", nativeQuery = true)
+    List<User> findAllByLoginSansTenant(@Param("login") String login);
+
     Optional<User> findOneByEmailIgnoreCase(String email);
     Optional<User> findFirstByRecoveryEmailIgnoreCase(String recoveryEmail);
     Optional<User> findOneByLogin(String login);

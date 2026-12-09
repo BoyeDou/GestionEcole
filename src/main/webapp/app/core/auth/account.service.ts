@@ -8,6 +8,7 @@ import { catchError, shareReplay, tap } from 'rxjs/operators';
 
 import { Account } from 'app/core/auth/account.model';
 import { StateStorageService } from 'app/core/auth/state-storage.service';
+import { ETABLISSEMENT_STORAGE_KEY } from 'app/core/etablissement/etablissement.constants';
 import { ApplicationConfigService } from '../config/application-config.service';
 
 @Injectable({ providedIn: 'root' })
@@ -29,6 +30,10 @@ export class AccountService {
 
   authenticate(identity: Account | null): void {
     this.userIdentity.set(identity);
+    const authorities = identity?.authorities;
+    if (!authorities?.includes('ROLE_SUPER_ADMIN')) {
+      localStorage.removeItem(ETABLISSEMENT_STORAGE_KEY);
+    }
     if (!identity) {
       this.accountCache$ = null;
     }

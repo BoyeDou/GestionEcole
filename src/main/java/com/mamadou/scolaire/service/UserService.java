@@ -9,11 +9,13 @@ import com.mamadou.scolaire.repository.PasswordHistoryRepository;
 import com.mamadou.scolaire.repository.UserRepository;
 import com.mamadou.scolaire.security.AuthoritiesConstants;
 import com.mamadou.scolaire.security.SecurityUtils;
+import com.mamadou.scolaire.security.TenantContext;
 import com.mamadou.scolaire.service.dto.AdminUserDTO;
 import com.mamadou.scolaire.service.dto.UserDTO;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -67,9 +69,8 @@ public class UserService {
 
     public Optional<User> activateRegistration(String key) {
         LOG.debug("Activating user for activation key {}", key);
-        return userRepository
-            .findOneByActivationKey(key)
-            .map(user -> {
+        return userRepository.findOneByActivationKeySansTenant(key).map(user ->
+            avecEtablissementDe(user, () -> {
                 // activate given user for the registration key.
                 user.setActivated(true);
                 user.setFailedLoginAttempts(0);
@@ -77,39 +78,93 @@ public class UserService {
                 this.clearUserCaches(user);
                 LOG.debug("Activated user: {}", user);
                 return user;
-            });
+            })
+        );
     }
 
     public Optional<User> completePasswordReset(String newPassword, String key) {
         LOG.debug("Reset user password for reset key {}", key);
         return userRepository
-            .findOneByResetKey(key)
-            .filter(user -> user.getResetDate().isAfter(Instant.now().minus(1, ChronoUnit.DAYS)))
-            .map(user -> {
-                passwordPolicyService.validate(newPassword, user);
-                verifierHistorique(user, newPassword);
-                String encryptedPassword = passwordEncoder.encode(newPassword);
-                user.setPassword(encryptedPassword);
-                user.setFailedLoginAttempts(0);
-                user.setLockedUntil(null);
-                user.setMustChangePassword(false);
-                user.setResetKey(null);
-                user.setResetDate(null);
-                enregistrerHistorique(user, encryptedPassword);
-                this.clearUserCaches(user);
-                return user;
-            });
+            .findOneByResetKeySansTenant(key)
+            .filter(user -> user.getResetDate() != null && user.getResetDate().isAfter(Instant.now().minus(1, ChronoUnit.DAYS)))
+            .map(user ->
+                avecEtablissementDe(user, () -> {
+                    passwordPolicyService.validate(newPassword, user);
+                    verifierHistorique(user, newPassword);
+                    String encryptedPassword = passwordEncoder.encode(newPassword);
+                    user.setPassword(encryptedPassword);
+                    user.setFailedLoginAttempts(0);
+                    user.setLockedUntil(null);
+                    user.setMustChangePassword(false);
+                    user.setResetKey(null);
+                    user.setResetDate(null);
+                    enregistrerHistorique(user, encryptedPassword);
+                    this.clearUserCaches(user);
+                    return user;
+                })
+            );
     }
 
     public Optional<User> requestPasswordReset(String mail) {
-        return findUserForPasswordReset(mail)
-            .filter(User::isActivated)
-            .map(user -> {
+        return requestPasswordReset(mail, null);
+    }
+
+    /**
+     * Prepare la reinitialisation du mot de passe.
+     *
+     * <p>Sans code d'etablissement, le compte est recherche toutes ecoles
+     * confondues (compatibilite). Avec un code, la recherche est limitee a
+     * l'ecole demandee, ce qui leve l'ambiguite des e-mails identiques.</p>
+     */
+    public Optional<User> requestPasswordReset(String mail, Long etablissementId) {
+        // Le tenant doit etre positionne avant l'ouverture de la transaction
+        // (le controleur s'en charge) : le filtre Hibernate le lit a la creation
+        // de la session, pas apres.
+        Optional<User> compte = etablissementId == null ? trouverCompteSansTenant(mail) : findUserForPasswordReset(mail);
+        return compte.filter(User::isActivated).map(user ->
+            avecEtablissementDe(user, () -> {
                 user.setResetKey(RandomUtil.generateResetKey());
                 user.setResetDate(Instant.now());
                 this.clearUserCaches(user);
                 return user;
-            });
+            })
+        );
+    }
+
+    /**
+     * Recherche un compte sans filtre d'etablissement : les liens publics
+     * (activation, reinitialisation) ne portent pas de tenant.
+     */
+    private Optional<User> trouverCompteSansTenant(String identifier) {
+        if (identifier == null || identifier.isBlank()) {
+            return Optional.empty();
+        }
+        String value = identifier.trim();
+        return premier(userRepository.findAllByRecoveryEmailSansTenant(value))
+            .or(() -> premier(userRepository.findAllByEmailSansTenant(value)))
+            .or(() -> premier(userRepository.findAllByLoginSansTenant(value)));
+    }
+
+    private Optional<User> premier(List<User> comptes) {
+        return comptes.stream().findFirst();
+    }
+
+    /**
+     * Execute une action avec l'etablissement du compte, puis restaure le
+     * contexte precedent. Indispensable pour les flux publics sans JWT.
+     */
+    private <T> T avecEtablissement(Long etablissementId, Supplier<T> action) {
+        Optional<Long> precedent = TenantContext.get();
+        TenantContext.set(etablissementId);
+        try {
+            return action.get();
+        } finally {
+            precedent.ifPresentOrElse(TenantContext::set, TenantContext::clear);
+        }
+    }
+
+    private <T> T avecEtablissementDe(User user, Supplier<T> action) {
+        return avecEtablissement(user.getEtablissementId(), action);
     }
 
     /**
@@ -133,22 +188,18 @@ public class UserService {
     }
 
     public User registerUser(AdminUserDTO userDTO, String password) {
-        userRepository
-            .findOneByLogin(userDTO.getLogin().toLowerCase())
-            .ifPresent(existingUser -> {
-                boolean removed = removeNonActivatedUser(existingUser);
-                if (!removed) {
-                    throw new UsernameAlreadyUsedException();
-                }
-            });
-        userRepository
-            .findOneByEmailIgnoreCase(userDTO.getEmail())
-            .ifPresent(existingUser -> {
-                boolean removed = removeNonActivatedUser(existingUser);
-                if (!removed) {
-                    throw new EmailAlreadyUsedException();
-                }
-            });
+        userRepository.findOneByLogin(userDTO.getLogin().toLowerCase()).ifPresent(existingUser -> {
+            boolean removed = removeNonActivatedUser(existingUser);
+            if (!removed) {
+                throw new UsernameAlreadyUsedException();
+            }
+        });
+        userRepository.findOneByEmailIgnoreCase(userDTO.getEmail()).ifPresent(existingUser -> {
+            boolean removed = removeNonActivatedUser(existingUser);
+            if (!removed) {
+                throw new EmailAlreadyUsedException();
+            }
+        });
         User newUser = new User();
         String encryptedPassword = passwordEncoder.encode(password);
         newUser.setLogin(userDTO.getLogin().toLowerCase());
@@ -238,33 +289,31 @@ public class UserService {
      */
     public User createAccount(String login, String password, String firstName, String lastName, String email, String authority) {
         String normalisedLogin = login.toLowerCase(Locale.ROOT);
-        return userRepository
-            .findOneByLogin(normalisedLogin)
-            .orElseGet(() -> {
-                User user = new User();
-                user.setLogin(normalisedLogin);
-                user.setPassword(passwordEncoder.encode(password));
-                user.setFirstName(firstName);
-                user.setLastName(lastName);
-                if (email != null) {
-                    user.setEmail(email.toLowerCase(Locale.ROOT));
-                }
-                user.setLangKey(Constants.DEFAULT_LANGUAGE);
-                user.setActivated(true);
-                user.setMustChangePassword(true);
-                Set<Authority> authorities = new HashSet<>();
-                authorityRepository
-                    .findById(authority)
-                    .ifPresentOrElse(authorities::add, () ->
-                        LOG.warn("Authority {} not found, account {} created without role", authority, normalisedLogin)
-                    );
-                user.setAuthorities(authorities);
-                userRepository.save(user);
-                enregistrerHistorique(user, user.getPassword());
-                this.clearUserCaches(user);
-                LOG.debug("Created account for {} with authority {}", normalisedLogin, authority);
-                return user;
-            });
+        return userRepository.findOneByLogin(normalisedLogin).orElseGet(() -> {
+            User user = new User();
+            user.setLogin(normalisedLogin);
+            user.setPassword(passwordEncoder.encode(password));
+            user.setFirstName(firstName);
+            user.setLastName(lastName);
+            if (email != null) {
+                user.setEmail(email.toLowerCase(Locale.ROOT));
+            }
+            user.setLangKey(Constants.DEFAULT_LANGUAGE);
+            user.setActivated(true);
+            user.setMustChangePassword(true);
+            Set<Authority> authorities = new HashSet<>();
+            authorityRepository
+                .findById(authority)
+                .ifPresentOrElse(authorities::add, () ->
+                    LOG.warn("Authority {} not found, account {} created without role", authority, normalisedLogin)
+                );
+            user.setAuthorities(authorities);
+            userRepository.save(user);
+            enregistrerHistorique(user, user.getPassword());
+            this.clearUserCaches(user);
+            LOG.debug("Created account for {} with authority {}", normalisedLogin, authority);
+            return user;
+        });
     }
 
     /**
@@ -279,18 +328,16 @@ public class UserService {
     public Optional<User> renameAccount(String currentLogin, String newLogin, String firstName, String lastName) {
         String normalisedCurrent = currentLogin.toLowerCase(Locale.ROOT);
         String normalisedNew = newLogin.toLowerCase(Locale.ROOT);
-        return userRepository
-            .findOneByLogin(normalisedCurrent)
-            .map(user -> {
-                this.clearUserCaches(user);
-                user.setLogin(normalisedNew);
-                user.setEmail(normalisedNew + "@douschool.local");
-                user.setFirstName(firstName);
-                user.setLastName(lastName);
-                this.clearUserCaches(user);
-                LOG.debug("Renamed account {} to {}", normalisedCurrent, normalisedNew);
-                return user;
-            });
+        return userRepository.findOneByLogin(normalisedCurrent).map(user -> {
+            this.clearUserCaches(user);
+            user.setLogin(normalisedNew);
+            user.setEmail(normalisedNew + "@douschool.local");
+            user.setFirstName(firstName);
+            user.setLastName(lastName);
+            this.clearUserCaches(user);
+            LOG.debug("Renamed account {} to {}", normalisedCurrent, normalisedNew);
+            return user;
+        });
     }
 
     /**
@@ -338,13 +385,11 @@ public class UserService {
     }
 
     public void deleteUser(String login) {
-        userRepository
-            .findOneByLogin(login)
-            .ifPresent(user -> {
-                userRepository.delete(user);
-                this.clearUserCaches(user);
-                LOG.debug("Deleted User: {}", user);
-            });
+        userRepository.findOneByLogin(login).ifPresent(user -> {
+            userRepository.delete(user);
+            this.clearUserCaches(user);
+            LOG.debug("Deleted User: {}", user);
+        });
     }
 
     /**
@@ -352,16 +397,14 @@ public class UserService {
      */
     @Transactional
     public void deactivateAccount(String login) {
-        userRepository
-            .findOneByLogin(login)
-            .ifPresent(user -> {
-                user.setActivated(false);
-                user.setLockedUntil(null);
-                user.setFailedLoginAttempts(0);
-                userRepository.save(user);
-                this.clearUserCaches(user);
-                LOG.debug("Deactivated account: {}", login);
-            });
+        userRepository.findOneByLogin(login).ifPresent(user -> {
+            user.setActivated(false);
+            user.setLockedUntil(null);
+            user.setFailedLoginAttempts(0);
+            userRepository.save(user);
+            this.clearUserCaches(user);
+            LOG.debug("Deactivated account: {}", login);
+        });
     }
 
     /**
@@ -369,16 +412,14 @@ public class UserService {
      */
     @Transactional
     public void reactivateAccount(String login) {
-        userRepository
-            .findOneByLogin(login)
-            .ifPresent(user -> {
-                user.setActivated(true);
-                user.setLockedUntil(null);
-                user.setFailedLoginAttempts(0);
-                userRepository.save(user);
-                this.clearUserCaches(user);
-                LOG.debug("Reactivated account: {}", login);
-            });
+        userRepository.findOneByLogin(login).ifPresent(user -> {
+            user.setActivated(true);
+            user.setLockedUntil(null);
+            user.setFailedLoginAttempts(0);
+            userRepository.save(user);
+            this.clearUserCaches(user);
+            LOG.debug("Reactivated account: {}", login);
+        });
     }
 
     /**
