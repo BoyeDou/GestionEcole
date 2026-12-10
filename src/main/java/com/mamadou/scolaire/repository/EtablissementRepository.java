@@ -14,4 +14,6 @@ public interface EtablissementRepository extends JpaRepository<Etablissement, Lo
     Optional<Etablissement> findByCodeIgnoreCase(String code);
 
     List<Etablissement> findByActifTrueOrderByNomAsc();
+
+    List<Etablissement> findAllByOrderByNomAsc();
 }

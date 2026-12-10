@@ -43,6 +43,12 @@ export class EtablissementService {
     window.location.reload();
   }
 
+  /** Force le rechargement de l'ecole courante et de la liste (apres une creation). */
+  rafraichir(): void {
+    this.chargePour = null;
+    this.charger();
+  }
+
   effacerSelection(): void {
     localStorage.removeItem(ETABLISSEMENT_STORAGE_KEY);
   }

@@ -1,0 +1,28 @@
+{
+  "etablissements": {
+    "title": "Schools",
+    "subtitle": "Create and manage the schools hosted on the platform.",
+    "new": "New school",
+    "newTitle": "New school",
+    "editTitle": "Edit school",
+    "code": "Code",
+    "codeHint": "Used to sign in (e.g. SCHOOL2).",
+    "nom": "Name",
+    "adresse": "Address",
+    "telephone": "Phone",
+    "email": "Email",
+    "logoUrl": "Logo (URL)",
+    "actif": "Active school",
+    "save": "Save",
+    "cancel": "Cancel",
+    "contact": "Contact",
+    "statut": "Status",
+    "actions": "Actions",
+    "active": "Active",
+    "inactive": "Inactive",
+    "edit": "Edit",
+    "deactivate": "Deactivate",
+    "activate": "Reactivate",
+    "empty": "No school."
+  }
+}

@@ -119,6 +119,21 @@ Les données existantes sont rattachées à l'école 1.
   sauf sur les appels d'authentification et de compte.
 - La navbar affiche le nom de l'école et le sélecteur super-admin.
 - L'écran de réinitialisation propose un code d'établissement optionnel.
+- L'écran **Administration → Établissements** (super-admin) permet de créer,
+  renommer, renseigner les coordonnées et activer/désactiver une école.
+  L'API correspondante est `/api/admin/etablissements` (`GET`, `POST`, `PUT`).
+
+## Règles d'administration
+
+- Le code est normalisé en majuscules et reste unique, sans tenir compte de la
+  casse ; un doublon renvoie `400`.
+- La désactivation est l'archivage logique : aucune suppression physique. Une
+  école inactive disparaît du sélecteur et ses utilisateurs ne peuvent plus se
+  connecter ; ses données sont conservées.
+- L'école par défaut (`DOUSCHOOL`, id 1) ne peut pas être désactivée afin de
+  garantir un accès de secours.
+- Un nouvel établissement n'a pas encore de compte : le super-admin le
+  sélectionne, puis crée son administrateur depuis **Comptes**.
 
 ## Tests
 
@@ -133,9 +148,13 @@ Les données existantes sont rattachées à l'école 1.
 - `MultiTenantQrIT` : vérification d'un reçu d'une autre école.
 - `MultiTenantPasswordResetIT` : réinitialisation par code, recherche sans code
   et activation d'un compte d'une autre école.
-- Frontend : `EtablissementService`, `tenantInterceptor`, page de
-  réinitialisation (code optionnel).
-- E2E : `multi-ecoles.spec.ts` (école courante et sélecteur super-admin).
+- `AdminEtablissementResourceIT` : création, renommage, code en double,
+  désactivation et blocage des connexions, protection de l'école par défaut,
+  refus d'un utilisateur ordinaire.
+- Frontend : `EtablissementService`, `tenantInterceptor`, écran d'administration
+  des écoles, page de réinitialisation (code optionnel).
+- E2E : `multi-ecoles.spec.ts` (école courante et sélecteur super-admin),
+  `etablissements.spec.ts` (création, renommage, désactivation).
 
 ## Limites
 

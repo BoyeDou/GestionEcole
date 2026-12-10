@@ -313,6 +313,18 @@
               </a>
             </li>
             <!-- jhipster-needle-add-element-to-admin-menu - JHipster will add entities to the admin menu here -->
+            <li *jhiHasAnyAuthority="'ROLE_SUPER_ADMIN'">
+              <a
+                class="dropdown-item"
+                routerLink="/admin/etablissements"
+                routerLinkActive="active"
+                (click)="collapseNavbar()"
+                data-cy="etablissementsMenu"
+              >
+                <fa-icon icon="th-list" [fixedWidth]="true" />
+                <span jhiTranslate="global.menu.admin.etablissements">Établissements</span>
+              </a>
+            </li>
             <li>
               <a class="dropdown-item" routerLink="/admin/metrics" routerLinkActive="active" (click)="collapseNavbar()">
                 <fa-icon icon="tachometer-alt" [fixedWidth]="true" />

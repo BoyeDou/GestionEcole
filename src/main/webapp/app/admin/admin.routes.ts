@@ -1,7 +1,18 @@
 import { Routes } from '@angular/router';
+
+import { Authority } from 'app/shared/jhipster/constants';
+
 /* jhipster-needle-add-admin-module-import - JHipster will add admin modules imports here */
 
 const routes: Routes = [
+  {
+    path: 'etablissements',
+    loadComponent: () => import('./etablissements/etablissements'),
+    title: 'etablissements.title',
+    data: {
+      authorities: [Authority.SUPER_ADMIN],
+    },
+  },
   {
     path: 'docs',
     loadComponent: () => import('./docs/docs'),

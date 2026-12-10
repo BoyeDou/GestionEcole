@@ -365,7 +365,7 @@ Décrire successivement :
 8. **Module paiements** : factures, montants, statuts, anti-double paiement.
 9. **Module Mon espace** : tableaux de bord et données filtrées par rôle.
 10. **Module communication** : annonces, messagerie interne, notifications et flux temps réel.
-11. **Module multi-établissements** : entité `Etablissement`, rattachement des données par `etablissement_id`, filtrage Hibernate `@TenantId`, connexion par code ou sous-domaine, sélecteur du super-administrateur, unicité des comptes par école, QR et réinitialisation par école.
+11. **Module multi-établissements** : entité `Etablissement`, rattachement des données par `etablissement_id`, filtrage Hibernate `@TenantId`, connexion par code ou sous-domaine, sélecteur et écran d'administration du super-administrateur (création, modification, activation/désactivation), unicité des comptes par école, QR et réinitialisation par école.
 12. **Module exploitation** : sauvegardes PostgreSQL, supervision, métriques Prometheus et journal d'audit.
 
 ## 5.3. Sécurité implémentée
@@ -389,7 +389,7 @@ Ajouter l'isolation multi-établissements :
 - Vérification de l'isolation multi-établissements : même login dans deux écoles, lecture d'un QR d'une autre école, refus de la bascule pour un utilisateur ordinaire, réinitialisation et activation d'un compte d'une autre école.
 - Vérification de la sécurité : compte désactivé après cinq échecs, réactivation par l'administrateur, champs chiffrés en base, absence de mot de passe dans les réponses API.
 
-État de la suite à la date de rédaction : **102 tests unitaires et 387 tests d'intégration** côté backend, **846 tests de composants** côté frontend et **18 scénarios de bout en bout** avec Playwright, tous au vert.
+État de la suite à la date de rédaction : **102 tests unitaires et 393 tests d'intégration** côté backend, **853 tests de composants** côté frontend et **19 scénarios de bout en bout** avec Playwright, tous au vert.
 
 ## 5.5. Déploiement et formation
 

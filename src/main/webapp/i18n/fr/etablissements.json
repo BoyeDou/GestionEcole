@@ -1,0 +1,28 @@
+{
+  "etablissements": {
+    "title": "Établissements",
+    "subtitle": "Créez et gérez les écoles hébergées par la plateforme.",
+    "new": "Nouvelle école",
+    "newTitle": "Nouvelle école",
+    "editTitle": "Modifier l'école",
+    "code": "Code",
+    "codeHint": "Utilisé pour la connexion (ex. ECOLE2).",
+    "nom": "Nom",
+    "adresse": "Adresse",
+    "telephone": "Téléphone",
+    "email": "E-mail",
+    "logoUrl": "Logo (URL)",
+    "actif": "École active",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "contact": "Contact",
+    "statut": "Statut",
+    "actions": "Actions",
+    "active": "Active",
+    "inactive": "Inactive",
+    "edit": "Modifier",
+    "deactivate": "Désactiver",
+    "activate": "Réactiver",
+    "empty": "Aucun établissement."
+  }
+}

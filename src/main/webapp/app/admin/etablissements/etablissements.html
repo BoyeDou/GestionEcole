@@ -1,0 +1,140 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-start mb-4 gap-3">
+    <div>
+      <h1 class="h3 mb-1" jhiTranslate="etablissements.title">Établissements</h1>
+      <p class="text-muted mb-0" jhiTranslate="etablissements.subtitle">Créez et gérez les écoles hébergées par la plateforme.</p>
+    </div>
+    <button type="button" class="btn btn-primary" data-cy="nouvelleEcole" (click)="nouvelle()">
+      <span jhiTranslate="etablissements.new">Nouvelle école</span>
+    </button>
+  </div>
+
+  @if (succes()) {
+    <div class="alert alert-success" role="status" data-cy="etablissementsSucces">{{ succes() }}</div>
+  }
+  @if (erreur()) {
+    <div class="alert alert-danger" role="alert" data-cy="etablissementsErreur">{{ erreur() }}</div>
+  }
+
+  @if (formulaireOuvert()) {
+    <div class="card mb-4" data-cy="etablissementForm">
+      <div class="card-body">
+        <h2 class="h5 mb-3">
+          {{ (edition() ? 'etablissements.editTitle' : 'etablissements.newTitle') | translate }}
+        </h2>
+        <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label" for="etablissement-code" jhiTranslate="etablissements.code">Code</label>
+              <input id="etablissement-code" class="form-control" type="text" formControlName="code" data-cy="etablissementCode" />
+              <small class="form-text text-muted" jhiTranslate="etablissements.codeHint">Utilisé pour la connexion (ex. ECOLE2).</small>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label" for="etablissement-nom" jhiTranslate="etablissements.nom">Nom</label>
+              <input id="etablissement-nom" class="form-control" type="text" formControlName="nom" data-cy="etablissementNom" />
+            </div>
+            <div class="col-md-8">
+              <label class="form-label" for="etablissement-adresse" jhiTranslate="etablissements.adresse">Adresse</label>
+              <input id="etablissement-adresse" class="form-control" type="text" formControlName="adresse" data-cy="etablissementAdresse" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="etablissement-telephone" jhiTranslate="etablissements.telephone">Téléphone</label>
+              <input
+                id="etablissement-telephone"
+                class="form-control"
+                type="text"
+                formControlName="telephone"
+                data-cy="etablissementTelephone"
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="etablissement-email" jhiTranslate="etablissements.email">E-mail</label>
+              <input id="etablissement-email" class="form-control" type="email" formControlName="email" data-cy="etablissementEmail" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="etablissement-logo" jhiTranslate="etablissements.logoUrl">Logo (URL)</label>
+              <input id="etablissement-logo" class="form-control" type="text" formControlName="logoUrl" data-cy="etablissementLogo" />
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input
+                  id="etablissement-actif"
+                  class="form-check-input"
+                  type="checkbox"
+                  formControlName="actif"
+                  data-cy="etablissementActif"
+                />
+                <label class="form-check-label" for="etablissement-actif" jhiTranslate="etablissements.actif">École active</label>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary" [disabled]="enregistrement()" data-cy="enregistrerEcole">
+              <span jhiTranslate="etablissements.save">Enregistrer</span>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" (click)="annuler()" data-cy="annulerEcole">
+              <span jhiTranslate="etablissements.cancel">Annuler</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle" data-cy="etablissementsTable">
+      <thead>
+        <tr>
+          <th jhiTranslate="etablissements.code">Code</th>
+          <th jhiTranslate="etablissements.nom">Nom</th>
+          <th jhiTranslate="etablissements.contact">Contact</th>
+          <th jhiTranslate="etablissements.statut">Statut</th>
+          <th class="text-end" jhiTranslate="etablissements.actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (etablissement of etablissements(); track etablissement.id) {
+          <tr data-cy="etablissementRow">
+            <td class="fw-semibold">{{ etablissement.code }}</td>
+            <td>{{ etablissement.nom }}</td>
+            <td>
+              <div>{{ etablissement.email || '—' }}</div>
+              <small class="text-muted">{{ etablissement.telephone || '' }}</small>
+            </td>
+            <td>
+              @if (etablissement.actif) {
+                <span class="badge text-bg-success" jhiTranslate="etablissements.active">Active</span>
+              } @else {
+                <span class="badge text-bg-secondary" jhiTranslate="etablissements.inactive">Inactive</span>
+              }
+            </td>
+            <td class="text-end">
+              <button type="button" class="btn btn-sm btn-outline-primary me-2" (click)="modifier(etablissement)" data-cy="modifierEcole">
+                <span jhiTranslate="etablissements.edit">Modifier</span>
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                [class.btn-outline-danger]="etablissement.actif"
+                [class.btn-outline-success]="!etablissement.actif"
+                [disabled]="estEcoleParDefaut(etablissement)"
+                (click)="basculerActif(etablissement)"
+                data-cy="basculerEcole"
+              >
+                @if (etablissement.actif) {
+                  <span jhiTranslate="etablissements.deactivate">Désactiver</span>
+                } @else {
+                  <span jhiTranslate="etablissements.activate">Réactiver</span>
+                }
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4" jhiTranslate="etablissements.empty">Aucun établissement.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
